@@ -217,14 +217,15 @@
 <section id="วนนเราจะทำอะไร" class="slide level2">
 <h2>วันนี้เราจะทำอะไร</h2>
 <ul>
-<li>Checkpoint 1 วัดอะไร (20%)</li>
-<li>Pipeline และสถานะ repo ที่ต้องมี</li>
-<li>รูปแบบการนำเสนอ 10 นาที</li>
-<li>เกณฑ์การให้คะแนน</li>
-<li>เตรียมตัว: fresh clone test, ซ้อม, tag <code>checkpoint1</code></li>
+<li>Checkpoint 1 วัดอะไร (20%) และไทม์ไลน์</li>
+<li>Pipeline สี่ขั้น + <code>src/run_pipeline.py</code> + แผนสำรอง <code>--offline</code></li>
+<li>สถานะ repo ที่ tag <code>checkpoint1</code> และ README ที่เพื่อนทำตามได้</li>
+<li>Fresh clone test</li>
+<li>รูปแบบการนำเสนอ 10 นาที · <code>reports/checkpoint1.md</code></li>
+<li>เกณฑ์การให้คะแนน · ระบบตรวจอัตโนมัติ · คำถามที่มักถูกถาม</li>
 </ul>
 <aside class="notes">
-<p>CLO1–CLO3 · ไม่มีเครื่องมือใหม่ ใช้ทุกอย่างจากสัปดาห์ 1–7</p>
+<p>CLO1–CLO3 · ไม่มีเครื่องมือใหม่ ใช้ทุกอย่างจากสัปดาห์ 1–7 · อ่านเสริม: หนังสือบทที่ 21 หัวข้อ 21.1–21.4</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -244,7 +245,7 @@
 </section>
 <section id="ทอสงขอมลตองไมรว" class="slide level2">
 <h2>ท่อส่งข้อมูลต้องไม่รั่ว</h2>
-<p>ครึ่งหลังของเทอมทุกกราฟและการวิเคราะห์อ่านจากท่อนี้</p>
+<p>ครึ่งหลังของเทอม ทุกกราฟ การวิเคราะห์ และแดชบอร์ด อ่านจากท่อนี้</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -284,6 +285,39 @@
 </div>
 </div>
 </div>
+</section>
+<section id="ไทมไลน" class="slide level2">
+<h2>ไทม์ไลน์</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>เมื่อ</th>
+<th>ทำอะไร</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>คาบปฏิบัติการวันนี้</td>
+<td>หยุดเพิ่มฟีเจอร์ · <code>run_pipeline.py</code> · README · fresh clone test · ซ้อม</td>
+</tr>
+<tr class="even">
+<td>ก่อนกำหนดส่ง</td>
+<td>merge PR <code>checkpoint1-prep</code> → tag <code>checkpoint1</code> → ส่งลิงก์</td>
+</tr>
+<tr class="odd">
+<td>หลังกำหนดส่ง</td>
+<td>ระบบตรวจอัตโนมัติ clone tag แล้วรัน <code>--offline</code></td>
+</tr>
+<tr class="even">
+<td>วันนำเสนอ</td>
+<td>10 นาทีต่อคน + peer review เพื่อน 2 คน</td>
+</tr>
+</tbody>
+</table>
 </section></section>
 <section>
 <section id="pipeline-ทตองทำงานครบ" class="title-slide slide level1 center">
@@ -299,7 +333,12 @@
 <div>
 
 <pre class="mermaid mermaid-js">flowchart LR
-  A["Air4Thai API"] --&gt; B["data/raw/*.json&lt;br/&gt;สัปดาห์ 3"] --&gt; C["data/pm25.duckdb&lt;br/&gt;สัปดาห์ 4–5"] --&gt; D["ตรวจคุณภาพ&lt;br/&gt;สัปดาห์ 6"] --&gt; E["daily_pm25_clean&lt;br/&gt;สัปดาห์ 7"]
+  A["Air4Thai API"] --&gt; B["fetch_air4thai.py&lt;br/&gt;data/raw/*.json"]
+  S["data/sample/*.csv"] --&gt; C
+  B --&gt; C["load_duckdb.py --sample&lt;br/&gt;stations · measurements · daily_pm25"]
+  C --&gt; D{"validate.py"}
+  D -- "exit 1" --&gt; X["หยุด"]
+  D -- "exit 0" --&gt; E["clean.py&lt;br/&gt;measurements_clean · daily_pm25_clean"]
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -307,64 +346,111 @@
 </div>
 </div>
 <table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>ขั้น</th>
-<th>คำสั่ง</th>
 <th>ตรวจอย่างไร</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>1. ดึงข้อมูล</td>
-<td><code>python src/fetch_air4thai.py</code></td>
-<td>ไฟล์ JSON ใหม่ ขนาดไม่เป็นศูนย์</td>
+<td>1. fetch</td>
+<td>JSON ใหม่ใน <code>data/raw/</code> · exit 0</td>
 </tr>
 <tr class="even">
-<td>2. โหลด</td>
-<td><code>python src/load_duckdb.py</code></td>
-<td><code>SELECT count(*), max(ts) FROM measurements</code></td>
+<td>2. load</td>
+<td>แถวซ้ำ 0 · สถานีที่ไม่มีภาค 0</td>
 </tr>
 <tr class="odd">
-<td>3. ตรวจคุณภาพ</td>
-<td><code>python src/validate.py</code></td>
-<td>exit code 0 + <code>WARN</code> ที่อธิบายได้</td>
+<td>3. validate</td>
+<td>exit 0 + <code>WARNING</code> ที่อธิบายได้ · ข้อมูลเสีย → exit 1</td>
 </tr>
 <tr class="even">
-<td>4. ทำความสะอาด</td>
-<td><code>python src/clean.py</code></td>
-<td><code>n_hours</code> อยู่ใน 0–24, ไม่มี key ซ้ำ</td>
+<td>4. clean</td>
+<td><code>n_hours</code> 0–24 · ไม่มี key ซ้ำ</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="srcrun_pipeline.py-แนะนำ" class="slide level2">
-<h2><code>src/run_pipeline.py</code> (แนะนำ)</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>STEPS <span class="op">=</span> [<span class="st">"src/fetch_air4thai.py"</span>, <span class="st">"src/load_duckdb.py"</span>,</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>         <span class="st">"src/validate.py"</span>, <span class="st">"src/clean.py"</span>]</span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> step <span class="kw">in</span> STEPS:</span>
-<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">==&gt; </span><span class="sc">{</span>step<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb1-6"><a aria-hidden="true" tabindex="-1"></a>    subprocess.run([sys.executable, step], check<span class="op">=</span><span class="va">True</span>)   <span class="co"># exit code ไม่ใช่ 0 จะหยุด</span></span>
-<span id="cb1-7"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Pipeline เสร็จสมบูรณ์"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="srcrun_pipeline.py" class="slide level2">
+<h2><code>src/run_pipeline.py</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run(step: <span class="bu">list</span>[<span class="bu">str</span>]) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">==&gt; python </span><span class="sc">{</span><span class="st">' '</span><span class="sc">.</span>join(step)<span class="sc">}</span><span class="ss">"</span>, flush<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> subprocess.run([sys.executable, <span class="op">*</span>step], cwd<span class="op">=</span>ROOT)</span>
+<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> result.returncode <span class="op">!=</span> <span class="dv">0</span>:</span>
+<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">หยุด: </span><span class="sc">{</span>step[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> จบด้วย exit code </span><span class="sc">{</span>result<span class="sc">.</span>returncode<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-6"><a aria-hidden="true" tabindex="-1"></a>        sys.exit(result.returncode)</span>
+<span id="cb1-7"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main() <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb1-9"><a aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb1-10"><a aria-hidden="true" tabindex="-1"></a>    (ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"raw"</span>).mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-11"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> args.offline:</span>
+<span id="cb1-12"><a aria-hidden="true" tabindex="-1"></a>        run([<span class="st">"src/fetch_air4thai.py"</span>])</span>
+<span id="cb1-13"><a aria-hidden="true" tabindex="-1"></a>    run([<span class="st">"src/load_duckdb.py"</span>, <span class="st">"--sample"</span>])     <span class="co"># เมื่อมี data/sample/</span></span>
+<span id="cb1-14"><a aria-hidden="true" tabindex="-1"></a>    run([<span class="st">"src/validate.py"</span>])</span>
+<span id="cb1-15"><a aria-hidden="true" tabindex="-1"></a>    run([<span class="st">"src/clean.py"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="ทำไมเขยนแบบน" class="slide level2">
+<h2>ทำไมเขียนแบบนี้</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>บรรทัด</th>
+<th>ทำไม</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sys.executable</code></td>
+<td>ทุกขั้นใช้ Python ของ <code>dstoolbox</code> ตัวเดียวกัน</td>
+</tr>
+<tr class="even">
+<td><code>cwd=ROOT</code></td>
+<td>รันจากโฟลเดอร์ใดก็ได้</td>
+</tr>
+<tr class="odd">
+<td>ส่งต่อ <code>returncode</code></td>
+<td>รู้ว่าล้มที่ขั้นใด · cron / ระบบตรวจงานรู้ผล</td>
+</tr>
+<tr class="even">
+<td><code>mkdir(parents=True, exist_ok=True)</code></td>
+<td>เครื่องที่เพิ่ง clone ไม่มี <code>data/</code></td>
+</tr>
+<tr class="odd">
+<td><code>--offline</code></td>
+<td>แผนสำรองเมื่อ API ล่ม</td>
+</tr>
+<tr class="even">
+<td><code>--sample</code></td>
+<td>ได้ข้อมูลย้อนหลัง 78 วัน ไม่ใช่แค่ชั่วโมงล่าสุด</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ผลทคาด---offline-ไฟลตวอยาง" class="slide level2">
+<h2>ผลที่คาด (<code>--offline</code>, ไฟล์ตัวอย่าง)</h2>
+<pre class="text"><code>==&gt; python src/load_duckdb.py --sample
+sample: 178 สถานี, 333216 แถว
+แถวซ้ำ: 0 | สถานีที่ยังไม่มีภาค: 0
+==&gt; python src/validate.py
+WARNING สงสัยเซนเซอร์ค้าง ... 20 ช่วง 245 ชั่วโมง ... ยาวสุด 74t ค่า 21.0 นาน 110 ชม.
+WARNING ข้อมูลล่าสุด (2026-11-17 23:00:00) เก่ากว่าเวลาปัจจุบัน ... วัน
+INFO ผ่านกฎแบบ fail ทั้งหมด 333,216 แถว 178 สถานี ...
+==&gt; python src/clean.py
+ n_station_days  n_complete
+          13884       12897
+Pipeline เสร็จสมบูรณ์: data/pm25.duckdb มี daily_pm25_clean พร้อมใช้</code></pre>
 <ul>
-<li><code>check=True</code>: หยุดทันทีเมื่อขั้นใดล้มเหลว</li>
-<li><code>sys.executable</code>: ทุกขั้นใช้ Python ของ <code>dstoolbox</code> ตัวเดียวกัน</li>
+<li>ประมาณ 5–15 วินาที</li>
 </ul>
 </section>
 <section id="ถา-air4thai-ลมในวนนำเสนอ" class="slide level2">
 <h2>ถ้า Air4Thai ล่มในวันนำเสนอ</h2>
 <p>API ล่มไม่ใช่ความผิดของผู้เรียน แต่ <strong>การไม่มีแผนสำรอง</strong> เป็นความรับผิดชอบของผู้เรียน</p>
-<ol type="1">
-<li>คัดลอก JSON ดิบที่ดึงไว้ หรือ <code>data/sample/</code> เข้า <code>data/raw/</code></li>
-<li>ข้ามขั้นที่ 1 แล้วรันขั้นที่ 2–4</li>
-<li>เขียนวิธีนี้ใน README หัวข้อ “ถ้าดึงข้อมูลไม่ได้”</li>
-</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> src/run_pipeline.py <span class="at">--offline</span>    <span class="co"># ข้าม fetch ใช้ data/sample/ + data/raw/ ที่มี</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เขียนไว้ใน README หัวข้อ “ถ้าดึงข้อมูลไม่ได้”</li>
+</ul>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -386,26 +472,59 @@
 </section>
 <section id="ผประเมนดท-tag-checkpoint1" class="slide level2">
 <h2>ผู้ประเมินดูที่ tag <code>checkpoint1</code></h2>
-<pre class="text"><code>pm25-explorer/
+<pre class="text"><code>pm25-explorer-####/
 ├── README.md  questions.md  data_dictionary.md  AI_USAGE.md
-├── environment.yml  .gitignore   ← data/, *.duckdb, reports/*.html, .env
-├── src/        ← fetch, load, schema, validate, clean, run_pipeline
-├── notebooks/  ← 06_quality.ipynb, 07_missing.ipynb
-└── reports/profiling_notes.md</code></pre>
+├── environment.yml  .gitignore  .env.example
+├── src/        ← fetch_air4thai, load_duckdb, province_region.csv,
+│                 schema, validate, clean, run_pipeline
+├── notebooks/  ← 03_inspect_response ... 07_missing
+└── reports/    ← profiling_notes, missing_notes,
+                  fresh_clone_test, checkpoint1 (.md)</code></pre>
 <ul>
-<li>ไม่ใช่ branch ที่ยังแก้อยู่</li>
-<li>สร้าง tag ก่อนเวลาที่ผู้สอนกำหนด</li>
+<li><strong>ไม่มี</strong> <code>data/</code>, <code>*.duckdb</code>, <code>*.parquet</code>, <code>*.html</code>, <code>.env</code> → <code>git ls-files</code></li>
+<li>ไม่ใช่ branch ที่ยังแก้อยู่ · สร้าง tag ก่อนกำหนด</li>
 </ul>
 </section>
 <section id="readme-ทเพอนทำตามได" class="slide level2">
 <h2>README ที่เพื่อนทำตามได้</h2>
 <p>เขียนให้ <strong>เพื่อนที่ไม่เคยเห็นโครงการ</strong> ซึ่งมีแค่ Git กับ conda/uv</p>
-<ul>
-<li>วิธีติดตั้ง: clone + สร้าง environment</li>
-<li>วิธีรัน pipeline (จาก root ของ repo)</li>
-<li>ผลลัพธ์ที่ควรได้ (ประมาณกี่แถว)</li>
-<li>ถ้าดึงข้อมูลไม่ได้ · ข้อจำกัดที่ทราบ</li>
-</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>หัวข้อ</th>
+<th>มีอะไร</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>วิธีติดตั้ง</td>
+<td>clone + <code>conda env create -f environment.yml</code></td>
+</tr>
+<tr class="even">
+<td>ข้อมูลตัวอย่าง</td>
+<td>คำสั่งดาวน์โหลดไป <code>data/sample/</code> (bash + PowerShell)</td>
+</tr>
+<tr class="odd">
+<td>วิธีรัน pipeline</td>
+<td><code>python src/run_pipeline.py</code> จาก root</td>
+</tr>
+<tr class="even">
+<td>ผลลัพธ์ที่ควรได้</td>
+<td><code>daily_pm25_clean</code> ~13,884 แถว · WARNING ที่คาด</td>
+</tr>
+<tr class="odd">
+<td>ถ้าดึงข้อมูลไม่ได้</td>
+<td><code>--offline</code></td>
+</tr>
+<tr class="even">
+<td>ข้อจำกัดที่ทราบ</td>
+<td>ฤดูฝน · Windows <code>PYTHONUTF8=1</code> · …</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="readme-ถกบนเครองเจาของ" class="slide level2">
+<h2>README “ถูกบนเครื่องเจ้าของ”</h2>
 <div class="callout callout-warning callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -415,10 +534,95 @@
 <p><strong>Warning</strong></p>
 </div>
 <div class="callout-content">
-<p>README “ถูกบนเครื่องเจ้าของ” แต่ขาดขั้นที่ทำไปแล้วจนลืม: สร้าง <code>data/raw/</code> ด้วยมือ, <code>pip install</code> โดยไม่แก้ <code>environment.yml</code>, รันจาก <code>src/</code> แทน root</p>
+<p>ขั้นที่เจ้าของทำไปแล้วจนลืม:</p>
+<ul>
+<li>ดาวน์โหลดไฟล์ตัวอย่างไว้นานแล้ว</li>
+<li><code>pip install</code> โดยไม่แก้ <code>environment.yml</code></li>
+<li>รันจาก <code>src/</code> แทน root</li>
+<li>สร้างโฟลเดอร์ด้วยมือ</li>
+<li>ไฟล์ <code>province_region.csv</code> อยู่ในเครื่องแต่ไม่อยู่ใน Git</li>
+</ul>
 </div>
 </div>
 </div>
+<p>วิธีเดียวที่จับได้: <strong>fresh clone test</strong></p>
+</section></section>
+<section>
+<section id="fresh-clone-test" class="title-slide slide level1 center">
+<h1>Fresh clone test</h1>
+
+</section>
+<section id="เพอนทำ-เจาของจด" class="slide level2">
+<h2>เพื่อนทำ เจ้าของจด</h2>
+<div class="cell" data-reveal="true" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["เพื่อน clone&lt;br/&gt;ลงโฟลเดอร์ใหม่"] --&gt; B["ทำตาม README&lt;br/&gt;เท่านั้น"] --&gt; C["เจ้าของห้ามพูด/ชี้&lt;br/&gt;จดอย่างเดียว"] --&gt; D["บันทึกผล&lt;br/&gt;reports/fresh_clone_test.md"] --&gt; E["เจ้าของแก้&lt;br/&gt;ทดสอบซ้ำ"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li>environment ใหม่ชื่ออื่น: <code>conda env create -f environment.yml -n fresh-test</code></li>
+<li>≤ 25 นาทีต่อคน (ไม่รวมเวลารอสร้าง environment)</li>
+</ul>
+</section>
+<section id="สงท-fresh-clone-test-จบได" class="slide level2">
+<h2>สิ่งที่ fresh clone test จับได้</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ปัญหา</th>
+<th>ตัวอย่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ขั้นตอนที่ลืมเขียน</td>
+<td>ดาวน์โหลดไฟล์ตัวอย่าง</td>
+</tr>
+<tr class="even">
+<td>แพ็กเกจไม่อยู่ใน <code>environment.yml</code></td>
+<td><code>ModuleNotFoundError: missingno</code></td>
+</tr>
+<tr class="odd">
+<td>path ผูกกับเครื่องเจ้าของ</td>
+<td><code>C:\Users\somchai\...</code></td>
+</tr>
+<tr class="even">
+<td>ไฟล์ที่ลืม commit</td>
+<td><code>src/province_region.csv</code></td>
+</tr>
+<tr class="odd">
+<td>ความต่างของระบบปฏิบัติการ</td>
+<td><code>mkdir -p</code> บน Windows · encoding ภาษาไทย</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="แบบบนทก" class="slide level2">
+<h2>แบบบันทึก</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu"># Fresh clone test</span></span>
+<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>ผู้ทดสอบ: ... · ระบบปฏิบัติการ: ... · วันที่: ...</span>
+<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a>repo: pm25-explorer-#### · branch: checkpoint1-prep · commit: ...</span>
+<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ขั้น <span class="pp">|</span> ผ่าน/ไม่ผ่าน <span class="pp">|</span> ต้องถามหรือแก้อะไร <span class="pp">|</span> เวลา (นาที) <span class="pp">|</span></span>
+<span id="cb5-6"><a aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb5-7"><a aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> clone + สร้าง environment <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb5-8"><a aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ดาวน์โหลดไฟล์ตัวอย่างตาม README <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb5-9"><a aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> python src/run_pipeline.py <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb5-10"><a aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> daily_pm25_clean จำนวนแถวตาม README <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb5-11"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a aria-hidden="true" tabindex="-1"></a><span class="fu">## การแก้ไขของเจ้าของ repo</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เพื่อนโพสต์ใน PR → เจ้าของ commit เป็น <code>reports/fresh_clone_test.md</code></li>
+</ul>
 </section></section>
 <section>
 <section id="รปแบบการนำเสนอ" class="title-slide slide level1 center">
@@ -439,22 +643,22 @@
 <tr class="odd">
 <td>0–1</td>
 <td>คำถามและแหล่งข้อมูล</td>
-<td>คำถาม 1–2 ข้อจาก <code>questions.md</code></td>
+<td>คำถาม 1–2 ข้อ + ช่วงสำรวจ</td>
 </tr>
 <tr class="even">
 <td>1–3</td>
 <td><strong>Live demo</strong></td>
-<td>ลบ <code>data/pm25.duckdb</code> แล้วรัน <code>run_pipeline.py</code></td>
+<td>ลบ <code>data/pm25.duckdb</code> → <code>run_pipeline.py</code></td>
 </tr>
 <tr class="odd">
 <td>3–5</td>
 <td>คุณภาพข้อมูล</td>
-<td>ปัญหา 2–3 เรื่อง กฎ และเหตุผล fail / warn</td>
+<td>ปัญหา 2–3 เรื่อง · กฎ · fail / warn · <code>--db</code> ข้อมูลเสีย</td>
 </tr>
 <tr class="even">
 <td>5–7</td>
 <td>ข้อมูลสูญหาย</td>
-<td>หลักฐานกลไก เกณฑ์ <code>n_hours</code> ผล sensitivity</td>
+<td>หลักฐานกลไก · เกณฑ์ <code>n_hours</code> · sensitivity</td>
 </tr>
 <tr class="odd">
 <td>7–10</td>
@@ -481,9 +685,44 @@
 <h2>สไลด์ไม่ใช่พระเอก</h2>
 <ul>
 <li>สไลด์ <strong>ไม่เกิน 4 หน้า</strong> (ถ้าใช้)</li>
-<li>ที่เหลือแสดงจาก terminal, notebook และไฟล์ใน repo โดยตรง</li>
-<li>เน้น live demo และเหตุผล ไม่ใช่สไลด์</li>
+<li>ที่เหลือแสดงจาก terminal, notebook และไฟล์ใน repo</li>
+<li>โครงการนำเสนอ = <code>reports/checkpoint1.md</code></li>
 </ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu"># Checkpoint 1: pm25-explorer-####</span></span>
+<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">## คำถามที่ pipeline รองรับ</span></span>
+<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">## วิธีรันและผลที่ได้</span></span>
+<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">## ปัญหาคุณภาพข้อมูลที่สำคัญที่สุด</span></span>
+<span id="cb6-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">## การตัดสินใจเรื่องข้อมูลสูญหาย</span></span>
+<span id="cb6-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">## ข้อจำกัดและสิ่งที่จะทำต่อในสัปดาห์ที่ 9</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="เรองเลาทดมหลกฐาน" class="slide level2">
+<h2>เรื่องเล่าที่ดีมีหลักฐาน</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>❌</th>
+<th>✅</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“ข้อมูลมีปัญหาบ้าง เลยทำความสะอาด”</td>
+<td>“<code>74t</code> ค้าง 21.0 นาน 110 ชม. → <code>stuck_runs</code> เตือน → <code>clean.py</code> ตัด → วันเกิน WHO ลด 4 วัน”</td>
+</tr>
+<tr class="even">
+<td>“ใช้เกณฑ์ 18 ชั่วโมง”</td>
+<td>“เกณฑ์ 18 ชม. · sensitivity 12–24 ชม. เปลี่ยน &lt; 0.01 · ภาคเหนือเสียวัน 300/1,159”</td>
+</tr>
+<tr class="odd">
+<td>“ข้อมูลน่าจะ MAR”</td>
+<td>“MOBILE ว่าง 84.5% · ตะวันตก 41% · ไม่ขึ้นกับชั่วโมงของวัน → MAR ตามประเภท/ภาค (มั่นใจสูง)”</td>
+</tr>
+</tbody>
+</table>
 </section></section>
 <section>
 <section id="เกณฑการใหคะแนน-20-คะแนน" class="title-slide slide level1 center">
@@ -509,7 +748,7 @@
 <tr class="odd">
 <td>1. Pipeline ทำงานได้</td>
 <td><strong>6</strong></td>
-<td>รันต่อหน้าโดยไม่แก้โค้ดสด + มีแผนสำรอง</td>
+<td>รันต่อหน้าผู้ประเมินโดยไม่แก้โค้ดสด + แผนสำรอง</td>
 </tr>
 <tr class="even">
 <td>2. Reproducibility</td>
@@ -519,12 +758,12 @@
 <tr class="odd">
 <td>3. เหตุผลด้านคุณภาพข้อมูล</td>
 <td><strong>5</strong></td>
-<td>กฎทดสอบแล้ว + หลักฐานกลไก + sensitivity + dictionary</td>
+<td>กฎทดสอบแล้ว · fail/warn มีเหตุผล · หลักฐานกลไก · sensitivity · data dictionary</td>
 </tr>
 <tr class="even">
 <td>4. Code และ Git practice</td>
 <td><strong>3</strong></td>
-<td>โค้ดใน <code>src/</code>, PR ทุกสัปดาห์, ไม่มีข้อมูล/ความลับ</td>
+<td><code>.py</code> ใน <code>src/</code> · PR ทุกสัปดาห์ · ไม่มีข้อมูล/ความลับ</td>
 </tr>
 <tr class="odd">
 <td>5. การนำเสนอและตอบคำถาม</td>
@@ -534,34 +773,64 @@
 </tbody>
 </table>
 </section>
-<section id="สงททำใหเสยคะแนน" class="slide level2">
-<h2>สิ่งที่ทำให้เสียคะแนน</h2>
+<section id="ระดบคะแนน-pipeline-และ-reproducibility" class="slide level2">
+<h2>ระดับคะแนน: pipeline และ reproducibility</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>เกณฑ์</th>
+<th>พอใช้ (~ครึ่ง)</th>
 <th>ต้องปรับปรุง (0–1)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>1. Pipeline</td>
+<td>ครบแต่ต้องแก้เล็กน้อย หรือรันบางขั้นด้วยมือใน notebook</td>
 <td>ขาดขั้นใดขั้นหนึ่ง หรือรันไม่ผ่าน</td>
 </tr>
 <tr class="even">
 <td>2. Reproducibility</td>
+<td>เพื่อนรันได้แต่ต้องถามหรือแก้ 1–2 จุด</td>
 <td>เพื่อนรันตาม README ไม่ได้</td>
 </tr>
+</tbody>
+</table>
+</section>
+<section id="ระดบคะแนน-เหตผล-โคด-การนำเสนอ" class="slide level2">
+<h2>ระดับคะแนน: เหตุผล โค้ด การนำเสนอ</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>เกณฑ์</th>
+<th>พอใช้ (~ครึ่ง)</th>
+<th>ต้องปรับปรุง (0–1)</th>
+</tr>
+</thead>
+<tbody>
 <tr class="odd">
 <td>3. คุณภาพข้อมูล</td>
-<td><code>dropna()</code> / <code>fillna()</code> โดยไม่มีเหตุผล หรือไม่มีกฎตรวจ</td>
+<td>มีกฎและการจัดการค่าว่าง แต่เหตุผล/หลักฐานไม่ครบ</td>
+<td><code>dropna()</code> / <code>fillna()</code> โดยไม่มีเหตุผล หรือไม่มีกฎ</td>
 </tr>
 <tr class="even">
-<td>4. Code และ Git</td>
+<td>4. Code / Git</td>
+<td>commit ใหญ่รวบครั้งเดียว หรือ PR ไม่มี review</td>
 <td>โค้ดอยู่ใน notebook เท่านั้น หรือ commit ข้อมูล/ความลับ</td>
 </tr>
 <tr class="odd">
 <td>5. นำเสนอ</td>
+<td>เกินเวลาเล็กน้อย หรือตอบบางคำถามไม่ได้</td>
 <td>อธิบายโค้ดของตนเองไม่ได้</td>
 </tr>
 </tbody>
@@ -575,115 +844,188 @@
 <p><strong>Warning</strong></p>
 </div>
 <div class="callout-content">
-<p>นโยบาย AI: อธิบายส่วนใดของโค้ดที่ส่งไม่ได้ อาจไม่ได้คะแนนเกณฑ์ที่เกี่ยวข้องกับส่วนนั้น</p>
+<p>ตามนโยบาย AI: อธิบายส่วนใดของโค้ดที่ส่งไม่ได้ → อาจไม่ได้คะแนนเกณฑ์ที่เกี่ยวข้องกับส่วนนั้น</p>
 </div>
 </div>
 </div>
-<aside class="notes">
-<p>ระดับพอใช้ได้ประมาณครึ่ง เช่น ต้องแก้เล็กน้อยระหว่าง demo, เพื่อนต้องถาม 1–2 จุด, เหตุผลไม่โยงกับคำถาม, commit รวบครั้งเดียว, เกินเวลาเล็กน้อย คะแนนเกณฑ์ 2 มาจากแบบบันทึก fresh clone test ของเพื่อน</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="คำถามทผประเมนมกถาม-1" class="slide level2">
-<h2>คำถามที่ผู้ประเมินมักถาม (1)</h2>
+<section id="ระบบตรวจงานอตโนมต" class="slide level2">
+<h2>ระบบตรวจงานอัตโนมัติ</h2>
+<p>clone tag <code>checkpoint1</code> → วาง <code>data/sample/</code> → ตรวจ</p>
 <table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>หมวด</th>
-<th>ตัวอย่างคำถาม</th>
+<th>ตรวจ</th>
+<th>เกณฑ์</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Pipeline</td>
-<td>รัน <code>load_duckdb.py</code> สองครั้งติดกัน ข้อมูลซ้ำไหม ทำไม</td>
+<td>tag</td>
+<td>annotated · ชี้ commit ใน <code>main</code></td>
 </tr>
 <tr class="even">
-<td>Pipeline</td>
-<td>Air4Thai เปลี่ยนชื่อ field ใน JSON โค้ดส่วนไหนพัง รู้ได้อย่างไร</td>
+<td><code>run_pipeline.py --offline</code></td>
+<td>exit 0 · ครบ 5 ตาราง/view · 13,884 สถานี-วัน</td>
 </tr>
 <tr class="odd">
-<td>คุณภาพข้อมูล</td>
-<td>ทำไมขอบบนของ <code>pm25</code> จึงเป็นค่านี้</td>
+<td>ข้อมูลเสีย</td>
+<td><code>pm25 = -1</code> → <code>validate.py</code> exit 1</td>
 </tr>
 <tr class="even">
-<td>คุณภาพข้อมูล</td>
-<td>กฎข้อใดเคยจับข้อผิดพลาดจริงได้</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="คำถามทผประเมนมกถาม-2" class="slide level2">
-<h2>คำถามที่ผู้ประเมินมักถาม (2)</h2>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>หมวด</th>
-<th>ตัวอย่างคำถาม</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ข้อมูลสูญหาย</td>
-<td>MCAR, MAR หรือ MNAR หลักฐานคืออะไร</td>
-</tr>
-<tr class="even">
-<td>ข้อมูลสูญหาย</td>
-<td>เปลี่ยนเกณฑ์จาก 18 เป็น 24 ชั่วโมง คำตอบข้อ 1 เปลี่ยนอย่างไร</td>
+<td>ไฟล์</td>
+<td>ครบตามรายการในคู่มือปฏิบัติการ</td>
 </tr>
 <tr class="odd">
-<td>Reproducibility</td>
-<td>เพื่อนใช้ macOS หรือ Windows คนละแบบ อะไรอาจพัง</td>
+<td>README / reports</td>
+<td>หัวข้อครบ · fresh clone test มีผู้ทดสอบที่ไม่ใช่เจ้าของ</td>
 </tr>
 <tr class="even">
-<td>AI</td>
-<td>ส่วนไหนที่ใช้ AI ช่วย และตรวจสอบผลอย่างไร</td>
+<td>Git</td>
+<td>ไม่มี <code>data/</code>, <code>.duckdb</code>, <code>.parquet</code>, <code>.html</code>, <code>.env</code></td>
 </tr>
 </tbody>
 </table>
 </section></section>
 <section>
-<section id="การเตรยมตว" class="title-slide slide level1 center">
-<h1>การเตรียมตัว</h1>
+<section id="คำถามทผประเมนมกถาม" class="title-slide slide level1 center">
+<h1>คำถามที่ผู้ประเมินมักถาม</h1>
 
 </section>
-<section id="เสนทางสวนนำเสนอ" class="slide level2">
-<h2>เส้นทางสู่วันนำเสนอ</h2>
-<div class="cell" data-reveal="true" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class=""><p></p>
-<div>
+<section id="เตรยมคำตอบทมหลกฐาน" class="slide level2">
+<h2>เตรียมคำตอบที่มีหลักฐาน</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>คำถาม</th>
+<th>คำตอบที่ดีมีอะไร</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>รัน <code>load_duckdb.py</code> สองครั้ง ข้อมูลซ้ำไหม</td>
+<td>primary key + <code>INSERT OR REPLACE</code> + แถวซ้ำ = 0</td>
+</tr>
+<tr class="even">
+<td>Air4Thai เปลี่ยนชื่อ field ส่วนไหนพัง</td>
+<td><code>STATION_KEYS</code> → คอลัมน์เป็น <code>NULL</code> เงียบ ๆ ต้องตรวจผล</td>
+</tr>
+<tr class="odd">
+<td><code>validate.py</code> fail แล้ว <code>clean.py</code> ทำไหม</td>
+<td>exit 1 → pipeline หยุด</td>
+</tr>
+<tr class="even">
+<td>ทำไมขอบบน <code>pm25</code> = 1000</td>
+<td>เป็นไปไม่ได้ทางกายภาพ · 500 = warn</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ตอ" class="slide level2">
+<h2>(ต่อ)</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>คำถาม</th>
+<th>คำตอบที่ดีมีอะไร</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>กฎข้อใดเคยจับปัญหาจริง</td>
+<td><code>stuck_runs</code> จับ <code>74t</code> · ทดสอบด้วย <code>test_bad.duckdb</code></td>
+</tr>
+<tr class="even">
+<td>MCAR / MAR / MNAR หลักฐานคือ</td>
+<td>ตัวเลขจาก <code>missing_notes.md</code> + ความมั่นใจ</td>
+</tr>
+<tr class="odd">
+<td>เปลี่ยนเกณฑ์ 18 → 24 ชม.</td>
+<td>ตาราง sensitivity</td>
+</tr>
+<tr class="even">
+<td>OS ต่างกันอะไรพัง</td>
+<td>path · encoding · คำสั่ง shell · <code>tzdata</code></td>
+</tr>
+<tr class="odd">
+<td>ใช้ AI ตรงไหน ตรวจอย่างไร</td>
+<td><code>AI_USAGE.md</code> + วิธีตรวจ (ข้อมูลเสีย, เทียบ SQL/pandas)</td>
+</tr>
+</tbody>
+</table>
+</section></section>
+<section>
+<section id="เตรยมตว" class="title-slide slide level1 center">
+<h1>เตรียมตัว</h1>
 
-<pre class="mermaid mermaid-js">flowchart LR
-  A["หยุดเพิ่มฟีเจอร์&lt;br/&gt;checkpoint1-prep"] --&gt; B["รันจากศูนย์&lt;br/&gt;บนเครื่องตนเอง"] --&gt; C["แก้ README&lt;br/&gt;เปิด PR"] --&gt; D["Fresh clone test&lt;br/&gt;โดยเพื่อน"] --&gt; E["ซ้อม + จับเวลา"] --&gt; F["merge + tag&lt;br/&gt;checkpoint1"]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
+</section>
+<section id="ตรวจความพรอมกอนสราง-tag" class="slide level2">
+<h2>ตรวจความพร้อมก่อนสร้าง tag</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ตรวจ</th>
+<th>คำสั่ง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ไฟล์ครบ / ไม่มีไฟล์ต้องห้าม</td>
+<td><code>python src/check_ready.py</code></td>
+</tr>
+<tr class="even">
+<td>pipeline จากศูนย์</td>
+<td>ลบ <code>data/pm25.duckdb</code> → <code>run_pipeline.py --offline</code></td>
+</tr>
+<tr class="odd">
+<td>validate จับข้อมูลเสีย</td>
+<td><code>validate.py --db data/test_bad.duckdb</code> → exit 1</td>
+</tr>
+<tr class="even">
+<td>เพื่อนรันตาม README ได้</td>
+<td><code>reports/fresh_clone_test.md</code></td>
+</tr>
+<tr class="odd">
+<td>tag อยู่บน GitHub</td>
+<td><code>git ls-remote --tags origin checkpoint1</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="สราง-tag-checkpoint1" class="slide level2">
+<h2>สร้าง tag <code>checkpoint1</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch main</span>
+<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> pull                              <span class="co"># หลัง merge PR บน GitHub</span></span>
+<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> checkpoint1 <span class="at">-m</span> <span class="st">"Checkpoint 1: data pipeline"</span></span>
+<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin checkpoint1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>จากนี้ถึงวันนำเสนอ <strong>แก้เฉพาะสิ่งที่ทำให้ pipeline ทำงานหรือทำซ้ำได้</strong></li>
-<li>ขั้นที่ทำด้วยมือ → เขียนเป็นคำสั่งใน README หรือย้ายเข้าโค้ด</li>
+<li><code>git push</code> เฉย ๆ <strong>ไม่ส่ง tag</strong> ไปด้วย</li>
+<li>ส่งลิงก์ <code>.../pm25-explorer-####/tree/checkpoint1</code> ในระบบส่งงาน</li>
+<li>clone tag ลงโฟลเดอร์ใหม่แล้วรัน <code>--offline</code> อีกครั้ง (แบบเดียวกับระบบตรวจ)</li>
+<li>หลังกำหนดส่ง <strong>ห้ามย้าย tag</strong></li>
 </ul>
 </section>
-<section id="fresh-clone-test" class="slide level2">
-<h2>Fresh clone test</h2>
+<section id="peer-review-วนนำเสนอ" class="slide level2">
+<h2>Peer review วันนำเสนอ</h2>
 <ul>
-<li>สลับเครื่องกับคู่ (ระบบปฏิบัติการต่างกันถ้าได้)</li>
-<li>เพื่อนทำตาม README <strong>โดยเจ้าของห้ามพูดหรือชี้</strong> — จดอย่างเดียว</li>
-<li>ไม่เกิน 25 นาทีต่อคน</li>
-<li>ผลบันทึกเป็นความคิดเห็นใน PR → แก้ทุกจุดที่ “ต้องถามหรือแก้”</li>
+<li>ประเมินเพื่อน 2 คน ระหว่างฟัง ส่งภายในวันนำเสนอ</li>
+<li>รันครบไหม · เริ่มจากศูนย์ไหม · fail/warn ฟังขึ้นไหม · หลักฐานกลไก · ผลต่อคำตอบ</li>
 </ul>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
@@ -694,81 +1036,19 @@
 <p><strong>Tip</strong></p>
 </div>
 <div class="callout-content">
-<p>วิธีเดียวที่จับขั้นตอนที่ “เจ้าของทำไปแล้วจนลืม” ได้</p>
+<p>ความเห็นต้องเจาะจง: “เกณฑ์ stuck 6 ชม. อาจตัดช่วงกลางคืนที่อากาศนิ่งจริง ลองเทียบสถานีใกล้เคียง” ดีกว่า “ดีมาก”</p>
 </div>
 </div>
 </div>
 </section>
-<section id="ปญหาทพบบอยบนเครองเพอน" class="slide level2">
-<h2>ปัญหาที่พบบ่อยบนเครื่องเพื่อน</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>อาการ</th>
-<th>วิธีแก้</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>FileNotFoundError: data/raw/...</code></td>
-<td>ให้ script สร้างเอง <code>Path(...).mkdir(parents=True, exist_ok=True)</code></td>
-</tr>
-<tr class="even">
-<td><code>ModuleNotFoundError</code></td>
-<td>ใส่แพ็กเกจใน <code>environment.yml</code> แล้วทดสอบด้วย env ใหม่</td>
-</tr>
-<tr class="odd">
-<td>path <code>C:\Users\...</code> ในโค้ด</td>
-<td>ใช้ path สัมพัทธ์จาก root ของ repo</td>
-</tr>
-<tr class="even">
-<td>รันได้เฉพาะเมื่อรัน notebook ก่อน</td>
-<td>ย้ายขั้นสำคัญเข้า <code>src/</code> + <code>run_pipeline.py</code></td>
-</tr>
-<tr class="odd">
-<td><code>load_duckdb.py</code> รันซ้ำแล้วข้อมูลซ้ำ</td>
-<td>ทำให้การโหลดเป็น idempotent</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="ซอมกบเพอนและจบเวลา" class="slide level2">
-<h2>ซ้อมกับเพื่อนและจับเวลา</h2>
+<section id="สรป" class="slide level2">
+<h2>สรุป</h2>
 <ul>
-<li>demo จบใน 7 นาที — เกินให้ <strong>ตัดเนื้อหา</strong> ไม่ใช่พูดเร็วขึ้น</li>
-<li>live demo เริ่มจากไม่มีฐานข้อมูลจริง</li>
-<li>อธิบายได้ว่าทำไมแบ่ง fail / warn แบบนี้</li>
-<li>บอกได้ว่าเกณฑ์ <code>n_hours</code> ทำให้คำตอบเอนเอียงไปทางใด</li>
-<li>ตอบเรื่องโค้ดส่วนที่ใช้ AI ช่วยได้</li>
-</ul>
-<aside class="notes">
-<p>เตรียมหน้าจอ: เปิดไฟล์เป็น tab ตามลำดับ, ขยายตัวอักษร, รัน notebook ไว้ล่วงหน้า, ปิดการแจ้งเตือน ปิด kernel ที่ถือ connection ก่อน demo</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="merge-และสราง-tag" class="slide level2">
-<h2>merge และสร้าง tag</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch main</span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> pull                              <span class="co"># หลัง merge PR บน GitHub</span></span>
-<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> checkpoint1 <span class="at">-m</span> <span class="st">"Checkpoint 1: data pipeline"</span></span>
-<span id="cb3-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin checkpoint1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li><code>git push</code> เฉย ๆ <strong>ไม่ส่ง tag</strong> ไปด้วย</li>
-<li>ส่งลิงก์ <code>.../pm25-explorer/tree/checkpoint1</code> ในระบบส่งงาน</li>
-<li>หลังกำหนดส่ง <strong>ห้ามย้าย tag</strong></li>
+<li>Checkpoint 1 (20%): ทำงานได้ · ทำซ้ำได้ · มีเหตุผล</li>
+<li><code>run_pipeline.py</code>: สี่ขั้น · หยุดเมื่อล้ม · <code>--offline</code> เป็นแผนสำรอง</li>
+<li>README ครบ 6 หัวข้อ รวมการดาวน์โหลดไฟล์ตัวอย่าง → พิสูจน์ด้วย fresh clone test</li>
+<li>นำเสนอ 7 + 3 นาที · live demo + เหตุผลที่มีหลักฐาน</li>
+<li>tag <code>checkpoint1</code> ก่อนกำหนด · ระบบตรวจอัตโนมัติดูที่ tag</li>
 </ul>
 </section></section>
 <section>
@@ -779,22 +1059,23 @@
 <section id="งานวนน" class="slide level2">
 <h2>งานวันนี้</h2>
 <ol type="1">
-<li>branch <code>checkpoint1-prep</code> + ไล่เช็กไฟล์ที่ต้องมี</li>
-<li>ย้าย <code>data/</code> ออก แล้วรัน <code>run_pipeline.py</code> จากศูนย์ + ทดสอบแผนสำรอง</li>
-<li>แก้ README → commit → เปิด PR (ยังไม่ merge)</li>
-<li>Fresh clone test กับคู่ + กรอกแบบบันทึกใน PR</li>
-<li>เตรียมบทพูด 7 นาที + ซ้อมจับเวลา</li>
-<li>merge + tag <code>checkpoint1</code> · peer review เพื่อน 2 คนในวันนำเสนอ</li>
+<li>หยุดเพิ่มฟีเจอร์ · branch <code>checkpoint1-prep</code> · <code>check_ready.py</code></li>
+<li><code>src/run_pipeline.py</code> + ทดสอบว่าหยุดเมื่อขั้นใดล้ม</li>
+<li>รัน pipeline จากศูนย์บนเครื่องตนเอง · ทดสอบ <code>--offline</code> (&lt; 1 นาที)</li>
+<li>ปรับ README + <code>environment.yml</code> → PR (ยังไม่ merge)</li>
+<li><strong>Fresh clone test</strong> สลับกับคู่ → <code>reports/fresh_clone_test.md</code></li>
+<li><code>reports/checkpoint1.md</code> · เตรียมบทพูด · ซ้อมจับเวลา</li>
+<li>merge → tag <code>checkpoint1</code> → ส่งลิงก์</li>
 </ol>
 <p><a href="../weeks/week08/lab.html">คู่มือปฏิบัติการสัปดาห์ที่ 8</a></p>
 </section>
-<section id="กอนสปดาหหนา" class="slide level2">
-<h2>ก่อนสัปดาห์หน้า</h2>
+<section id="หลง-checkpoint-กอนสปดาหท-9" class="slide level2">
+<h2>หลัง Checkpoint (ก่อนสัปดาห์ที่ 9)</h2>
 <ul>
-<li>อ่านหนังสือ <a href="../book/chapters/11-visual-perception.html">บทที่ 11</a> ก่อนเข้าเรียน</li>
 <li>เปิด GitHub Issue จากข้อเสนอแนะอย่างน้อย 2 รายการ แก้ภายในสัปดาห์ที่ 9</li>
+<li>อ่านหนังสือ <a href="../book/chapters/11-visual-perception.html">บทที่ 11</a> ก่อนเข้าเรียน</li>
 <li>อ่าน Wickham (2010) <em>A layered grammar of graphics</em></li>
-<li>ร่างกราฟ 2 แบบบนกระดาษ ที่ตอบคำถามจาก <code>daily_pm25_clean</code></li>
+<li>ร่างกราฟ 2 แบบบนกระดาษ จาก <code>daily_pm25_clean</code> ที่ตอบคำถามใน <code>questions.md</code></li>
 </ul>
 
 

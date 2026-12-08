@@ -217,14 +217,15 @@
 <section id="วนนเราจะทำอะไร" class="slide level2">
 <h2>วันนี้เราจะทำอะไร</h2>
 <ul>
-<li>ข้อมูลสูญหายสองหน้าตา: NULL กับแถวที่หายไปทั้งแถว</li>
-<li>กลไกการสูญหาย MCAR / MAR / MNAR</li>
-<li>หาหลักฐานด้วย missingno และ pandas</li>
-<li>ทางเลือกในการจัดการ และ trade-off</li>
-<li>บันทึกการตัดสินใจใน data dictionary → <code>src/clean.py</code></li>
+<li>ข้อมูลสูญหายสองหน้าตา: explicit vs implicit (full grid)</li>
+<li>กลไกการสูญหาย: MCAR / MAR / MNAR</li>
+<li>หาหลักฐาน: missingno + pandas (เวลา, สถานี, ภาค, ระดับมลพิษ)</li>
+<li>ทางเลือกในการจัดการและ trade-off</li>
+<li><code>src/clean.py</code> → <code>measurements_clean</code>, <code>daily_pm25_clean</code></li>
+<li>sensitivity analysis + data dictionary</li>
 </ul>
 <aside class="notes">
-<p>CLO3 · ผลงาน: src/clean.py สร้าง measurements_clean และ view daily_pm25_clean + data_dictionary.md</p>
+<p>CLO3 · ผลงาน: src/clean.py, data_dictionary.md, reports/missing_notes.md, notebooks/07_missing.ipynb · อ่านประกอบ: หนังสือบทที่ 10</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -237,56 +238,99 @@
           display:block!important;
       }</style></aside>
 </section>
+<section id="ทบทวน-สงทสงตอมาจากสปดาหท-6" class="slide level2">
+<h2>ทบทวน: สิ่งที่ส่งต่อมาจากสัปดาห์ที่ 6</h2>
+<ul>
+<li><code>pm25</code> ว่าง 7.1% แต่ MOBILE ว่าง 79%</li>
+<li>4 สถานีหยุดส่งข้อมูลในเดือน ต.ค. (น่าน, ตาก, ชลบุรี, กาญจนบุรี)</li>
+<li><code>74t</code> ค้าง 21.0 นาน 110 ชม. → <code>validate.py</code> <strong>เตือน</strong> แต่ยังไม่จัดการ</li>
+<li><code>nullable=True</code> → ตั้งใจยอมค่าว่าง รอตัดสินใจสัปดาห์นี้</li>
+</ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>คำถามของสัปดาห์นี้: ข้อมูล <strong>หายเพราะอะไร</strong> และการจัดการของเราทำให้คำตอบเอนเอียงแค่ไหน</p>
+</div>
+</div>
+</div>
+</section>
 <section>
 <section id="ขอมลสญหายมสองหนาตา" class="title-slide slide level1 center">
 <h1>ข้อมูลสูญหายมีสองหน้าตา</h1>
 
 </section>
-<section id="explicit-vs-implicit-missing" class="slide level2">
-<h2>Explicit vs implicit missing</h2>
+<section id="explicit-vs-implicit" class="slide level2">
+<h2>Explicit vs implicit</h2>
 <table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>แบบ</th>
 <th>ลักษณะ</th>
-<th>ตัวอย่าง</th>
+<th><code>isna()</code> เห็นไหม</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><strong>Explicit</strong></td>
-<td>มีแถว แต่ค่าเป็น NULL</td>
-<td>ช่อง <code>pm25</code> ว่าง หรือ sentinel ที่แปลงแล้ว</td>
+<td>มีแถว แต่ค่าเป็น <code>NULL</code></td>
+<td>เห็น</td>
 </tr>
 <tr class="even">
 <td><strong>Implicit</strong></td>
 <td>ไม่มีแถวนั้นเลย</td>
-<td>สถานีไม่ส่งข้อมูล 02:00–05:00</td>
+<td><strong>ไม่เห็น</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>hours <span class="op">=</span> pd.date_range(start, end, freq<span class="op">=</span><span class="st">"h"</span>, inclusive<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>full_idx <span class="op">=</span> pd.MultiIndex.from_product([stations, hours], names<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>])</span>
+<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> m.set_index([<span class="st">"station_id"</span>, <span class="st">"ts"</span>]).reindex(full_idx).reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Full grid</strong> = ทุกสถานี × ทุกชั่วโมง → แถวที่ไม่มีกลายเป็น <code>NaN</code></li>
+<li>ต้องไม่มี <code>(station_id, ts)</code> ซ้ำ (pandera ตรวจแล้ว)</li>
+</ul>
+</section>
+<section id="ไฟลตวอยาง-vs-ขอมลทดงเอง" class="slide level2">
+<h2>ไฟล์ตัวอย่าง vs ข้อมูลที่ดึงเอง</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ข้อมูล</th>
+<th>แถวจริง</th>
+<th>ควรมี</th>
+<th>implicit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ไฟล์ตัวอย่าง ช่วงสำรวจ</td>
+<td>260,592</td>
+<td>260,592</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>+ raw JSON 1 ไฟล์ (18 พ.ย.)</td>
+<td>333,364</td>
+<td>337,488</td>
+<td><strong>4,124</strong></td>
+</tr>
+<tr class="odd">
+<td>ข้อมูลที่ดึงเองรายชั่วโมง</td>
+<td>ขึ้นกับจำนวนครั้งที่รัน</td>
+<td>24 × วัน × สถานี</td>
+<td>มาก</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><code>isna()</code> มองไม่เห็นแบบที่สอง</li>
-<li>ต้องสร้าง <strong>full grid</strong>: ทุกสถานี × ทุกชั่วโมง แล้วนำข้อมูลจริงมาเติม</li>
-</ul>
-</section>
-<section id="สราง-full-grid" class="slide level2">
-<h2>สร้าง full grid</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>hours <span class="op">=</span> pd.date_range(start, end, freq<span class="op">=</span><span class="st">"h"</span>, inclusive<span class="op">=</span><span class="st">"left"</span>)</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>full_idx <span class="op">=</span> pd.MultiIndex.from_product([m[<span class="st">"station_id"</span>].unique(), hours],</span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>                                      names<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>])</span>
-<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> m.set_index([<span class="st">"station_id"</span>, <span class="st">"ts"</span>]).reindex(full_idx).reset_index()</span>
-<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"แถวจริง </span><span class="sc">{</span><span class="bu">len</span>(m)<span class="sc">:,}</span><span class="ss"> · แถวที่ควรมี </span><span class="sc">{</span><span class="bu">len</span>(hourly)<span class="sc">:,}</span><span class="ss">"</span>)</span>
-<span id="cb1-7"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"pm25 ว่างจริง </span><span class="sc">{</span>hourly[<span class="st">'pm25'</span>]<span class="sc">.</span>isna()<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li>ตัวเลขที่สองมักสูงกว่าที่เห็นในสัปดาห์ที่ 6 อย่างชัดเจน</li>
-<li>ทำได้เพราะ <code>(station_id, ts)</code> ไม่ซ้ำ — ตรวจด้วย pandera แล้ว</li>
+<li>implicit missing ในโครงการเรา <strong>ส่วนใหญ่เกิดจาก pipeline ของเราเอง</strong> (script ไม่ได้รัน)</li>
+<li>กลไกต่างจากค่าว่างของสถานี → ต้องแยกด้วย <code>status</code></li>
 </ul>
 </section></section>
 <section>
@@ -294,8 +338,8 @@
 <h1>กลไกการสูญหาย</h1>
 
 </section>
-<section id="rubin-1976-โอกาสทคาจะหาย-ขนกบอะไร" class="slide level2">
-<h2>Rubin (1976): โอกาสที่ค่าจะหาย ขึ้นกับอะไร</h2>
+<section id="โอกาสทคาจะหาย-ขนกบอะไร-rubin-1976" class="slide level2">
+<h2>“โอกาสที่ค่าจะหาย ขึ้นกับอะไร” (Rubin 1976)</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 25%">
@@ -308,38 +352,30 @@
 <th>กลไก</th>
 <th>ขึ้นกับ</th>
 <th>ตัวอย่าง PM2.5</th>
-<th>ถ้าทิ้งค่าที่หาย</th>
+<th>ทิ้งค่าที่หายแล้ว</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><strong>MCAR</strong></td>
-<td>ไม่ขึ้นกับอะไรเลย</td>
+<td>ไม่ขึ้นกับอะไร</td>
 <td>ไฟดับแบบสุ่ม</td>
-<td>ไม่เอนเอียง แค่ข้อมูลน้อยลง</td>
+<td>ไม่เอนเอียง</td>
 </tr>
 <tr class="even">
 <td><strong>MAR</strong></td>
-<td>ตัวแปรที่ <em>เราเห็น</em></td>
-<td>ปิดซ่อมทุกวันอังคารกลางวัน</td>
-<td>เอนเอียง แต่แก้ได้ถ้าคำนึงถึงตัวแปรนั้น</td>
+<td>ตัวแปรที่ <strong>เราเห็น</strong></td>
+<td>MOBILE หายมากกว่า, บางภาคหยุดส่ง</td>
+<td>เอนเอียงได้ แก้ได้ถ้าคำนึงถึงตัวแปรนั้น</td>
 </tr>
 <tr class="odd">
 <td><strong>MNAR</strong></td>
-<td><em>ค่าที่หายไปเอง</em></td>
-<td>ไส้กรองอุดตันช่วงฝุ่นหนามาก</td>
-<td>เอนเอียงแน่นอน</td>
+<td><strong>ค่าที่หายไปเอง</strong></td>
+<td>ไส้กรองอุดตันตอนฝุ่นหนา</td>
+<td>เอนเอียงแน่นอน แก้ไม่ได้ทั้งหมด</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section id="mnar-ทำใหคำตอบผดอยางไร" class="slide level2">
-<h2>MNAR ทำให้คำตอบผิดอย่างไร</h2>
-<ul>
-<li>ค่าหายเฉพาะชั่วโมงที่ PM2.5 &gt; 150</li>
-<li>ค่าเฉลี่ยรายวันจากชั่วโมงที่เหลือ → <strong>ต่ำกว่าความจริง</strong></li>
-<li>จำนวนวันที่เกิน 37.5 µg/m³ → <strong>นับน้อยกว่าความจริง</strong></li>
-</ul>
 <div class="callout callout-warning callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -349,260 +385,13 @@
 <p><strong>Warning</strong></p>
 </div>
 <div class="callout-content">
-<p>พิสูจน์ MCAR ได้ยาก และพิสูจน์ MNAR จากข้อมูลชุดเดียวไม่ได้ ทำได้แค่หา <strong>หลักฐานแวดล้อม</strong> และระบุสมมติฐานให้ชัด</p>
+<p>พิสูจน์ MCAR ได้ยาก · พิสูจน์ MNAR จากข้อมูลชุดเดียว <strong>ไม่ได้</strong> → หา <strong>หลักฐานแวดล้อม</strong> + ระบุสมมติฐาน + sensitivity analysis</p>
 </div>
 </div>
 </div>
-</section></section>
-<section>
-<section id="หาหลกฐาน" class="title-slide slide level1 center">
-<h1>หาหลักฐาน</h1>
-
 </section>
-<section id="ภาพรวมดวย-missingno" class="slide level2">
-<h2>ภาพรวมด้วย missingno</h2>
-<p>pivot เป็นแบบกว้าง: แถว = ชั่วโมง, คอลัมน์ = สถานี</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> hourly.pivot(index<span class="op">=</span><span class="st">"ts"</span>, columns<span class="op">=</span><span class="st">"station_id"</span>, values<span class="op">=</span><span class="st">"pm25"</span>)</span>
-<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a>msno.matrix(wide)    <span class="co"># แถบขาว = ช่วงที่หาย</span></span>
-<span id="cb2-4"><a aria-hidden="true" tabindex="-1"></a>msno.bar(wide)       <span class="co"># สัดส่วนข้อมูลที่มีของแต่ละสถานี</span></span>
-<span id="cb2-5"><a aria-hidden="true" tabindex="-1"></a>msno.heatmap(wide)   <span class="co"># สถานีใดมักหายพร้อมกัน</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<aside class="notes">
-<p>ถ้ามีสถานีมาก ภาพอ่านยาก ให้เลือกเฉพาะสถานีในภูมิภาคที่ตอบคำถามของตนเอง</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="อานภาพ-missingno" class="slide level2">
-<h2>อ่านภาพ missingno</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>ภาพ</th>
-<th>ถ้าเห็นแบบนี้</th>
-<th>ตีความเบื้องต้น</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>matrix</td>
-<td>แถบขาวตัดทุกสถานีพร้อมกัน</td>
-<td>ปัญหาระบบส่วนกลาง หรือการดึงข้อมูลของเราเอง</td>
-</tr>
-<tr class="even">
-<td>matrix</td>
-<td>แถบขาวยาวเฉพาะสถานีเดียว</td>
-<td>สถานีเสียหรือปิดซ่อม</td>
-</tr>
-<tr class="odd">
-<td>heatmap</td>
-<td>สถานีจังหวัดเดียวกันหายพร้อมกัน</td>
-<td>ไฟฟ้า/เครือข่ายในพื้นที่ (MAR ตามพื้นที่)</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="การสญหายสมพนธกบเวลาหรอไม" class="slide level2">
-<h2>การสูญหายสัมพันธ์กับเวลาหรือไม่</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>hourly[<span class="st">"is_na"</span>] <span class="op">=</span> hourly[<span class="st">"pm25"</span>].isna()</span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a>hourly.groupby(hourly[<span class="st">"ts"</span>].dt.hour)[<span class="st">"is_na"</span>].mean()            <span class="co"># ชั่วโมงของวัน</span></span>
-<span id="cb3-4"><a aria-hidden="true" tabindex="-1"></a>hourly.groupby(hourly[<span class="st">"ts"</span>].dt.dayofweek)[<span class="st">"is_na"</span>].mean()       <span class="co"># วันในสัปดาห์</span></span>
-<span id="cb3-5"><a aria-hidden="true" tabindex="-1"></a>hourly.groupby(hourly[<span class="st">"ts"</span>].dt.to_period(<span class="st">"M"</span>))[<span class="st">"is_na"</span>].mean()  <span class="co"># เดือน</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li>หายมากวันเดียวกันของสัปดาห์ช่วงกลางวัน → ซ่อมบำรุงตามรอบ (MAR)</li>
-<li>หายมาก ก.พ.–เม.ย. ช่วงหมอกควันภาคเหนือ → สงสัย MNAR</li>
-</ul>
-</section>
-<section id="การสญหายสมพนธกบระดบมลพษหรอไม" class="slide level2">
-<h2>การสูญหายสัมพันธ์กับระดับมลพิษหรือไม่</h2>
-<p>ไม่เห็นค่าที่หาย แต่เห็น <strong>proxy</strong>: PM10 ชั่วโมงเดียวกัน, PM2.5 ชั่วโมงก่อนหน้า</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> hourly.sort_values([<span class="st">"station_id"</span>, <span class="st">"ts"</span>])</span>
-<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a>hourly[<span class="st">"pm25_prev"</span>] <span class="op">=</span> hourly.groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>].shift(<span class="dv">1</span>)</span>
-<span id="cb4-3"><a aria-hidden="true" tabindex="-1"></a>hourly.groupby(<span class="st">"is_na"</span>)[[<span class="st">"pm10"</span>, <span class="st">"pm25_prev"</span>]].median()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li>กลุ่มที่หายมีค่า <strong>สูงกว่า</strong> ชัดเจน → ค่ามักหายตอนฝุ่นหนา → สนับสนุน MNAR</li>
-<li>ตรวจแยกสถานีด้วย ผลรวมอาจซ่อนความต่าง</li>
-</ul>
-</section></section>
-<section>
-<section id="ทางเลอกในการจดการ" class="title-slide slide level1 center">
-<h1>ทางเลือกในการจัดการ</h1>
-
-</section>
-<section id="ไมมวธ-ถกทสด" class="slide level2">
-<h2>ไม่มีวิธี “ถูกที่สุด”</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>วิธี</th>
-<th>ข้อดี</th>
-<th>ความเสี่ยง</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>ทิ้ง</strong> <code>dropna()</code></td>
-<td>ง่าย ไม่สร้างค่าปลอม</td>
-<td>วัน 3 ชม. หนักเท่าวัน 24 ชม.</td>
-</tr>
-<tr class="even">
-<td><strong>เกณฑ์ความครบ</strong> <code>n_hours &gt;= 18</code></td>
-<td>ค่ารายวันเชื่อถือได้ (75%)</td>
-<td>MNAR → ทิ้งวันฝุ่นหนาที่สุด</td>
-</tr>
-<tr class="odd">
-<td><strong>Interpolation</strong> ≤ 3 ชม.</td>
-<td>ค่าเติมใกล้ความจริง</td>
-<td>ตัดยอดในช่วงที่หาย</td>
-</tr>
-<tr class="even">
-<td><strong>Imputation</strong></td>
-<td>ข้อมูลครบทุกช่อง</td>
-<td>สร้างค่าที่ไม่ได้วัดจริง</td>
-</tr>
-<tr class="odd">
-<td><strong>NULL + flag</strong></td>
-<td>โปร่งใสที่สุด</td>
-<td>ผู้ใช้ปลายทางต้องจัดการเอง</td>
-</tr>
-</tbody>
-</table>
-<aside class="notes">
-<p>imputation ใช้เพื่อวาดภาพหรือโมเดล ไม่ใช่เพื่อนับวันเกินมาตรฐาน NULL + flag ใช้ร่วมกับทุกวิธี</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="กบดก-interpolatelimit3" class="slide level2">
-<h2>กับดัก <code>interpolate(limit=3)</code></h2>
-<ul>
-<li><strong>ไม่ได้</strong> แปลว่า “เติมเฉพาะช่องว่างที่ยาว ≤ 3”</li>
-<li>แปลว่า “เติม 3 ช่องแรกของ <strong>ทุก</strong> ช่องว่าง” → ช่องว่าง 10 ชม. ถูกเติม 3 ชม.</li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fill_short_gaps(s: pd.Series, max_gap: <span class="bu">int</span>) <span class="op">-&gt;</span> pd.Series:</span>
-<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>    is_na <span class="op">=</span> s.isna()</span>
-<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a>    run_len <span class="op">=</span> is_na.groupby((is_na <span class="op">!=</span> is_na.shift()).cumsum()).transform(<span class="st">"sum"</span>)</span>
-<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a>    filled <span class="op">=</span> s.interpolate(method<span class="op">=</span><span class="st">"time"</span>, limit_area<span class="op">=</span><span class="st">"inside"</span>)</span>
-<span id="cb5-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s.where(<span class="op">~</span>(is_na <span class="op">&amp;</span> (run_len <span class="op">&lt;=</span> max_gap)), filled)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>limit_area="inside"</code>: ไม่เติมช่องว่างที่หัวหรือท้ายข้อมูล</p>
-</section></section>
-<section>
-<section id="การตดสนใจทำใหคำตอบเอนเอยง" class="title-slide slide level1 center">
-<h1>การตัดสินใจทำให้คำตอบเอนเอียง</h1>
-
-</section>
-<section id="ตวอยาง-วนเกน-37.5-µgm³-ของเชยงใหม" class="slide level2">
-<h2>ตัวอย่าง: วันเกิน 37.5 µg/m³ ของเชียงใหม่</h2>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>การตัดสินใจ</th>
-<th>ผลต่อคำตอบ</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ทิ้ง NULL แล้วเฉลี่ยทุกวัน</td>
-<td>วันที่มีแค่ช่วงเช้าฝุ่นน้อยอาจนับว่า “ไม่เกิน”</td>
-</tr>
-<tr class="even">
-<td>ใช้เฉพาะ <code>n_hours &gt;= 18</code></td>
-<td>ถ้า MNAR วันที่แย่ที่สุดถูกตัด → นับน้อยไป</td>
-</tr>
-<tr class="odd">
-<td>เติมด้วยมัธยฐานทั้งเดือน</td>
-<td>ยอดของวันฝุ่นหนาถูกดึงลง</td>
-</tr>
-<tr class="even">
-<td>รายงาน “เกิน X จาก Y วันที่ครบ”</td>
-<td>ซื่อตรงที่สุด เห็นทั้งตัวตั้งและตัวหาร</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="sensitivity-analysis" class="slide level2">
-<h2>Sensitivity analysis</h2>
-<ul>
-<li>คำนวณคำตอบภายใต้หลายเกณฑ์: <code>n_hours &gt;= 12</code>, <code>&gt;= 18</code>, <code>= 24</code></li>
-<li>คำตอบเปลี่ยนมาก → รายงานความไม่แน่นอนด้วย</li>
-</ul>
-<div class="callout callout-warning callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>Warning</strong></p>
-</div>
-<div class="callout-content">
-<p>อย่าเลือกเกณฑ์ที่ได้ผลถูกใจ</p>
-</div>
-</div>
-</div>
-</section></section>
-<section>
-<section id="บนทกและนำไปใชใน-pipeline" class="title-slide slide level1 center">
-<h1>บันทึกและนำไปใช้ใน pipeline</h1>
-
-</section>
-<section id="data-dictionary" class="slide level2">
-<h2>Data dictionary</h2>
-<ul>
-<li>แต่ละตาราง/คอลัมน์: ความหมาย ที่มา หน่วย การจัดการ</li>
-<li>คนอื่น (และตัวเราในสัปดาห์ที่ 14) ต้องอ่านก่อนใช้ข้อมูล</li>
-<li><strong>บันทึกการตัดสินใจ</strong>: การตัดสินใจ · เหตุผล/หลักฐาน · ผลที่อาจเอนเอียง</li>
-</ul>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>#</th>
-<th>การตัดสินใจ</th>
-<th>ผลที่อาจเอนเอียง</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>แปลง -1 และ 999 เป็น NULL</td>
-<td>—</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>เติมเฉพาะช่องว่าง ≤ 3 ชม.</td>
-<td>ตัดยอดช่วงสั้น</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="srcclean.py" class="slide level2">
-<h2><code>src/clean.py</code></h2>
+<section id="ผลของ-mnar-ตอ-q1" class="slide level2">
+<h2>ผลของ MNAR ต่อ Q1</h2>
 <div class="cell" data-reveal="true" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -610,15 +399,265 @@
 <div>
 
 <pre class="mermaid mermaid-js">flowchart LR
-  A[measurements] --&gt; B["sentinel / เซนเซอร์ค้าง&lt;br/&gt;→ NULL"] --&gt; C[full grid&lt;br/&gt;รายชั่วโมง]
-  C --&gt; D["เติมช่องว่าง ≤ 3 ชม.&lt;br/&gt;pm25_filled + is_filled"] --&gt; E[measurements_clean]
-  E --&gt; F["view daily_pm25_clean&lt;br/&gt;pm25_mean, n_hours, is_complete"]
+  A["ค่าหายเฉพาะชั่วโมง&lt;br/&gt;PM2.5 &gt; 150"] --&gt; B["ค่าเฉลี่ยจากชั่วโมงที่เหลือ&lt;br/&gt;ต่ำกว่าความจริง"] --&gt; C["วันเกิน 37.5&lt;br/&gt;ถูกนับน้อยไป"]
+  D["ค่าหายเฉพาะช่วง&lt;br/&gt;ฝุ่นต่ำ"] --&gt; E["ค่าเฉลี่ย&lt;br/&gt;สูงกว่าความจริง"] --&gt; F["วันเกินเกณฑ์&lt;br/&gt;ถูกนับมากไป"]
 </pre>
 </div>
 <p></p></figure><p></p>
 </div>
 </div>
 </div>
+<ul>
+<li>ทิศทางของความเอนเอียงขึ้นกับว่า <strong>หายตอนไหน</strong></li>
+</ul>
+</section></section>
+<section>
+<section id="หาหลกฐาน" class="title-slide slide level1 center">
+<h1>หาหลักฐาน</h1>
+
+</section>
+<section id="missingno-ภาพรวม" class="slide level2">
+<h2>missingno: ภาพรวม</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> hourly.pivot(index<span class="op">=</span><span class="st">"ts"</span>, columns<span class="op">=</span><span class="st">"station_id"</span>, values<span class="op">=</span><span class="st">"pm25"</span>)</span>
+<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a>msno.bar(wide)                          <span class="co"># สัดส่วนข้อมูลที่มีของแต่ละสถานี</span></span>
+<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a>msno.matrix(wide[north], freq<span class="op">=</span><span class="st">"W"</span>)      <span class="co"># แถบขาว = ช่วงที่หาย</span></span>
+<span id="cb2-4"><a aria-hidden="true" tabindex="-1"></a>msno.heatmap(wide[partial])             <span class="co"># สถานีใดหายพร้อมกัน</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ภาพ</th>
+<th>ถ้าเห็น</th>
+<th>ตีความ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>matrix</td>
+<td>แถบขาวตัดทุกสถานีพร้อมกัน</td>
+<td>ระบบส่วนกลาง / pipeline ของเรา</td>
+</tr>
+<tr class="even">
+<td>matrix</td>
+<td>แถบขาวยาวสถานีเดียว</td>
+<td>สถานีเสีย / หยุดให้บริการ</td>
+</tr>
+<tr class="odd">
+<td>matrix</td>
+<td>จุดขาวสั้นกระจาย</td>
+<td>ขัดข้องชั่วคราว ใกล้ MCAR</td>
+</tr>
+<tr class="even">
+<td>heatmap</td>
+<td>จังหวัดเดียวกันหายพร้อมกัน</td>
+<td>ไฟฟ้า/เครือข่ายในพื้นที่ (MAR)</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>ภาคเหนือในไฟล์ตัวอย่าง: แถบขาวยาวของ MOBILE (o29, o59, o64, o68) เกือบตลอดช่วง และ 75t น่าน ตั้งแต่ต้น ต.ค. heatmap ใช้ได้เฉพาะสถานีที่หายบางส่วน</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="หายตามเวลาหรอไม" class="slide level2">
+<h2>หายตามเวลาหรือไม่</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>มิติเวลา</th>
+<th>ไฟล์ตัวอย่าง (ช่วงสำรวจ)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ชั่วโมงของวัน</td>
+<td>7.1% – 7.7% แทบเท่ากัน</td>
+</tr>
+<tr class="even">
+<td>วันในสัปดาห์</td>
+<td>7.0% – 7.6% แทบเท่ากัน</td>
+</tr>
+<tr class="odd">
+<td>รายสัปดาห์</td>
+<td>3.2% (ต้น ก.ย.) → <strong>9.5%</strong> (กลาง ต.ค.) → 7.4%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ไม่มีรอบซ่อมบำรุงตามเวลาของวัน/สัปดาห์</li>
+<li>สถานีทยอยหยุดส่งข้อมูลปลาย ก.ย.–ต.ค.</li>
+</ul>
+</section>
+<section id="หายตามสถาน-ประเภท-ภาค" class="slide level2">
+<h2>หายตามสถานี ประเภท ภาค</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>กลุ่ม</th>
+<th>ว่าง</th>
+<th></th>
+<th>กลุ่ม</th>
+<th>ว่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BKK</td>
+<td>1.3%</td>
+<td></td>
+<td>ใต้</td>
+<td>0.1%</td>
+</tr>
+<tr class="even">
+<td>GROUND</td>
+<td>6.9%</td>
+<td></td>
+<td>อีสาน</td>
+<td>3.6%</td>
+</tr>
+<tr class="odd">
+<td><strong>MOBILE</strong></td>
+<td><strong>84.5%</strong></td>
+<td></td>
+<td>กลาง</td>
+<td>3.8%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>ตะวันออก</td>
+<td>12.2%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td><strong>เหนือ</strong></td>
+<td><strong>25.8%</strong></td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td><strong>ตะวันตก</strong></td>
+<td><strong>41.3%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>หลักฐานชัดของ <strong>MAR</strong> ตามประเภทสถานีและภาค</li>
+<li>ไม่มีชั่วโมงที่หายเกินครึ่งเครือข่าย (สูงสุด 11.8%) → ไม่ใช่ปัญหา pipeline</li>
+</ul>
+</section>
+<section id="ความยาวของชองวาง" class="slide level2">
+<h2>ความยาวของช่องว่าง</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ความยาว</th>
+<th>ช่องว่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 ชม.</td>
+<td>366</td>
+</tr>
+<tr class="even">
+<td>2–3 ชม.</td>
+<td>223</td>
+</tr>
+<tr class="odd">
+<td>4–6 ชม.</td>
+<td>65</td>
+</tr>
+<tr class="even">
+<td>7–24 ชม.</td>
+<td>22</td>
+</tr>
+<tr class="odd">
+<td>1–7 วัน</td>
+<td>19</td>
+</tr>
+<tr class="even">
+<td>&gt; 7 วัน</td>
+<td>22</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>589 จาก 717 ช่องว่าง <strong>≤ 3 ชม.</strong> → เติมเส้นตรงได้</li>
+<li>แต่ชั่วโมงที่หายส่วนใหญ่อยู่ในช่องว่างยาวไม่กี่ช่อง → เติมไม่ได้</li>
+</ul>
+</section>
+<section id="หายตอนฝนสงหรอตำ" class="slide level2">
+<h2>หายตอนฝุ่นสูงหรือต่ำ?</h2>
+<p>ไม่เห็นค่าที่หาย แต่เห็น <strong>ตัวแทน</strong>: ค่าก่อนช่องว่างเริ่ม, PM10 ชั่วโมงเดียวกัน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>hourly[<span class="st">"pm25_prev"</span>] <span class="op">=</span> hourly.groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>].shift(<span class="dv">1</span>)</span>
+<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a>hourly.groupby(<span class="st">"is_na"</span>)[[<span class="st">"pm10"</span>, <span class="st">"pm25_prev"</span>]].median()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th><code>pm25_prev</code></th>
+<th><code>pm10</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>มีค่า</td>
+<td>13.3</td>
+<td>28</td>
+</tr>
+<tr class="even">
+<td>หาย</td>
+<td><strong>7.2</strong></td>
+<td>26</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Warning</strong></p>
+</div>
+<div class="callout-content">
+<p>ตัวแปรกวน: ช่องว่างเริ่มบ่อยช่วง 02:00 และ 13:00–14:00 และบ่ายเป็นช่วงที่ฝุ่นต่ำอยู่แล้ว → ต้องเทียบกับ <strong>ชั่วโมงเดียวกัน</strong></p>
+</div>
+</div>
+</div>
+</section>
+<section id="เทยบกบคาปกตของชวโมงเดยวกน" class="slide level2">
+<h2>เทียบกับค่าปกติของชั่วโมงเดียวกัน</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>starts <span class="op">=</span> hourly[hourly[<span class="st">"is_na"</span>] <span class="op">&amp;</span> hourly[<span class="st">"pm25_prev"</span>].notna()]      <span class="co"># ชั่วโมงแรกของช่องว่าง</span></span>
+<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a>typical <span class="op">=</span> hourly.groupby([<span class="st">"station_id"</span>, hourly[<span class="st">"ts"</span>].dt.hour])[<span class="st">"pm25"</span>].median()</span>
+<span id="cb4-3"><a aria-hidden="true" tabindex="-1"></a><span class="co"># เทียบ pm25_prev กับ typical ของสถานีเดียวกัน ชั่วโมงก่อนหน้าเดียวกัน</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>712 ช่องว่าง: ค่าก่อนเริ่มต่ำกว่าปกติ <strong>71%</strong> (มัธยฐาน −3.8 µg/m³)</li>
+<li>25 จาก 29 สถานีที่มีช่องว่าง ≥ 5 ครั้ง เป็นแบบเดียวกัน</li>
+</ul>
+</section>
+<section id="ตความอยางระมดระวง" class="slide level2">
+<h2>ตีความอย่างระมัดระวัง</h2>
+<ul>
+<li>ฤดูฝน: ข้อมูล <strong>ไม่สนับสนุน</strong> “เครื่องวัดหายตอนฝุ่นหนา”</li>
+<li>กลับพบว่าหายหลังช่วงที่ฝุ่น <strong>ต่ำกว่าปกติ</strong></li>
+<li>คำอธิบายที่เป็นไปได้: ฝน/พายุ → ไฟฟ้า/สื่อสารขัดข้อง + ฝนชะล้างฝุ่น</li>
+<li>ขึ้นกับสภาพอากาศที่ <strong>เราไม่ได้วัด</strong> → จัดการเหมือน MNAR</li>
+<li>ผล: ค่าเฉลี่ยรายวัน <strong>สูงกว่าจริงเล็กน้อย</strong> · วันเกินเกณฑ์อาจนับมากไปเล็กน้อย</li>
+</ul>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -628,19 +667,439 @@
 <p><strong>Tip</strong></p>
 </div>
 <div class="callout-content">
-<p><strong>ไม่แก้ตาราง <code>measurements</code> ต้นฉบับ</strong> เก็บค่าดิบไว้ แล้วสร้างตารางใหม่พร้อม flag ให้ย้อนกลับไปตรวจหรือเปลี่ยนการตัดสินใจได้</p>
+<p>ข้อจำกัด: ฤดูฝนเท่านั้น ฤดูฝุ่นกลไกอาจต่าง → ตรวจซ้ำกับช่วงยืนยัน</p>
 </div>
 </div>
 </div>
 </section>
+<section id="สรปหลกฐาน" class="slide level2">
+<h2>สรุปหลักฐาน</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>รูปแบบ</th>
+<th>กลไกที่สงสัย</th>
+<th>ความมั่นใจ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>หายเท่ากันทุกชั่วโมง/วัน</td>
+<td>ไม่มีรอบเวลา</td>
+<td>สูง</td>
+</tr>
+<tr class="even">
+<td>MOBILE 84.5%, ตะวันตก 41%, เหนือ 26%</td>
+<td>MAR (ประเภท/ภาค)</td>
+<td>สูง</td>
+</tr>
+<tr class="odd">
+<td>สถานีทยอยหยุดส่งใน ต.ค.</td>
+<td>MAR (สถานี)</td>
+<td>สูง</td>
+</tr>
+<tr class="even">
+<td>ก่อนช่องว่างต่ำกว่าปกติ 71%</td>
+<td>ขึ้นกับสภาพอากาศ</td>
+<td>ปานกลาง (ฤดูฝน)</td>
+</tr>
+<tr class="odd">
+<td>ไม่ล่มทั้งเครือข่าย</td>
+<td>ไม่ใช่ pipeline</td>
+<td>สูง</td>
+</tr>
+</tbody>
+</table>
+<p>→ <code>reports/missing_notes.md</code></p>
+</section></section>
+<section>
+<section id="ทางเลอกในการจดการ" class="title-slide slide level1 center">
+<h1>ทางเลือกในการจัดการ</h1>
+
+</section>
+<section id="trade-off" class="slide level2">
+<h2>Trade-off</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>วิธี</th>
+<th>ข้อดี</th>
+<th>ความเสี่ยง</th>
+<th>เหมาะเมื่อ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ทิ้งค่าว่าง (<code>AVG</code> ข้าม NULL)</td>
+<td>ง่าย ไม่สร้างค่าปลอม</td>
+<td>3 ชม. หนักเท่า 24 ชม.</td>
+<td>MCAR หายน้อย</td>
+</tr>
+<tr class="even">
+<td>เกณฑ์ <code>n_hours &gt;= 18</code></td>
+<td>ค่ารายวันเชื่อถือได้</td>
+<td>ภาคที่หายมากเสียวันมาก</td>
+<td>เทียบมาตรฐาน 24 ชม.</td>
+</tr>
+<tr class="odd">
+<td>Interpolation ≤ 3 ชม.</td>
+<td>ใกล้ความจริงช่วงสั้น</td>
+<td>ตัดยอดในช่วงที่หาย</td>
+<td>ช่องว่างสั้น</td>
+</tr>
+<tr class="even">
+<td>Imputation (KNN ฯลฯ)</td>
+<td>ครบทุกช่อง</td>
+<td>ค่าปลอม ความไม่แน่นอนหาย</td>
+<td>วาดภาพ/โมเดล <strong>ไม่ใช่นับวัน</strong></td>
+</tr>
+<tr class="odd">
+<td><code>NULL</code> + flag</td>
+<td>โปร่งใสที่สุด</td>
+<td>ผู้ใช้ต้องจัดการเอง</td>
+<td>ใช้คู่กับทุกวิธี</td>
+</tr>
+</tbody>
+</table>
+<p><strong>รายวิชา: เติม ≤ 3 ชม. + <code>n_hours &gt;= 18</code> + flag ทุกชั่วโมง</strong></p>
+</section>
+<section id="กบดก-interpolatelimit3" class="slide level2">
+<h2>กับดัก <code>interpolate(limit=3)</code></h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ข้อมูล</th>
+<th><code>interpolate(limit=3)</code></th>
+<th><code>fill_short_gaps(3)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>10, NaN, NaN, 16</code></td>
+<td><code>10, 12, 14, 16</code></td>
+<td><code>10, 12, 14, 16</code></td>
+</tr>
+<tr class="even">
+<td><code>10, NaN × 10, 32</code></td>
+<td>เติม <strong>3 ช่องแรก</strong></td>
+<td>ไม่เติม</td>
+</tr>
+<tr class="odd">
+<td><code>NaN, NaN, 15, 16</code></td>
+<td>ไม่เติม (<code>inside</code>)</td>
+<td>ไม่เติม</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fill_short_gaps(s, max_gap<span class="op">=</span><span class="dv">3</span>):</span>
+<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>    is_na <span class="op">=</span> s.isna()</span>
+<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a>    run_len <span class="op">=</span> is_na.groupby((is_na <span class="op">!=</span> is_na.shift()).cumsum()).transform(<span class="st">"sum"</span>)</span>
+<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a>    filled <span class="op">=</span> s.interpolate(method<span class="op">=</span><span class="st">"time"</span>, limit_area<span class="op">=</span><span class="st">"inside"</span>)</span>
+<span id="cb5-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s.where(<span class="op">~</span>(is_na <span class="op">&amp;</span> (run_len <span class="op">&lt;=</span> max_gap)), filled)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="imputation-สรางตวเลขทดดแตไมมความหมาย" class="slide level2">
+<h2>Imputation สร้างตัวเลขที่ดูดีแต่ไม่มีความหมาย</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a>sub <span class="op">=</span> wide[north].loc[<span class="st">"2026-10"</span>]</span>
+<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a>KNNImputer(n_neighbors<span class="op">=</span><span class="dv">3</span>, keep_empty_features<span class="op">=</span><span class="va">True</span>).fit_transform(sub)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>สถานีที่ว่างทั้งเดือน (<code>o29</code>, <code>o59</code>, <code>o64</code>, <code>o68</code>) → ถูกเติมเป็น <strong>0 ทั้งเดือน</strong></li>
+<li>ต้อง <code>dropna(axis=1, how="all")</code> ก่อน และ <strong>ห้ามใช้ค่าเติมนับวันเกินมาตรฐาน</strong></li>
+</ul>
+</section></section>
+<section>
+<section id="srcclean.py" class="title-slide slide level1 center">
+<h1><code>src/clean.py</code></h1>
+
+</section>
+<section id="หลกการ" class="slide level2">
+<h2>หลักการ</h2>
+<ul>
+<li><strong>ไม่แก้ <code>measurements</code> ต้นฉบับ</strong> → สร้างตารางใหม่ + flag</li>
+<li>นิยามค่าผิดปกติ <strong>ที่เดียว</strong>: <code>from schema import SENTINELS, STUCK_HOURS</code></li>
+</ul>
+<div class="cell" data-reveal="true" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["measurements"] --&gt; B["full grid"] --&gt; C["status&lt;br/&gt;ok · null · no_row&lt;br/&gt;sentinel · stuck"]
+  C --&gt; D["pm25 = ค่าที่ ok&lt;br/&gt;เติม ≤ 3 ชม. แยกสถานี"] --&gt; E["measurements_clean"] --&gt; F["daily_pm25_clean&lt;br/&gt;(view)"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="สถานะของแตละชวโมง" class="slide level2">
+<h2>สถานะของแต่ละชั่วโมง</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><code>status</code></th>
+<th>ความหมาย</th>
+<th><code>pm25</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ok</code></td>
+<td>ผ่านการตรวจ</td>
+<td>ค่าเดิม</td>
+</tr>
+<tr class="even">
+<td><code>null</code></td>
+<td>มีแถว ค่าว่าง (explicit)</td>
+<td><code>NULL</code></td>
+</tr>
+<tr class="odd">
+<td><code>no_row</code></td>
+<td>ไม่มีแถว (implicit)</td>
+<td><code>NULL</code></td>
+</tr>
+<tr class="even">
+<td><code>sentinel</code></td>
+<td>ค่าแทนหลุดขั้นโหลด</td>
+<td><code>NULL</code></td>
+</tr>
+<tr class="odd">
+<td><code>stuck</code></td>
+<td>ค่าซ้ำ ≥ <code>STUCK_HOURS</code></td>
+<td><code>NULL</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>pm25_raw</code> เก็บค่าดิบ · <code>pm25_filled</code> + <code>is_filled</code> บอกค่าที่เติม</li>
+</ul>
+</section>
+<section id="view-daily_pm25_clean" class="slide level2">
+<h2>View <code>daily_pm25_clean</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">OR</span> <span class="kw">REPLACE</span> <span class="kw">VIEW</span> daily_pm25_clean <span class="kw">AS</span></span>
+<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> station_id,</span>
+<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">CAST</span>(ts <span class="kw">AS</span> <span class="dt">DATE</span>)                   <span class="kw">AS</span> <span class="dt">date</span>,</span>
+<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">AVG</span>(pm25_filled)                   <span class="kw">AS</span> pm25_mean,</span>
+<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">MAX</span>(pm25_filled)                   <span class="kw">AS</span> pm25_max,</span>
+<span id="cb7-6"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(pm25_filled)                 <span class="kw">AS</span> n_hours,            <span class="co">-- วัดจริง + เติม</span></span>
+<span id="cb7-7"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(pm25)                        <span class="kw">AS</span> n_hours_observed,   <span class="co">-- วัดจริงเท่านั้น</span></span>
+<span id="cb7-8"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(pm25_filled) <span class="op">&gt;=</span> <span class="dv">18</span>           <span class="kw">AS</span> is_complete</span>
+<span id="cb7-9"><a aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> measurements_clean</span>
+<span id="cb7-10"><a aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> station_id, <span class="fu">CAST</span>(ts <span class="kw">AS</span> <span class="dt">DATE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ตั้งแต่สัปดาห์ที่ 9: ทุกการวิเคราะห์อ่านจาก view นี้ และกรอง <code>is_complete</code></li>
+</ul>
+</section>
+<section id="ผลกบไฟลตวอยาง" class="slide level2">
+<h2>ผลกับไฟล์ตัวอย่าง</h2>
+<pre class="text"><code>$ python src/clean.py
+สถานะรายชั่วโมง:
+ok       309190
+null      23781
+stuck       245
+เติมค่า 1,054 ชั่วโมง (ช่องว่าง &lt;= 3 ชม.)
+ n_station_days  n_complete
+          13884       12897</code></pre>
+<ul>
+<li>ตรงกับ <code>pm25_sample.duckdb</code> ที่ใช้ตั้งแต่สัปดาห์ที่ 9</li>
+<li>รันซ้ำได้ผลเท่าเดิม (<code>CREATE OR REPLACE</code>)</li>
+</ul>
+</section>
+<section id="t-กอนและหลง" class="slide level2">
+<h2><code>74t</code> ก่อนและหลัง</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>วันที่</th>
+<th><code>daily_pm25</code> (สัปดาห์ 5)</th>
+<th><code>daily_pm25_clean</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7–10 พ.ย.</td>
+<td><code>n_hours = 24</code>, เฉลี่ย 21.0 → <strong>เกิน WHO</strong></td>
+<td><code>n_hours = 0</code>, <code>is_complete = False</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ทั้งข้อมูล: วันที่ครบและเกิน 15 ลดจาก 5,909 → 5,900</li>
+<li>ผลรวมเล็ก แต่ต่อสถานี <code>74t</code> และภาคตะวันออกช่วงยืนยัน <strong>ไม่เล็ก</strong></li>
+</ul>
+</section></section>
+<section>
+<section id="sensitivity-analysis" class="title-slide slide level1 center">
+<h1>Sensitivity analysis</h1>
+
+</section>
+<section id="เกณฑความครบถวน-ชวงสำรวจ" class="slide level2">
+<h2>เกณฑ์ความครบถ้วน (ช่วงสำรวจ)</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><code>n_hours &gt;=</code></th>
+<th>วันที่ใช้ได้</th>
+<th>&gt; 37.5</th>
+<th>&gt; 15</th>
+<th>สัดส่วน &gt; 15</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>10,154</td>
+<td>35</td>
+<td>4,468</td>
+<td>0.440</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>10,117</td>
+<td>34</td>
+<td>4,453</td>
+<td>0.440</td>
+</tr>
+<tr class="odd">
+<td><strong>18</strong></td>
+<td><strong>10,070</strong></td>
+<td><strong>32</strong></td>
+<td><strong>4,434</strong></td>
+<td><strong>0.440</strong></td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>9,995</td>
+<td>30</td>
+<td>4,408</td>
+<td>0.441</td>
+</tr>
+<tr class="odd">
+<td>24</td>
+<td>9,978</td>
+<td>30</td>
+<td>4,399</td>
+<td>0.441</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>แยกภาค: เปลี่ยน &lt; 0.01 ลำดับไม่เปลี่ยน → คำตอบ <strong>robust</strong> ในช่วงนี้</li>
+<li>ทำไม: วันที่ไม่ครบส่วนใหญ่ <strong>ไม่มีข้อมูลเลย</strong> (สถานีหยุดส่ง) ทุกเกณฑ์ตัดเหมือนกัน</li>
+</ul>
+<aside class="notes">
+<p>ย้ำว่า robust เฉพาะไฟล์ตัวอย่างช่วงสำรวจ ข้อมูลที่ดึงเองมีวันไม่ครบจำนวนมาก ผลอาจต่างมาก ต้องทำซ้ำกับข้อมูลของตนเอง</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="รายงานอยางซอตรง" class="slide level2">
+<h2>รายงานอย่างซื่อตรง</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>ตัวอย่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>✅</td>
+<td>“ภาคเหนือมีวันเกิน 15 µg/m³ <strong>258 จาก 859</strong> สถานี-วันที่ครบ (≥ 18 ชม.) ตัด <strong>300 จาก 1,159</strong> วันที่ไม่ครบ ผลเปลี่ยนไม่เกิน 0.01 เมื่อใช้เกณฑ์ 12–24 ชม.”</td>
+</tr>
+<tr class="even">
+<td>❌</td>
+<td>“ภาคเหนือมีวันเกินเกณฑ์ 30%”</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>บอกตัวตั้ง ตัวหาร วันที่ตัด เกณฑ์ และความไว</li>
+</ul>
+</section></section>
+<section>
+<section id="บนทกการตดสนใจ" class="title-slide slide level1 center">
+<h1>บันทึกการตัดสินใจ</h1>
+
+</section>
+<section id="data_dictionary.md" class="slide level2">
+<h2><code>data_dictionary.md</code></h2>
+<ul>
+<li>หัวเอกสาร: ฐานข้อมูล, <code>ts</code> = เวลาไทยไม่มี tz, แหล่งข้อมูล, ช่วงเวลา</li>
+<li>ทุกตาราง/view: ที่มา (script) + <strong>“1 แถว = อะไร”</strong> + ทุกคอลัมน์ (ชนิด หน่วย ความหมาย ค่าที่เป็นไปได้)</li>
+<li><strong>บันทึกการตัดสินใจ</strong></li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>การตัดสินใจ</th>
+<th>ค่า</th>
+<th>หลักฐาน</th>
+<th>ผลที่อาจเอนเอียง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3</td>
+<td>เติมเฉพาะช่องว่าง</td>
+<td>≤ 3 ชม.</td>
+<td>589/717 ช่องว่าง ≤ 3 ชม.</td>
+<td>ตัดยอดช่วงสั้น</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>เกณฑ์ความครบ</td>
+<td>≥ 18</td>
+<td>sensitivity 12–24 เปลี่ยน &lt; 0.01</td>
+<td>เหนือ/ตะวันตกเสียวันมาก</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>ข้อจำกัดที่ทราบ</strong></li>
+</ul>
+</section>
 <section id="สรป" class="slide level2">
 <h2>สรุป</h2>
 <ul>
-<li>สร้าง full grid จึงเห็นทั้ง NULL และแถวที่หายไป</li>
-<li>MCAR ไม่เอนเอียง · MAR แก้ได้ถ้าคำนึงถึงตัวแปร · MNAR เอนเอียงและพิสูจน์ไม่ได้</li>
-<li>missingno เห็นรูปแบบ · pandas ทดสอบความสัมพันธ์กับเวลา สถานี ระดับมลพิษ</li>
-<li>เกณฑ์ความครบ, interpolation, imputation ต่างมี trade-off</li>
-<li>ทุกการตัดสินใจอยู่ใน <code>data_dictionary.md</code> พร้อมผลที่อาจเอนเอียง</li>
+<li>missing มี explicit และ implicit → full grid · ไฟล์ตัวอย่างมีแต่ explicit</li>
+<li>MCAR / MAR / MNAR: หาหลักฐานแวดล้อม ระบุความมั่นใจ</li>
+<li>ไฟล์ตัวอย่าง: <strong>MAR ตามประเภท/ภาค</strong> ชัด · ฤดูฝนหายหลังช่วงฝุ่นต่ำ</li>
+<li>เติม ≤ 3 ชม. ด้วยฟังก์ชันของเราเอง · imputation ไม่ใช้นับวัน</li>
+<li><code>clean.py</code>: ไม่แก้ต้นฉบับ · นิยามจาก <code>schema.py</code> · flag ทุกชั่วโมง</li>
+<li>sensitivity analysis + <code>data_dictionary.md</code> = หลักฐานสำหรับ Checkpoint 1</li>
 </ul>
 </section></section>
 <section>
@@ -648,25 +1107,71 @@
 <h1>ปฏิบัติการ</h1>
 
 </section>
+<section id="ผลงานทระบบตรวจอตโนมต" class="slide level2">
+<h2>ผลงานที่ระบบตรวจอัตโนมัติ</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>สิ่งที่ตรวจ</th>
+<th>เกณฑ์</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PR จาก <code>week07-missing</code></td>
+<td>merge แล้ว + review ≥ 1 คน</td>
+</tr>
+<tr class="even">
+<td><code>python src/clean.py</code> (รองรับ <code>--db</code>)</td>
+<td>exit 0 · รันซ้ำได้ผลเท่าเดิม</td>
+</tr>
+<tr class="odd">
+<td><code>measurements_clean</code></td>
+<td>7 คอลัมน์ตามกำหนด · <code>status</code> 5 ค่า</td>
+</tr>
+<tr class="even">
+<td><code>daily_pm25_clean</code></td>
+<td>7 คอลัมน์ · 13,884 แถว · <code>is_complete</code> 12,897 (ไฟล์ตัวอย่าง)</td>
+</tr>
+<tr class="odd">
+<td><code>measurements</code></td>
+<td>ไม่เปลี่ยน</td>
+</tr>
+<tr class="even">
+<td><code>data_dictionary.md</code></td>
+<td>5 ตาราง/view + บันทึกการตัดสินใจ + ข้อจำกัด</td>
+</tr>
+<tr class="odd">
+<td><code>reports/missing_notes.md</code></td>
+<td>หลักฐาน · กลไกที่สงสัย · sensitivity analysis</td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="งานวนน" class="slide level2">
 <h2>งานวันนี้</h2>
 <ol type="1">
-<li>branch <code>week07-missing</code> + full grid ใน <code>notebooks/07_missing.ipynb</code></li>
-<li>missingno: bar, matrix, heatmap + ตีความ</li>
-<li>ทดสอบการสูญหายกับเวลา สถานี ระดับมลพิษ → ตารางหลักฐาน</li>
-<li>เขียน <code>src/clean.py</code> → <code>measurements_clean</code>, <code>daily_pm25_clean</code></li>
-<li>sensitivity analysis + <code>data_dictionary.md</code></li>
-<li>PR + review เพื่อน 1 รายการ</li>
+<li>branch <code>week07-missing</code> · full grid + implicit missing</li>
+<li>missingno (bar, matrix ภาคที่สนใจ, heatmap)</li>
+<li>หลักฐาน: เวลา · สถานี/ประเภท/ภาค · ความยาวช่องว่าง · ระดับมลพิษ (ชั่วโมงเดียวกัน)</li>
+<li><code>reports/missing_notes.md</code> ส่วนหลักฐานและกลไก</li>
+<li><code>src/clean.py</code> → รันสองครั้ง → ตรวจ <code>74t</code></li>
+<li>sensitivity analysis → <code>missing_notes.md</code></li>
+<li><code>data_dictionary.md</code> → PR → review เพื่อน (รันจริง)</li>
 </ol>
 <p><a href="../weeks/week07/lab.html">คู่มือปฏิบัติการสัปดาห์ที่ 7</a></p>
 </section>
-<section id="กอนสปดาหหนา" class="slide level2">
-<h2>ก่อนสัปดาห์หน้า</h2>
+<section id="กอนสปดาหหนา-checkpoint-1" class="slide level2">
+<h2>ก่อนสัปดาห์หน้า (Checkpoint 1)</h2>
 <ul>
-<li>อ่านหนังสือ <a href="../book/chapters/21-case-study-pm25.html">บทที่ 21 หัวข้อ 21.1–21.4</a> เป็นตัวอย่างการนำเสนอ pipeline</li>
-<li>อ่านเอกสารสัปดาห์ที่ 8 (Checkpoint 1) โดยเฉพาะเกณฑ์การให้คะแนน</li>
-<li>ลบ <code>data/</code> (หรือ clone ใหม่) แล้วรัน pipeline ตาม README ตั้งแต่ต้น จดทุกขั้นที่ติด</li>
-<li>ปรับ <code>README.md</code> ให้มีขั้นตอนรันครบทุก script ตามลำดับ</li>
+<li>อ่านเอกสารสัปดาห์ที่ 8: เกณฑ์การให้คะแนนและรายการที่ระบบตรวจอัตโนมัติ</li>
+<li>อ่านหนังสือ <a href="../book/chapters/21-case-study-pm25.html#sec-ch21-problem">บทที่ 21 หัวข้อ 21.1–21.4</a></li>
+<li>clone repo ตนเองลงโฟลเดอร์ใหม่ แล้วรัน pipeline ตาม README จดทุกขั้นที่ติด</li>
+<li>ปรับ README ให้มีขั้นตอนรัน pipeline ครบทุก script ตามลำดับ</li>
 </ul>
 
 

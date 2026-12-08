@@ -217,14 +217,16 @@
 <section id="วนนเราจะทำอะไร" class="slide level2">
 <h2>วันนี้เราจะทำอะไร</h2>
 <ul>
+<li>ตรวจข้อมูลสองแหล่งก่อนรวม: ค่าที่ดึงเอง (สัปดาห์ 3) กับไฟล์ตัวอย่าง</li>
+<li>ทำความสะอาดชื่อจังหวัด → ปรับ <code>load_duckdb.py</code> → สร้างฐานข้อมูลใหม่จาก raw</li>
+<li>ข้อตกลงช่วงสำรวจกับไฟล์ตัวอย่างปีนี้</li>
 <li>เชื่อม DuckDB ↔︎ pandas ทั้งสองทิศทาง</li>
-<li>Tidy data, <code>melt</code> / <code>pivot</code></li>
-<li>Datetime และ timezone</li>
-<li>รายชั่วโมง → รายวัน พร้อม <code>n_hours</code></li>
-<li>(เสริม) pandas vs Polars</li>
+<li>Tidy data: <code>melt</code> / <code>pivot</code> / <code>PIVOT</code></li>
+<li>Datetime และ timezone · รายชั่วโมง → รายวัน พร้อม <code>n_hours</code></li>
+<li>ตรวจผลการแปลงรูปด้วยโค้ด · (เสริม) Polars</li>
 </ul>
 <aside class="notes">
-<p>CLO2 · ผลงาน: view <code>daily_pm25</code> ใน <code>data/pm25.duckdb</code> + tidy dataframe รายวันใน <code>notebooks/05_wrangling.ipynb</code></p>
+<p>CLO2 · ผลงาน: <code>src/load_duckdb.py</code> ฉบับปรับ (<code>to_province()</code>, ตาราง <code>aqi_latest</code>, view <code>daily_pm25</code>) + <code>notebooks/05_wrangling.ipynb</code> + ข้อตกลงช่วงสำรวจและเกณฑ์ <code>n_hours</code> ใน <code>questions.md</code> · อ่านประกอบ: หนังสือบทที่ 8</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -237,17 +239,361 @@
           display:block!important;
       }</style></aside>
 </section>
+<section id="ทบทวน-เรามอะไรแลว" class="slide level2">
+<h2>ทบทวน: เรามีอะไรแล้ว</h2>
+<div class="cell" data-reveal="true" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["Air4Thai API"] --&gt; B["data/raw/*.json&lt;br/&gt;สัปดาห์ 3"]
+  S["data/sample/*.csv&lt;br/&gt;ไฟล์ตัวอย่าง"] --&gt; C
+  B --&gt; C["src/load_duckdb.py&lt;br/&gt;สัปดาห์ 4"] --&gt; D["data/pm25.duckdb&lt;br/&gt;stations · measurements"]
+  D --&gt; E["สัปดาห์นี้&lt;br/&gt;ตรวจสองแหล่ง → daily_pm25"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li><code>measurements</code>: 1 แถว = 1 สถานี × 1 ชั่วโมง · primary key <code>(station_id, ts)</code></li>
+<li>ค่าหายเป็น <code>NULL</code> ไม่ใช่ <code>-1</code></li>
+</ul>
+</section>
+<section>
+<section id="ตรวจขอมลสองแหลง" class="title-slide slide level1 center">
+<h1>ตรวจข้อมูลสองแหล่ง</h1>
+
+</section>
+<section id="ผลจรงของ-load_duckdb.py-สปดาห-4" class="slide level2">
+<h2>ผลจริงของ <code>load_duckdb.py</code> สัปดาห์ 4</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>โหลดอะไร</th>
+<th>ผล</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--sample</code> อย่างเดียว</td>
+<td>178 สถานี · <strong>333,216</strong> แถว · ถึง 17 พ.ย. 23:00 · ไม่มีภาค 0</td>
+</tr>
+<tr class="even">
+<td>+ raw 1 ไฟล์ (ดึง 18 พ.ย. 00:05)</td>
+<td>178 แถวค่าวัด แต่เพิ่มแค่ <strong>148</strong> แถว · ไม่มีภาค <strong>27</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ตัวอย่างในใบงานสัปดาห์ 4 (80 สถานี 3.5 ล้านแถว) มาจากข้อมูลชุดเดิม</li>
+<li>ตัวเลขตัวหนา = สัญญาณว่า <strong>สองแหล่งไม่เหมือนกัน</strong></li>
+</ul>
+<aside class="notes">
+<p>ให้ผู้เรียนรันจริงบนเครื่องตัวเองก่อน แล้วถามว่า “178 แถว ทำไมเพิ่มแค่ 148” และ “ทำไมสถานีที่เคยมีภาคกลับไม่มี” ก่อนเฉลย</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="สองแหลง-หนงแถวไมเทากน" class="slide level2">
+<h2>สองแหล่ง หนึ่งแถวไม่เท่ากัน</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>ไฟล์ตัวอย่าง</th>
+<th>ค่าที่ดึงเอง (สัปดาห์ 3)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ที่มา</td>
+<td>API ย้อนหลัง รายชั่วโมง</td>
+<td><code>getNewAQI_JSON.php</code> → <code>AQILast</code></td>
+</tr>
+<tr class="even">
+<td>หนึ่งแถว</td>
+<td>สถานี × ชั่วโมง ครบทุกชั่วโมง</td>
+<td>สถานี × ครั้งที่ดึง</td>
+</tr>
+<tr class="odd">
+<td>ชั่วโมงที่ไม่มีค่า</td>
+<td>แถว <code>NULL</code></td>
+<td>ไม่มีแถว</td>
+</tr>
+</tbody>
+</table>
+<p>หลักสัปดาห์ 3 “ตรวจ key จาก response จริง” ใช้กับ <strong>ความหมายของค่า</strong> ด้วย</p>
+</section>
+<section id="ดงครงเดยว-ได-ts-หลายคา" class="slide level2">
+<h2>ดึงครั้งเดียว ได้ ts หลายค่า</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ts ของ <code>AQILast</code></th>
+<th>สถานี</th>
+<th>ช้ากว่าเวลาที่ดึง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>18 พ.ย. 00:00</td>
+<td>148</td>
+<td>5 นาที</td>
+</tr>
+<tr class="even">
+<td>17 พ.ย. 15:00–23:00</td>
+<td>22</td>
+<td>1–9 ชม.</td>
+</tr>
+<tr class="odd">
+<td>11–17 พ.ย.</td>
+<td>4</td>
+<td>19 ชม.–6 วัน</td>
+</tr>
+<tr class="even">
+<td>ต.ค. 2569 (<code>75t</code> <code>76t</code> <code>34t</code> <code>79t</code>)</td>
+<td>4</td>
+<td>27–46 วัน</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>สถานีหยุดส่ง → API คืนค่าสุดท้ายซ้ำ</li>
+<li>30 แถวชน <code>(station_id, ts)</code> ของไฟล์ตัวอย่าง → <code>INSERT OR REPLACE</code> <strong>แทนค่าเดิม</strong></li>
+</ul>
+</section>
+<section id="aqilast-ไมใชคารายชวโมง" class="slide level2">
+<h2><code>AQILast</code> ไม่ใช่ค่ารายชั่วโมง</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>สถานี</th>
+<th>ts</th>
+<th><code>AQILast</code></th>
+<th>รายชั่วโมง</th>
+<th>เฉลี่ย 24 ชม.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>03t</code></td>
+<td>17 พ.ย. 17:00</td>
+<td>19.0</td>
+<td>17.3</td>
+<td><strong>19.0</strong></td>
+</tr>
+<tr class="even">
+<td><code>20t</code></td>
+<td>16 พ.ย. 12:00</td>
+<td>37.5</td>
+<td>19.9</td>
+<td><strong>37.5</strong></td>
+</tr>
+<tr class="odd">
+<td><code>o67</code></td>
+<td>17 พ.ย. 17:00</td>
+<td>30.7</td>
+<td>14.9</td>
+<td><strong>30.7</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>26 จาก 30 ตรงกับ <strong>ค่าเฉลี่ยเคลื่อนที่ 24 ชม.</strong> พอดี (อีก 2 ต่าง 0.1)</li>
+<li>ใส่ลง <code>measurements.pm25</code> → คอลัมน์เดียว <strong>สองความหมาย</strong> ผิดแบบเงียบ</li>
+</ul>
+<aside class="notes">
+<p>ค่าเฉลี่ย 24 ชม. คือค่าที่ คพ. ใช้คำนวณ AQI ของ PM2.5 PM10 ก็เป็น 24 ชม. เช่นกัน ชี้ให้เห็นว่าถ้าไม่เทียบกับอีกแหล่ง จะไม่มีทางรู้เลย เพราะค่าทั้งหมดดูสมเหตุสมผล</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="ตดสนใจ-แยกตาราง-aqi_latest" class="slide level2">
+<h2>ตัดสินใจ: แยกตาราง <code>aqi_latest</code></h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ทางเลือก</th>
+<th>ปัญหา</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>รวมใน <code>measurements</code> (สัปดาห์ 4)</td>
+<td>สองความหมายในคอลัมน์เดียว</td>
+</tr>
+<tr class="even">
+<td>ทิ้งค่าที่ดึงเอง</td>
+<td>ดึงย้อนหลังไม่ได้ เสียข้อมูลหลัง 17 พ.ย.</td>
+</tr>
+<tr class="odd">
+<td><strong>แยก <code>aqi_latest</code> + <code>fetched_at</code></strong></td>
+<td>ต้องแก้ script และสร้างฐานข้อมูลใหม่</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>fetched_at - ts</code> = ความล่าช้ารายสถานี (สัปดาห์ 6)</li>
+<li>ค่าที่ ts = 23:00 = ค่าเฉลี่ยรายวันของวันนั้น (ใช้ประกอบช่วงยืนยัน)</li>
+</ul>
+</section>
+<section id="สถานเสยภาค-เพราะขอความ" class="slide level2">
+<h2>27 สถานีเสียภาค เพราะข้อความ</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>สาเหตุ</th>
+<th>สถานี</th>
+<th>แก้</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BKK ไม่มีจุลภาค <code>"สวนลุมพินี เขตปทุมวัน"</code></td>
+<td>20</td>
+<td>BKK → <code>"กรุงเทพฯ"</code></td>
+</tr>
+<tr class="even">
+<td>คำนำหน้า <code>"จ.บึงกาฬ"</code></td>
+<td>5</td>
+<td><code>removeprefix("จ.")</code></td>
+</tr>
+<tr class="odd">
+<td>สะกดผิด <code>"ประจวบคิรีขันธ์"</code></td>
+<td>1</td>
+<td>alias</td>
+</tr>
+<tr class="even">
+<td><code>"กาฬสินธ์ุ"</code> การันต์มาก่อนสระอุ</td>
+<td>1</td>
+<td>alias <code>\u0e4c\u0e38</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ตาเห็นเหมือนกัน แต่ <code>[hex(ord(c)) for c in s]</code> ต่างกัน · NFC ไม่ช่วย</li>
+<li><code>nameTH</code> 29 สถานีมีช่องว่างท้าย → <code>.str.strip()</code></li>
+</ul>
+</section>
+<section id="to_province" class="slide level2">
+<h2><code>to_province()</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_province(area, station_type):</span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""ชื่อจังหวัดจากข้อความพื้นที่ ให้สะกดตรงกับ province_region.csv"""</span></span>
+<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> station_type <span class="op">==</span> <span class="st">"BKK"</span>:                  <span class="co"># เครือข่าย กทม. บางแห่งไม่มีจุลภาค</span></span>
+<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> BKK_PROVINCE</span>
+<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="bu">str</span>(area).split(<span class="st">","</span>)[<span class="op">-</span><span class="dv">1</span>].strip()       <span class="co"># จังหวัดอยู่หลังจุลภาคตัวสุดท้าย</span></span>
+<span id="cb1-6"><a aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> p.removeprefix(<span class="st">"จ."</span>).strip()           <span class="co"># "จ.บึงกาฬ" -&gt; "บึงกาฬ"</span></span>
+<span id="cb1-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> PROVINCE_ALIASES.get(p, p)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>หาชื่อที่ไม่ตรง: anti-join <code>stations LEFT JOIN province_region.csv WHERE region IS NULL</code></li>
+<li>แก้ใน alias <strong>ไม่ใช่</strong> เพิ่มคำสะกดผิดลง CSV</li>
+</ul>
+</section>
+<section id="แกทขนโหลด-แลวสรางใหมจาก-raw" class="slide level2">
+<h2>แก้ที่ขั้นโหลด แล้วสร้างใหม่จาก raw</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ส่วน</th>
+<th>สัปดาห์ 4</th>
+<th>สัปดาห์ 5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>province</code></td>
+<td>หลังจุลภาคสุดท้าย</td>
+<td><code>to_province()</code></td>
+</tr>
+<tr class="even">
+<td>ค่าที่ดึงเอง</td>
+<td><code>measurements</code></td>
+<td><code>aqi_latest</code> + <code>fetched_at</code></td>
+</tr>
+<tr class="odd">
+<td>ค่ารายวัน</td>
+<td>—</td>
+<td>view <code>daily_pm25</code></td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> data/pm25.duckdb</span>
+<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> src/load_duckdb.py <span class="at">--sample</span>     <span class="co"># measurements 333,216 · aqi_latest 178 · ไม่มีภาค 0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>สร้างใหม่ได้ทันทีโดยไม่เสียข้อมูล เพราะสัปดาห์ 3 <strong>เก็บ raw ไว้ทุกไฟล์</strong></p>
+</div>
+</div>
+</div>
+</section></section>
 <section>
 <section id="จากฐานขอมลสคำถาม" class="title-slide slide level1 center">
 <h1>จากฐานข้อมูลสู่คำถาม</h1>
 
 </section>
-<section id="คำถามสวนใหญใชคารายวน" class="slide level2">
-<h2>คำถามส่วนใหญ่ใช้ค่ารายวัน</h2>
-<ul>
-<li>Q1 นับ “จำนวนวันที่ค่าเฉลี่ย 24 ชม. เกิน 37.5 µg/m³”</li>
-<li>คำถามช่วงเวลาของวัน → รายชั่วโมง + คอลัมน์ชั่วโมง</li>
-</ul>
+<section id="คำถามสวนใหญไมไดถามรายชวโมง" class="slide level2">
+<h2>คำถามส่วนใหญ่ไม่ได้ถามรายชั่วโมง</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>คำถาม</th>
+<th>ระดับข้อมูลที่ต้องใช้</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Q1 ภาคใดมีสัดส่วนวันที่เฉลี่ย 24 ชม. เกินเกณฑ์สูงสุด</td>
+<td><strong>สถานี-วัน</strong></td>
+</tr>
+<tr class="even">
+<td>ชั่วโมงใดของวันที่ PM2.5 สูงสุด</td>
+<td>สถานี-ชั่วโมง + <code>hour</code></td>
+</tr>
+<tr class="odd">
+<td>PM2.5 กับ PM10 ไปด้วยกันไหม</td>
+<td>long: <code>pollutant</code> + <code>value</code></td>
+</tr>
+<tr class="even">
+<td>เดือนไหนแย่สุดของแต่ละภาค</td>
+<td>ภาค × เดือน</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Data wrangling</strong> = แปลงรูปข้อมูลให้ตรงกับคำถาม</p>
+</section>
+<section id="สปดาหนสรางอะไร" class="slide level2">
+<h2>สัปดาห์นี้สร้างอะไร</h2>
 <div class="cell" data-reveal="true" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -257,7 +603,8 @@
 <pre class="mermaid mermaid-js">flowchart LR
   A["measurements&lt;br/&gt;รายชั่วโมง"] -- SQL --&gt; B["daily_pm25&lt;br/&gt;view รายวัน"]
   S["stations"] -- JOIN --&gt; C
-  B -- ".df()" --&gt; C["pandas&lt;br/&gt;tidy dataframe"] --&gt; D["สัปดาห์ 6–7&lt;br/&gt;ตรวจคุณภาพ"]
+  B -- ".df()" --&gt; C["pandas&lt;br/&gt;tidy dataframe daily"]
+  C --&gt; D["daily_explore.parquet&lt;br/&gt;→ สัปดาห์ 6–7"]
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -266,32 +613,215 @@
 </div>
 </section></section>
 <section>
+<section id="ขอตกลงชวงสำรวจ" class="title-slide slide level1 center">
+<h1>ข้อตกลงช่วงสำรวจ</h1>
+
+</section>
+<section id="ไฟลตวอยางปนมอะไร" class="slide level2">
+<h2>ไฟล์ตัวอย่างปีนี้มีอะไร</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>รายการ</th>
+<th>ค่า</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ช่วงเวลา</td>
+<td><strong>1 ก.ย. – 17 พ.ย. 2569</strong> รายชั่วโมง (78 วัน)</td>
+</tr>
+<tr class="even">
+<td>สถานี</td>
+<td>178 (BKK 68 · GROUND 104 · MOBILE 6) ครบ 6 ภาค</td>
+</tr>
+<tr class="odd">
+<td>แถว</td>
+<td>333,216 = 178 × 1,872 ชม. (มีแถวครบทุกชั่วโมง)</td>
+</tr>
+<tr class="even">
+<td><code>pm25</code> ว่าง</td>
+<td>7.1%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>API ย้อนหลังเก็บได้ ~3 เดือน → <strong>ไม่มีข้อมูลหลายปี</strong></li>
+<li>ใช้ <code>ts &lt; '2024-01-01'</code> ตามสัปดาห์ 2 และข้อ 3 ของสัปดาห์ 4 → ได้ <strong>ตารางว่าง</strong></li>
+</ul>
+</section>
+<section id="ชวงสำรวจ-ชวงยนยน" class="slide level2">
+<h2>ช่วงสำรวจ / ช่วงยืนยัน</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ช่วง</th>
+<th>เวลา</th>
+<th>เงื่อนไข</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>สำรวจ</strong></td>
+<td>1 ก.ย. – 31 ต.ค. 2569</td>
+<td><code>ts &lt; '2026-11-01'</code></td>
+</tr>
+<tr class="even">
+<td><strong>ยืนยัน</strong></td>
+<td>ตั้งแต่ 1 พ.ย. 2569 + <code>aqi_latest</code> (เฉลี่ย 24 ชม.)</td>
+<td><code>ts &gt;= '2026-11-01'</code></td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>EXPLORE_END <span class="op">=</span> <span class="st">"2026-11-01"</span>     <span class="co"># ข้อมูลก่อนวันนี้ = ช่วงสำรวจ (ตาม questions.md)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Warning</strong></p>
+</div>
+<div class="callout-content">
+<p>ช่วงสำรวจ = <strong>ฤดูฝน</strong> ข้อสรุปใช้กับฤดูฝนเท่านั้น เขียนขอบเขตนี้ใน <code>questions.md</code> และ commit <strong>ก่อน</strong> วิเคราะห์</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>หลักการแยกตามเวลาจากสัปดาห์ 2 ไม่เปลี่ยน เปลี่ยนเฉพาะช่วงเวลาให้ตรงกับข้อมูลที่มีจริง ช่วงยืนยันเริ่มเข้าฤดูหนาวซึ่งฝุ่นเริ่มสะสม ถ้าข้อสันนิษฐานไม่ได้รับการยืนยัน อาจเพราะฤดูต่างกัน ไม่ใช่ข้อสันนิษฐานผิด</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
 <section id="duckdb-pandas" class="title-slide slide level1 center">
 <h1>DuckDB ↔︎ pandas</h1>
 
 </section>
 <section id="จาก-duckdb-ไป-pandas" class="slide level2">
 <h2>จาก DuckDB ไป pandas</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="st">"data/pm25.duckdb"</span>, read_only<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>st <span class="op">=</span> con.sql(<span class="st">"SELECT * FROM stations"</span>).df()                   <span class="co"># pandas DataFrame</span></span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> con.sql(<span class="st">"""</span></span>
-<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT station_id, ts, pm25 FROM measurements</span></span>
-<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE ts &gt;= TIMESTAMP '2023-01-01' AND ts &lt; TIMESTAMP '2024-01-01'</span></span>
-<span id="cb1-6"><a aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path.cwd().parent <span class="cf">if</span> Path.cwd().name <span class="op">==</span> <span class="st">"notebooks"</span> <span class="cf">else</span> Path.cwd()</span>
+<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"pm25.duckdb"</span>), read_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb4-5"><a aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT station_id, ts, pm25 FROM measurements</span></span>
+<span id="cb4-6"><a aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE ts &lt; CAST(? AS TIMESTAMP)</span></span>
+<span id="cb4-7"><a aria-hidden="true" tabindex="-1"></a><span class="st">    ORDER BY station_id, ts</span></span>
+<span id="cb4-8"><a aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, [EXPLORE_END]).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><code>duckdb.sql(...)</code> = ฐานข้อมูลในหน่วยความจำ</li>
-<li><code>con.sql(...)</code> = ไฟล์ที่เปิดไว้ → ทำงานกับ <code>pm25.duckdb</code> ใช้ <code>con</code> เสมอ</li>
+<li><code>read_only=True</code> → ไม่ชนกับ script ที่กำลังเขียนไฟล์</li>
+<li><code>?</code> = พารามิเตอร์ เมื่อค่ามาจากตัวแปร (ไม่ต่อ string เอง)</li>
 </ul>
+</section>
+<section id="ดงผลไดหลายแบบ" class="slide level2">
+<h2>ดึงผลได้หลายแบบ</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>เมธอด</th>
+<th>ได้อะไร</th>
+<th>ใช้เมื่อ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.df()</code></td>
+<td>pandas DataFrame</td>
+<td>ใช้บ่อยที่สุด</td>
+</tr>
+<tr class="even">
+<td><code>.fetchall()</code></td>
+<td>list ของ tuple</td>
+<td>ค่าเดียว เช่น <code>COUNT(*)</code></td>
+</tr>
+<tr class="odd">
+<td><code>.pl()</code></td>
+<td>Polars DataFrame</td>
+<td>ใช้ Polars</td>
+</tr>
+<tr class="even">
+<td><code>.to_arrow_table()</code></td>
+<td>pyarrow Table</td>
+<td>ส่งต่อเครื่องมือ Arrow</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>duckdb.sql(...)</code> = ฐานข้อมูลในหน่วยความจำ <strong>ไม่เห็นตารางในไฟล์</strong></li>
+<li><code>con.sql(...)</code> / <code>con.execute(...)</code> = ไฟล์ที่เปิดไว้</li>
+</ul>
+</section>
+<section id="ชนดขอมลทได-pandas-3" class="slide level2">
+<h2>ชนิดข้อมูลที่ได้ (pandas 3)</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>DuckDB</th>
+<th>pandas</th>
+<th>ระวัง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>VARCHAR</code></td>
+<td><code>str</code></td>
+<td>pandas 2 แสดง <code>object</code></td>
+</tr>
+<tr class="even">
+<td><code>TIMESTAMP</code></td>
+<td><code>datetime64[us]</code></td>
+<td>ไม่มี timezone</td>
+</tr>
+<tr class="odd">
+<td><code>DATE</code></td>
+<td><code>datetime64</code> (3) / <code>object</code> (2)</td>
+<td><code>pd.to_datetime</code> ก่อน merge</td>
+</tr>
+<tr class="even">
+<td><code>DOUBLE</code></td>
+<td><code>float64</code></td>
+<td><code>NULL</code> → <code>NaN</code></td>
+</tr>
+<tr class="odd">
+<td><code>BIGINT</code></td>
+<td><code>int64</code></td>
+<td>มี <code>NULL</code> → <code>float64</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>ดู <code>df.dtypes</code> ทุกครั้งหลัง <code>.df()</code></strong></p>
 </section>
 <section id="จาก-pandas-กลบไป-duckdb" class="slide level2">
 <h2>จาก pandas กลับไป DuckDB</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> duckdb.sql(<span class="st">"""</span></span>
-<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT station_id, AVG(pm25) AS pm25_mean</span></span>
-<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a><span class="st">    FROM h                       -- h คือ DataFrame ด้านบน</span></span>
-<span id="cb2-4"><a aria-hidden="true" tabindex="-1"></a><span class="st">    GROUP BY station_id ORDER BY pm25_mean DESC LIMIT 5</span></span>
-<span id="cb2-5"><a aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> duckdb.sql(<span class="st">"""</span></span>
+<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT station_id, ROUND(AVG(pm25), 1) AS pm25_mean</span></span>
+<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a><span class="st">    FROM h                       -- h คือ DataFrame (replacement scan)</span></span>
+<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a><span class="st">    GROUP BY station_id ORDER BY pm25_mean DESC LIMIT 5</span></span>
+<span id="cb5-5"><a aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a>con.register(<span class="st">"h_df"</span>, h)          <span class="co"># JOIN กับตารางในไฟล์</span></span>
+<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a>con.sql(<span class="st">"""SELECT s.region, ROUND(AVG(h.pm25), 1) AS pm25_mean</span></span>
+<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a><span class="st">           FROM h_df h JOIN stations s USING (station_id)</span></span>
+<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a><span class="st">           GROUP BY ALL"""</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>ใช้ร่วมกับตารางในไฟล์: <code>con.register("h_df", h)</code></li>
+<li><code>GROUP BY ALL</code> = group ด้วยทุกคอลัมน์ที่ไม่ใช่ aggregate</li>
 </ul>
 </section>
 <section id="งานไหนใชอะไร" class="slide level2">
@@ -313,20 +843,43 @@
 <td>SQL</td>
 </tr>
 <tr class="odd">
-<td>JOIN ตาราง</td>
-<td>SQL หรือ pandas</td>
+<td>นิยามที่ใช้ซ้ำทั้งโครงการ</td>
+<td>SQL <strong>view</strong></td>
 </tr>
 <tr class="even">
+<td>JOIN หลายตาราง</td>
+<td>SQL หรือ pandas</td>
+</tr>
+<tr class="odd">
 <td><code>melt</code>/<code>pivot</code>, datetime ละเอียด</td>
 <td>pandas</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>ส่งต่อ seaborn / Plotly / Streamlit</td>
 <td>pandas</td>
 </tr>
 </tbody>
 </table>
 <p><strong>ลดขนาดข้อมูลด้วย SQL ก่อน แล้วค่อยปรับรูปด้วย pandas</strong></p>
+</section>
+<section id="ลองคด" class="slide level2">
+<h2>ลองคิด</h2>
+<blockquote>
+<p>ต้องการค่าเฉลี่ย PM2.5 รายเดือนของ 178 สถานี ตลอด 5 ปี (~7.8 ล้านแถว) เขียน <code>SELECT * FROM measurements</code> แล้ว <code>groupby</code> ใน pandas ดีไหม</p>
+</blockquote>
+<aside class="notes">
+<p>ไม่ดี: ดึง 7.8 ล้านแถวเข้า RAM ทั้งที่ผลมีแค่ 178 × 60 แถว ให้ DuckDB GROUP BY แล้วส่งผลเล็ก ๆ ออกมา</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="tidy-data" class="title-slide slide level1 center">
@@ -349,7 +902,7 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>pm25_jan</code>, <code>pm25_feb</code>, …</td>
+<td><code>pm25_sep</code>, <code>pm25_oct</code>, …</td>
 <td><code>month</code> + <code>pm25</code></td>
 </tr>
 <tr class="even">
@@ -367,13 +920,30 @@
 <h2>Tidy ขึ้นกับคำถาม</h2>
 <ul>
 <li><code>measurements</code> (<code>pm25, pm10, o3, …</code>) tidy เมื่อหน่วยการสังเกต = <strong>สถานี-ชั่วโมง</strong></li>
-<li>คำถาม “เปรียบเทียบมลพิษแต่ละชนิด” → รูป long (<code>pollutant</code> + <code>value</code>) สะดวกกว่า</li>
+<li>คำถาม “เปรียบเทียบมลพิษแต่ละชนิด” → long (<code>pollutant</code> + <code>value</code>) สะดวกกว่า</li>
 </ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>คำถามที่ต้องตอบได้ทุกตาราง: <strong>“หนึ่งแถวคืออะไร”</strong> เขียนกำกับไว้ใน notebook เช่น <code>daily</code>: 1 แถว = 1 สถานี × 1 วัน</p>
+</div>
+</div>
+</div>
 </section>
 <section id="melt-และ-pivot" class="slide level2">
 <h2>melt และ pivot</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="bu">long</span> <span class="op">=</span> wide.melt(id_vars<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>], var_name<span class="op">=</span><span class="st">"pollutant"</span>, value_name<span class="op">=</span><span class="st">"value"</span>)</span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a>back <span class="op">=</span> <span class="bu">long</span>.pivot(index<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>], columns<span class="op">=</span><span class="st">"pollutant"</span>, values<span class="op">=</span><span class="st">"value"</span>).reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> con.sql(<span class="st">"""SELECT station_id, ts, pm25, pm10 FROM measurements</span></span>
+<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a><span class="st">                  WHERE station_id = '89t' AND ts &gt;= TIMESTAMP '2026-10-01'</span></span>
+<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a><span class="st">                  ORDER BY ts LIMIT 3"""</span>).df()      <span class="co"># 89t วัดทั้ง PM2.5 และ PM10</span></span>
+<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a><span class="bu">long</span> <span class="op">=</span> wide.melt(id_vars<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>], var_name<span class="op">=</span><span class="st">"pollutant"</span>, value_name<span class="op">=</span><span class="st">"value"</span>)</span>
+<span id="cb7-6"><a aria-hidden="true" tabindex="-1"></a>back <span class="op">=</span> <span class="bu">long</span>.pivot(index<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>], columns<span class="op">=</span><span class="st">"pollutant"</span>, values<span class="op">=</span><span class="st">"value"</span>).reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -400,8 +970,68 @@
 </tr>
 </tbody>
 </table>
+</section>
+<section id="pivot-unpivot-ใน-duckdb" class="slide level2">
+<h2>PIVOT / UNPIVOT ใน DuckDB</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a>PIVOT (</span>
+<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> s.region, <span class="dt">month</span>(d.<span class="dt">date</span>) <span class="kw">AS</span> <span class="dt">month</span>, d.pm25_mean</span>
+<span id="cb8-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> daily_pm25 d <span class="kw">JOIN</span> stations s <span class="kw">USING</span> (station_id)</span>
+<span id="cb8-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> d.n_hours <span class="op">&gt;=</span> <span class="dv">18</span> <span class="kw">AND</span> d.<span class="dt">date</span> <span class="op">&lt;</span> <span class="dt">DATE</span> <span class="st">'2026-11-01'</span></span>
+<span id="cb8-5"><a aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-6"><a aria-hidden="true" tabindex="-1"></a><span class="kw">ON</span> <span class="dt">month</span> <span class="kw">IN</span> (<span class="dv">9</span>, <span class="dv">10</span>)</span>
+<span id="cb8-7"><a aria-hidden="true" tabindex="-1"></a><span class="kw">USING</span> <span class="fu">ROUND</span>(<span class="fu">AVG</span>(pm25_mean), <span class="dv">1</span>)</span>
+<span id="cb8-8"><a aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> region <span class="kw">ORDER</span> <span class="kw">BY</span> region;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>ข้อมูลใหญ่: DuckDB <code>UNPIVOT</code> / <code>PIVOT</code></li>
+<li><code>ON month IN (9, 10)</code> กำหนดลำดับคอลัมน์ให้แน่นอน</li>
+<li><code>UNPIVOT</code> <strong>ตัดแถว <code>NULL</code> ทิ้ง</strong> โดยค่าเริ่มต้น ต่างจาก <code>melt</code> ที่เก็บ <code>NaN</code></li>
+</ul>
+</section>
+<section id="ผลจาก-pivot" class="slide level2">
+<h2>ผลจาก PIVOT</h2>
+<p>ค่าเฉลี่ยของ PM2.5 รายวัน (µg/m³) เฉพาะวันที่ครบ ช่วงสำรวจ</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ภาค</th>
+<th>ก.ย.</th>
+<th>ต.ค.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>กลาง</td>
+<td>13.3</td>
+<td>18.4</td>
+</tr>
+<tr class="even">
+<td>ตะวันตก</td>
+<td>13.3</td>
+<td>19.3</td>
+</tr>
+<tr class="odd">
+<td>ตะวันออก</td>
+<td>13.2</td>
+<td>16.1</td>
+</tr>
+<tr class="even">
+<td>ตะวันออกเฉียงเหนือ</td>
+<td>10.3</td>
+<td>14.9</td>
+</tr>
+<tr class="odd">
+<td>เหนือ</td>
+<td>10.9</td>
+<td>15.1</td>
+</tr>
+<tr class="even">
+<td>ใต้</td>
+<td>10.0</td>
+<td>14.2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ทุกภาคสูงขึ้นจาก ก.ย. → ต.ค. · ยังไม่มีภาคใดใกล้ 37.5</li>
 </ul>
 </section></section>
 <section>
@@ -412,7 +1042,7 @@
 <section id="ขอตกลงของรายวชา" class="slide level2">
 <h2>ข้อตกลงของรายวิชา</h2>
 <ul>
-<li><code>ts</code> เป็น <code>TIMESTAMP</code> <strong>ไม่มี timezone กำกับ</strong> = เวลา <code>Asia/Bangkok</code> (UTC+7)</li>
+<li><code>ts</code> = <code>TIMESTAMP</code> <strong>ไม่มี timezone กำกับ</strong> = เวลา <code>Asia/Bangkok</code> (UTC+7)</li>
 </ul>
 <table class="caption-top">
 <thead>
@@ -428,52 +1058,161 @@
 </tr>
 <tr class="even">
 <td>ตัด “วัน” ด้วย UTC</td>
-<td>วันไทยเริ่ม 17:00 UTC ของวันก่อน ค่ารายวันปนสองวัน</td>
+<td>วันไทยเริ่ม 17:00 UTC ของวันก่อน</td>
 </tr>
 <tr class="odd">
 <td>ปี พ.ศ.</td>
-<td><code>pd.to_datetime</code> ไม่รู้จัก → ลบ 543 ก่อน</td>
+<td><code>pd.to_datetime</code> ไม่รู้จัก → ลบ 543</td>
+</tr>
+<tr class="even">
+<td>เวลา <code>24:00</code></td>
+<td>ต้องแทนด้วย <code>00:00</code> ของวันถัดไป</td>
+</tr>
+<tr class="odd">
+<td>“08:00” หมายถึงช่วงไหน</td>
+<td>07–08 หรือ 08–09? ระบุในข้อจำกัด</td>
 </tr>
 </tbody>
 </table>
 </section>
+<section id="เวลาสองแบบ-ts-กบ-fetched_at" class="slide level2">
+<h2>เวลาสองแบบ: <code>ts</code> กับ <code>fetched_at</code></h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>คอลัมน์</th>
+<th>มาจาก</th>
+<th>หมายถึง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ts</code></td>
+<td><code>AQILast.date</code> + <code>time</code></td>
+<td>เวลาของค่าที่วัด (เวลาไทย)</td>
+</tr>
+<tr class="even">
+<td><code>fetched_at</code></td>
+<td>ชื่อไฟล์จาก <code>fetch_air4thai.py</code> (<code>datetime.now(ZoneInfo("Asia/Bangkok"))</code>)</td>
+<td>เวลาที่เราดึง (เวลาไทย)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>fetched_at - ts</code> = ความล่าช้า: ปกติ 5 นาที · บางสถานี 46 วัน</li>
+<li>ตั้งชื่อไฟล์ด้วยเวลา UTC → ความล่าช้าติดลบ → กลับไปแก้ script สัปดาห์ 3</li>
+</ul>
+</section>
 <section id="tz_localize-vs-tz_convert" class="slide level2">
 <h2>tz_localize vs tz_convert</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"ts_bkk"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.tz_localize(<span class="st">"Asia/Bangkok"</span>)    <span class="co"># ประกาศว่าเวลานี้เป็นเวลาไทย</span></span>
-<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"ts_utc"</span>] <span class="op">=</span> h[<span class="st">"ts_bkk"</span>].dt.tz_convert(<span class="st">"UTC"</span>)          <span class="co"># แปลงเป็น UTC (เวลาจริงเดียวกัน)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"ts_bkk"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.tz_localize(<span class="st">"Asia/Bangkok"</span>)    <span class="co"># ติดป้าย: เวลานี้เป็นเวลาไทย</span></span>
+<span id="cb9-2"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"ts_utc"</span>] <span class="op">=</span> h[<span class="st">"ts_bkk"</span>].dt.tz_convert(<span class="st">"UTC"</span>)          <span class="co"># แปลง: เวลาจริงเดียวกัน</span></span>
+<span id="cb9-3"><a aria-hidden="true" tabindex="-1"></a><span class="co">#                    ts                    ts_bkk                    ts_utc</span></span>
+<span id="cb9-4"><a aria-hidden="true" tabindex="-1"></a><span class="co"># 2026-09-01 00:00:00 2026-09-01 00:00:00+07:00 2026-08-31 17:00:00+00:00</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top">
 <thead>
 <tr class="header">
 <th>เมธอด</th>
-<th>ทำอะไร</th>
+<th>ตัวเลขเปลี่ยนไหม</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>tz_localize(tz)</code></td>
-<td>ติดป้าย ตัวเลขไม่เปลี่ยน</td>
+<td>ไม่เปลี่ยน (ติดป้าย)</td>
 </tr>
 <tr class="even">
 <td><code>tz_convert(tz)</code></td>
-<td>ตัวเลขเปลี่ยน แต่เป็นเวลาจริงเดียวกัน</td>
+<td>เปลี่ยน แต่เป็นเวลาจริงเดียวกัน</td>
 </tr>
 <tr class="odd">
 <td><code>tz_localize(None)</code></td>
-<td>ลบป้ายก่อนบันทึกกลับเป็น <code>TIMESTAMP</code></td>
+<td>ไม่เปลี่ยน (ลบป้ายก่อนบันทึก)</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>ไทยไม่มี daylight saving time · ข้อมูลต่างประเทศมี</li>
+<li>ไทยไม่มี DST · ข้อมูลต่างประเทศมีวันยาว 23/25 ชม.</li>
 </ul>
 </section>
 <section id="แยกสวนประกอบของเวลา" class="slide level2">
 <h2>แยกส่วนประกอบของเวลา</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"date"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.date            <span class="co"># ตัดวันตามเวลาไทย เพราะ ts เป็นเวลาไทย</span></span>
-<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"hour"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.hour            <span class="co"># ตอบคำถามช่วงเวลาของวัน</span></span>
-<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"month"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.month</span>
-<span id="cb5-4"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"dow"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.day_of_week      <span class="co"># 0 = จันทร์</span></span>
-<span id="cb5-5"><a aria-hidden="true" tabindex="-1"></a>h[<span class="st">"year_be"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.year <span class="op">+</span> <span class="dv">543</span>   <span class="co"># ปี พ.ศ. สำหรับแสดงผลเท่านั้น</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ต้องการ</th>
+<th>pandas</th>
+<th>DuckDB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>วันที่</td>
+<td><code>.dt.normalize()</code> / <code>.dt.date</code></td>
+<td><code>CAST(ts AS DATE)</code></td>
+</tr>
+<tr class="even">
+<td>ชั่วโมง</td>
+<td><code>.dt.hour</code></td>
+<td><code>hour(ts)</code></td>
+</tr>
+<tr class="odd">
+<td>เดือน</td>
+<td><code>.dt.month</code></td>
+<td><code>month(ts)</code></td>
+</tr>
+<tr class="even">
+<td>วันในสัปดาห์</td>
+<td><code>.dt.day_of_week</code> (จ. = 0)</td>
+<td><code>isodow(ts)</code> (จ. = 1)</td>
+</tr>
+<tr class="odd">
+<td>ต้นสัปดาห์</td>
+<td><code>.dt.to_period("W").dt.start_time</code></td>
+<td><code>date_trunc('week', ts)</code></td>
+</tr>
+<tr class="even">
+<td>ปี พ.ศ. (แสดงผล)</td>
+<td><code>.dt.year + 543</code></td>
+<td><code>year(ts) + 543</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>pandas 3 เลิกใช้ .dt.dayofweek ให้ใช้ .dt.day_of_week ระวังการนับวันในสัปดาห์ต่างกันระหว่างสองเครื่องมือ</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="ลองคด-ตดวนดวย-utc" class="slide level2">
+<h2>ลองคิด: ตัดวันด้วย UTC</h2>
+<blockquote>
+<p>ถ้าเผลอแปลง <code>ts</code> เป็น UTC แล้วตัดวัน ค่าเฉลี่ยของ “วันที่ 1 ต.ค.” ครอบคลุมเวลาไทยช่วงใด</p>
+</blockquote>
+<div class="fragment">
+<ul>
+<li>1 ต.ค. 07:00 ถึง 2 ต.ค. 06:59 ตามเวลาไทย</li>
+<li>ในปฏิบัติการ: ข้อมูลช่วงสำรวจได้ <strong>11,036</strong> สถานี-วัน แทน 10,858 (เกินสถานีละ 1 วัน)</li>
+</ul>
+</div>
 </section></section>
 <section>
 <section id="รายชวโมง-รายวน" class="title-slide slide level1 center">
@@ -482,39 +1221,230 @@
 </section>
 <section id="ทำไมตองม-n_hours" class="slide level2">
 <h2>ทำไมต้องมี <code>n_hours</code></h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ชั่วโมง</th>
+<th>00–05</th>
+<th>06–09</th>
+<th>10–15</th>
+<th>16–19</th>
+<th>20–23</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PM2.5</td>
+<td>45–50</td>
+<td>NULL × 4</td>
+<td>16–20</td>
+<td>NULL × 4</td>
+<td>42–45</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>ค่าเฉลี่ยจากวันที่หาย 20 ชม. ≠ “ค่าเฉลี่ย 24 ชม.” จริง</li>
-<li>ถ้าชั่วโมงที่หายคือช่วงฝุ่นสูง → ค่าเฉลี่ยต่ำเกินจริง → Q1 ผิด</li>
-<li>เก็บ <strong><code>n_hours</code></strong> (ชั่วโมงที่มีค่า) คู่กับค่าเฉลี่ยเสมอ</li>
+<li><code>AVG(pm25)</code> = 35.1 จาก <strong>16</strong> ชั่วโมง → “ไม่เกิน 37.5”?</li>
+<li>ชั่วโมงที่หายอยู่ช่วงเช้าและค่ำซึ่งฝุ่นสูง → ค่าจริงน่าจะเกิน</li>
+<li>มาตรฐานใช้กับ <strong>ค่าเฉลี่ย 24 ชม.</strong> → เก็บ <code>n_hours</code> คู่ค่าเฉลี่ยเสมอ</li>
+</ul>
+</section>
+<section id="count-vs-countpm25" class="slide level2">
+<h2><code>COUNT(*)</code> vs <code>COUNT(pm25)</code></h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ฟังก์ชัน</th>
+<th>นับอะไร</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>COUNT(*)</code></td>
+<td>ทุกแถว รวมแถวที่ <code>pm25</code> เป็น <code>NULL</code></td>
+</tr>
+<tr class="even">
+<td><code>COUNT(pm25)</code></td>
+<td>เฉพาะแถวที่ <code>pm25</code> มีค่า</td>
+</tr>
+<tr class="odd">
+<td><code>AVG(pm25)</code></td>
+<td>เฉลี่ยเฉพาะค่าที่ไม่ใช่ <code>NULL</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ไฟล์ตัวอย่าง: <code>COUNT(*)</code> ต่อวัน = 24 เสมอ (แถวครบ)</li>
+<li><strong><code>n_hours</code> ต้องเป็น <code>COUNT(pm25)</code></strong></li>
 </ul>
 </section>
 <section id="view-daily_pm25" class="slide level2">
 <h2>View <code>daily_pm25</code></h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">OR</span> <span class="kw">REPLACE</span> <span class="kw">VIEW</span> daily_pm25 <span class="kw">AS</span></span>
-<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> station_id,</span>
-<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">CAST</span>(ts <span class="kw">AS</span> <span class="dt">DATE</span>) <span class="kw">AS</span> <span class="dt">date</span>,          <span class="co">-- ตัดวันตามเวลาไทย</span></span>
-<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">AVG</span>(pm25)        <span class="kw">AS</span> pm25_mean,     <span class="co">-- AVG ข้าม NULL อัตโนมัติ</span></span>
-<span id="cb6-5"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">MAX</span>(pm25)        <span class="kw">AS</span> pm25_max,</span>
-<span id="cb6-6"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(pm25)      <span class="kw">AS</span> n_hours        <span class="co">-- นับเฉพาะชั่วโมงที่มีค่า</span></span>
-<span id="cb6-7"><a aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> measurements</span>
-<span id="cb6-8"><a aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> station_id, <span class="fu">CAST</span>(ts <span class="kw">AS</span> <span class="dt">DATE</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">OR</span> <span class="kw">REPLACE</span> <span class="kw">VIEW</span> daily_pm25 <span class="kw">AS</span></span>
+<span id="cb10-2"><a aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> station_id,</span>
+<span id="cb10-3"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">CAST</span>(ts <span class="kw">AS</span> <span class="dt">DATE</span>) <span class="kw">AS</span> <span class="dt">date</span>,          <span class="co">-- ตัดวันตามเวลาไทย</span></span>
+<span id="cb10-4"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">AVG</span>(pm25)        <span class="kw">AS</span> pm25_mean,     <span class="co">-- AVG ข้าม NULL</span></span>
+<span id="cb10-5"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">MAX</span>(pm25)        <span class="kw">AS</span> pm25_max,</span>
+<span id="cb10-6"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(pm25)      <span class="kw">AS</span> n_hours        <span class="co">-- นับเฉพาะชั่วโมงที่มีค่า</span></span>
+<span id="cb10-7"><a aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> measurements</span>
+<span id="cb10-8"><a aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> station_id, <span class="fu">CAST</span>(ts <span class="kw">AS</span> <span class="dt">DATE</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><strong>view</strong> = query ที่ตั้งชื่อไว้ ไม่เก็บข้อมูลซ้ำ คำนวณจาก <code>measurements</code> ล่าสุดทุกครั้ง</li>
+<li>สร้างใน <strong><code>src/load_duckdb.py</code></strong> (ส่วนหนึ่งของ pipeline) ไม่ใช่ใน notebook</li>
+<li><code>CREATE OR REPLACE</code> → รันซ้ำได้ (idempotent)</li>
 </ul>
+</section>
+<section id="view-หรอ-table" class="slide level2">
+<h2>View หรือ table</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>view</th>
+<th>table</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>เก็บข้อมูลซ้ำ</td>
+<td>ไม่</td>
+<td>ใช่</td>
+</tr>
+<tr class="even">
+<td>ข้อมูลใหม่ใน <code>measurements</code></td>
+<td>เห็นทันที</td>
+<td>ต้องสร้างใหม่</td>
+</tr>
+<tr class="odd">
+<td>ความเร็ว</td>
+<td>คำนวณทุกครั้ง</td>
+<td>เร็วกว่า</td>
+</tr>
+<tr class="even">
+<td>เหมาะกับ</td>
+<td>หลักแสน–หลักล้านแถว (เรา)</td>
+<td>ใหญ่มาก / คำนวณหนัก</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="pandas-resample-vs-sql-group-by" class="slide level2">
 <h2>pandas <code>resample</code> vs SQL <code>GROUP BY</code></h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>daily_pd <span class="op">=</span> (</span>
-<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>    h.set_index(<span class="st">"ts"</span>)</span>
-<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a>     .groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>]</span>
-<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>     .resample(<span class="st">"D"</span>)</span>
-<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a>     .agg([<span class="st">"mean"</span>, <span class="st">"max"</span>, <span class="st">"count"</span>])</span>
-<span id="cb7-6"><a aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>d_pd <span class="op">=</span> (h.set_index(<span class="st">"ts"</span>).groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>]</span>
+<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>          .resample(<span class="st">"D"</span>).agg([<span class="st">"mean"</span>, <span class="st">"max"</span>, <span class="st">"count"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ข้อมูล</th>
+<th><code>GROUP BY</code></th>
+<th><code>resample("D")</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ไฟล์ตัวอย่าง (แถวครบ)</td>
+<td>10,858</td>
+<td>10,858</td>
+</tr>
+<tr class="even">
+<td>ลบแถว <code>02t</code> 3 วัน</td>
+<td>10,855</td>
+<td>10,858 (<code>n_hours = 0</code>)</td>
+</tr>
+<tr class="odd">
+<td>ข้อมูลที่ดึงเอง</td>
+<td>ไม่มีแถววันที่ไม่ได้รัน</td>
+<td>มีทุกวัน</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><code>resample</code> สร้างแถว <strong>ทุกวันในช่วง</strong> แม้ไม่มีข้อมูล (<code>n_hours = 0</code>)</li>
-<li><code>GROUP BY</code> <strong>ไม่มีแถว</strong> ของวันที่ไม่มีข้อมูล</li>
-<li>นับ “วันที่ขาดข้อมูล” ต้องรู้ความต่างนี้</li>
+<li><code>resample</code> สร้างแถว <strong>ทุกวันในช่วง</strong> · <code>GROUP BY</code> ไม่มีแถวของวันที่ไม่มีแถว</li>
 </ul>
+</section>
+<section id="n_hours-ในไฟลตวอยาง" class="slide level2">
+<h2><code>n_hours</code> ในไฟล์ตัวอย่าง</h2>
+<p>ช่วงสำรวจ 10,858 สถานี-วัน</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><code>n_hours</code></th>
+<th>สถานี-วัน</th>
+<th>สัดส่วน</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>24</td>
+<td>9,581</td>
+<td>88.2%</td>
+</tr>
+<tr class="even">
+<td>18–23</td>
+<td>480</td>
+<td>4.4%</td>
+</tr>
+<tr class="odd">
+<td>1–17</td>
+<td>93</td>
+<td>0.9%</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>704</td>
+<td>6.5%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ความครบถวนไมเทากนทกภาค" class="slide level2">
+<h2>ความครบถ้วนไม่เท่ากันทุกภาค</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ภาค</th>
+<th>สัดส่วนวันที่ <code>n_hours &gt;= 18</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ใต้</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<td>ตะวันออกเฉียงเหนือ</td>
+<td>0.970</td>
+</tr>
+<tr class="odd">
+<td>กลาง</td>
+<td>0.962</td>
+</tr>
+<tr class="even">
+<td>ตะวันออก</td>
+<td>0.875</td>
+</tr>
+<tr class="odd">
+<td><strong>เหนือ</strong></td>
+<td><strong>0.739</strong></td>
+</tr>
+<tr class="even">
+<td><strong>ตะวันตก</strong></td>
+<td><strong>0.578</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Warning</strong></p>
+</div>
+<div class="callout-content">
+<p>ตัดวันที่ไม่ครบ → ภาคเหนือและตะวันตกเสียวันมากที่สุด ผลเปรียบเทียบภาคขึ้นกับว่าวันที่หายเป็นวันแบบไหน (สัปดาห์ที่ 7)</p>
+</div>
+</div>
+</div>
 </section>
 <section id="เกณฑความครบถวน" class="slide level2">
 <h2>เกณฑ์ความครบถ้วน</h2>
@@ -532,11 +1462,11 @@
 </tr>
 <tr class="even">
 <td>18–23</td>
-<td>ใช้ได้ (ตัวอย่างนี้ ≥ 18 ชม. หรือ 75%)</td>
+<td>ใช้ได้ (≥ 75% แนวปฏิบัติทั่วไป)</td>
 </tr>
 <tr class="odd">
 <td>&lt; 18</td>
-<td>ไม่นับวันเกินมาตรฐาน แต่รายงานจำนวนที่ตัดออก</td>
+<td>ไม่นับวันเกินมาตรฐาน <strong>แต่รายงานจำนวนที่ตัดออก</strong></td>
 </tr>
 </tbody>
 </table>
@@ -549,20 +1479,203 @@
 <p><strong>Warning</strong></p>
 </div>
 <div class="callout-content">
-<p>เกณฑ์ 18 ชม. เป็น <strong>การตัดสินใจของโครงการ</strong> บันทึกใน <code>questions.md</code> และกำหนด <strong>ก่อน</strong> ดูผล (garden of forking paths)</p>
+<p>เกณฑ์ 18 ชม. เป็น <strong>การตัดสินใจของโครงการ</strong> บันทึกใน <code>questions.md</code> และ commit <strong>ก่อน</strong> ดูผล (garden of forking paths)</p>
 </div>
 </div>
 </div>
 </section>
 <section id="ธงเกนมาตรฐานรายวน" class="slide level2">
 <h2>ธงเกินมาตรฐานรายวัน</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> con.sql(<span class="st">"""</span></span>
-<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT d.*, s.province, s.region,</span></span>
-<span id="cb8-3"><a aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18                       AS complete,</span></span>
-<span id="cb8-4"><a aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18 AND d.pm25_mean &gt; 37.5 AS exceed_th,   -- มาตรฐานไทย 24 ชม.</span></span>
-<span id="cb8-5"><a aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18 AND d.pm25_mean &gt; 15   AS exceed_who   -- WHO 2021</span></span>
-<span id="cb8-6"><a aria-hidden="true" tabindex="-1"></a><span class="st">    FROM daily_pm25 d JOIN stations s USING (station_id)</span></span>
-<span id="cb8-7"><a aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb12-2"><a aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT d.station_id, s.province, s.region, d.date,</span></span>
+<span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a><span class="st">           d.pm25_mean, d.pm25_max, d.n_hours,</span></span>
+<span id="cb12-4"><a aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18                         AS complete,</span></span>
+<span id="cb12-5"><a aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18 AND d.pm25_mean &gt; 37.5  AS exceed_th,    -- มาตรฐานไทย</span></span>
+<span id="cb12-6"><a aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18 AND d.pm25_mean &gt; 15    AS exceed_who    -- WHO 2021</span></span>
+<span id="cb12-7"><a aria-hidden="true" tabindex="-1"></a><span class="st">    FROM daily_pm25 d JOIN stations s USING (station_id)</span></span>
+<span id="cb12-8"><a aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE d.date &lt; CAST(? AS DATE)</span></span>
+<span id="cb12-9"><a aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, [EXPLORE_END]).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>วันที่ไม่ครบได้ <code>exceed_th = False</code> ≠ “ไม่เกิน”</li>
+<li>สัดส่วนต้องหารด้วย <strong>วันที่ครบ</strong> ไม่ใช่วันทั้งหมด</li>
+</ul>
+</section></section>
+<section>
+<section id="ตวอยางเตม-q1-เบองตน" class="title-slide slide level1 center">
+<h1>ตัวอย่างเต็ม: Q1 เบื้องต้น</h1>
+
+</section>
+<section id="สดสวนวนทเกนเกณฑ-ชวงสำรวจ" class="slide level2">
+<h2>สัดส่วนวันที่เกินเกณฑ์ (ช่วงสำรวจ)</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ภาค</th>
+<th>สถานี</th>
+<th>สถานี-วันที่ครบ</th>
+<th>&gt; 37.5</th>
+<th>&gt; 15</th>
+<th>สัดส่วน &gt; 15</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>กลาง</td>
+<td>107</td>
+<td>6,340</td>
+<td>18</td>
+<td>3,280</td>
+<td>0.517</td>
+</tr>
+<tr class="even">
+<td>ตะวันตก</td>
+<td>4</td>
+<td>141</td>
+<td>2</td>
+<td>65</td>
+<td>0.461</td>
+</tr>
+<tr class="odd">
+<td>ตะวันออก</td>
+<td>14</td>
+<td>747</td>
+<td>10</td>
+<td>282</td>
+<td>0.378</td>
+</tr>
+<tr class="even">
+<td>ตะวันออกเฉียงเหนือ</td>
+<td>20</td>
+<td>1,183</td>
+<td>1</td>
+<td>366</td>
+<td>0.309</td>
+</tr>
+<tr class="odd">
+<td>เหนือ</td>
+<td>15</td>
+<td>857</td>
+<td>0</td>
+<td>256</td>
+<td>0.299</td>
+</tr>
+<tr class="even">
+<td>ใต้</td>
+<td>13</td>
+<td>793</td>
+<td>3</td>
+<td>191</td>
+<td>0.241</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="อานตารางอยางระมดระวง" class="slide level2">
+<h2>อ่านตารางอย่างระมัดระวัง</h2>
+<ol type="1">
+<li>หน่วยนับคือ <strong>สถานี-วัน</strong> → ดูสัดส่วน ไม่ใช่จำนวน</li>
+<li>37.5 แทบไม่ถูกแตะในฤดูฝน (ทั้งประเทศ 34 สถานี-วัน) → แยกภาคไม่ได้</li>
+<li>ภาคตะวันตกมี <strong>4 สถานี</strong> → สัดส่วนไม่เสถียร</li>
+<li>ภาคเหนือนับได้ 15 จาก 19 สถานี (อีก 4 ไม่มีวันที่ครบ)</li>
+</ol>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>“ข้อมูลช่วงสำรวจ (ฤดูฝน ก.ย.–ต.ค. 2569) <strong>บ่งชี้ว่า</strong>ภาคกลางมีสัดส่วนวันเกินค่าแนะนำ WHO สูงที่สุด ควรตรวจซ้ำกับช่วงยืนยันซึ่งเข้าฤดูฝุ่น”</p>
+</div>
+</div>
+</div>
+</section>
+<section id="ลองคด-1" class="slide level2">
+<h2>ลองคิด</h2>
+<blockquote>
+<p>Q1 คาดว่า “ภาคเหนือมีวันเกินมาตรฐานมากกว่าภาคอื่น” ผลนี้หักล้างข้อสันนิษฐานได้หรือไม่</p>
+</blockquote>
+<aside class="notes">
+<p>ยังไม่ได้ ข้อสันนิษฐานเกี่ยวกับฤดูฝุ่น (ม.ค.–เม.ย.) แต่ข้อมูลช่วงสำรวจเป็นฤดูฝน ที่ควรทำคือเขียนขอบเขตไว้ใน questions.md และทดสอบซ้ำเมื่อมีข้อมูลฤดูฝุ่น นี่คือตัวอย่างว่าคำถามต้องตรงกับข้อมูลที่มีจริง</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="ตรวจผลการแปลงรปดวยโคด" class="title-slide slide level1 center">
+<h1>ตรวจผลการแปลงรูปด้วยโค้ด</h1>
+
+</section>
+<section id="การแปลงรปผดมก-เงยบ" class="slide level2">
+<h2>การแปลงรูปผิดมัก “เงียบ”</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ตรวจอะไร</th>
+<th>โค้ด</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>หนึ่งแถว = สถานี-วัน</td>
+<td><code>assert not daily.duplicated(["station_id", "date"]).any()</code></td>
+</tr>
+<tr class="even">
+<td>JOIN ไม่เพิ่มแถว</td>
+<td><code>merge(..., validate="many_to_one")</code></td>
+</tr>
+<tr class="odd">
+<td>JOIN ไม่ทำให้แถวหาย</td>
+<td><code>len(before) == len(after)</code></td>
+</tr>
+<tr class="even">
+<td>SQL ตรงกับ pandas</td>
+<td>เทียบ <code>n_hours</code> และ <code>pm25_mean</code></td>
+</tr>
+<tr class="odd">
+<td>ค่าอยู่ในช่วง</td>
+<td><code>daily["n_hours"].between(0, 24).all()</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="กบดก-fan-out" class="slide level2">
+<h2>กับดัก fan-out</h2>
+<div class="cell" data-reveal="true" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["daily&lt;br/&gt;02t · 1 ต.ค. · 40.1"] --&gt; J{"JOIN stations"}
+  S1["stations&lt;br/&gt;02t · ชื่อเดิม"] --&gt; J
+  S2["stations&lt;br/&gt;02t · ชื่อใหม่ (แถวซ้ำ)"] --&gt; J
+  J --&gt; R["ผล 2 แถว&lt;br/&gt;นับวันเกินเป็นสองเท่า"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li>ค่าเฉลี่ยอาจไม่เปลี่ยน แต่ <strong>จำนวนวันเกินเพิ่มเป็นสองเท่า</strong></li>
+<li><code>validate="many_to_one"</code> → raise error ทันที</li>
+</ul>
 </section></section>
 <section>
 <section id="pandas-กบ-polars-เสรม" class="title-slide slide level1 center">
@@ -593,7 +1706,7 @@
 <tr class="odd">
 <td>รูปแบบการเขียน</td>
 <td>หลายวิธีทำสิ่งเดียวกัน</td>
-<td>expression <code>pl.col(...)</code> สม่ำเสมอ</td>
+<td>expression <code>pl.col(...)</code></td>
 </tr>
 <tr class="even">
 <td>ความเร็ว</td>
@@ -607,9 +1720,31 @@
 </tr>
 </tbody>
 </table>
+</section>
+<section id="งานเดยวกนดวย-polars" class="slide level2">
+<h2>งานเดียวกันด้วย Polars</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a aria-hidden="true" tabindex="-1"></a>daily_pl <span class="op">=</span> (</span>
+<span id="cb13-2"><a aria-hidden="true" tabindex="-1"></a>    hp.group_by(<span class="st">"station_id"</span>, pl.col(<span class="st">"ts"</span>).dt.date().alias(<span class="st">"date"</span>))</span>
+<span id="cb13-3"><a aria-hidden="true" tabindex="-1"></a>      .agg(pl.col(<span class="st">"pm25"</span>).mean().alias(<span class="st">"pm25_mean"</span>),</span>
+<span id="cb13-4"><a aria-hidden="true" tabindex="-1"></a>           pl.col(<span class="st">"pm25"</span>).<span class="bu">max</span>().alias(<span class="st">"pm25_max"</span>),</span>
+<span id="cb13-5"><a aria-hidden="true" tabindex="-1"></a>           pl.col(<span class="st">"pm25"</span>).count().alias(<span class="st">"n_hours"</span>))    <span class="co"># count ไม่นับ null</span></span>
+<span id="cb13-6"><a aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>Rust + Apache Arrow + หลาย core + โหมด lazy</li>
+<li>2.6 แสนแถว: Polars / DuckDB / pandas ใช้เวลาหลักสิบมิลลิวินาทีทั้งหมด</li>
 <li>รายวิชาใช้ <strong>pandas เป็นหลัก</strong> · ใช้ Polars ได้แต่ <code>.to_pandas()</code> ก่อนส่งต่อ</li>
+</ul>
+</section>
+<section id="สรป" class="slide level2">
+<h2>สรุป</h2>
+<ul>
+<li>ตรวจความหมายของค่าก่อนรวมสองแหล่ง: <code>AQILast</code> = เฉลี่ย 24 ชม. → แยก <code>aqi_latest</code></li>
+<li>ทำความสะอาดชื่อจังหวัดที่ขั้นโหลด แล้วสร้างฐานข้อมูลใหม่จาก raw</li>
+<li>ช่วงสำรวจปีนี้: ก่อน <strong>1 พ.ย. 2569</strong> (ฤดูฝน) = ขอบเขตของข้อสรุป</li>
+<li>ลดขนาดด้วย SQL → <code>.df()</code> · ใช้ <code>?</code> · DuckDB query DataFrame ได้</li>
+<li>tidy ขึ้นกับคำถาม: <code>melt</code> / <code>pivot</code> / <code>pivot_table</code> / <code>PIVOT</code></li>
+<li><code>ts</code> = เวลาไทยไม่มี tz · ตัดวันตามเวลาไทยเสมอ</li>
+<li>ค่ารายวันต้องมี <code>n_hours = COUNT(pm25)</code> · เกณฑ์บันทึกก่อนดูผล · หารด้วยวันที่ครบ</li>
+<li>ใส่ <code>assert</code> ตรวจผลการแปลงรูปไว้ในโค้ด</li>
 </ul>
 </section></section>
 <section>
@@ -617,25 +1752,71 @@
 <h1>ปฏิบัติการ</h1>
 
 </section>
+<section id="ผลงานทระบบตรวจอตโนมต" class="slide level2">
+<h2>ผลงานที่ระบบตรวจอัตโนมัติ</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>สิ่งที่ตรวจ</th>
+<th>เกณฑ์</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PR จาก <code>week05-wrangling</code></td>
+<td>merge แล้ว + review ≥ 1 คน</td>
+</tr>
+<tr class="even">
+<td><code>python src/load_duckdb.py --sample</code></td>
+<td>exit 0 · รันซ้ำจำนวนแถวเท่าเดิม</td>
+</tr>
+<tr class="odd">
+<td>+ <code>air4thai_sample.json</code> เป็นไฟล์ raw</td>
+<td><code>measurements</code> 333,216 · <code>aqi_latest</code> 178 · ไม่มีภาค 0</td>
+</tr>
+<tr class="even">
+<td>view <code>daily_pm25</code></td>
+<td><code>station_id, date, pm25_mean, pm25_max, n_hours</code> · 13,884 แถว (ไฟล์ตัวอย่าง)</td>
+</tr>
+<tr class="odd">
+<td><code>notebooks/05_wrangling.ipynb</code></td>
+<td>Run All ผ่าน · สร้าง <code>daily_explore.parquet</code></td>
+</tr>
+<tr class="even">
+<td><code>questions.md</code></td>
+<td><code>EXPLORE_END = 2026-11-01</code> + “เกณฑ์ความครบถ้วนรายวัน”</td>
+</tr>
+<tr class="odd">
+<td>ไม่ commit</td>
+<td><code>data/</code>, <code>*.duckdb</code>, <code>*.parquet</code>, <code>.env</code></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="งานวนน" class="slide level2">
 <h2>งานวันนี้</h2>
 <ol type="1">
-<li>branch <code>week05-wrangling</code> + เพิ่ม view <code>daily_pm25</code> ใน <code>load_duckdb.py</code></li>
-<li>ดึงเข้า pandas <strong>เฉพาะช่วงสำรวจ</strong> (<code>ts &lt; 2024-01-01</code>)</li>
-<li>เทียบค่ารายวัน SQL vs <code>resample</code> อธิบายจำนวนแถวที่ต่าง</li>
-<li>ดู <code>n_hours</code> → กำหนดเกณฑ์ใน <code>questions.md</code> ก่อนสรุป</li>
-<li>tidy dataframe <code>daily</code> + <code>melt</code> / <code>pivot_table</code> + timezone</li>
-<li>บันทึก <code>daily_explore.parquet</code> → push → PR → review เพื่อน</li>
+<li>branch <code>week05-wrangling</code> · รัน <code>load_duckdb.py</code> ของสัปดาห์ 4 แล้วจดตัวเลข</li>
+<li>notebook: เทียบค่าที่ดึงเองกับไฟล์ตัวอย่าง (ts, เฉลี่ย 24 ชม., ชื่อจังหวัด)</li>
+<li>แก้ช่วงสำรวจใน <code>questions.md</code> → commit</li>
+<li>ปรับ <code>load_duckdb.py</code> (<code>to_province</code>, <code>aqi_latest</code>, <code>daily_pm25</code>) → <strong>ลบฐานข้อมูล</strong> → รันสองครั้ง → commit</li>
+<li>ช่วงสำรวจเข้า pandas · เทียบ SQL vs <code>resample</code> · ดู <code>n_hours</code> → <strong>เกณฑ์ใน <code>questions.md</code> ก่อน</strong></li>
+<li>tidy <code>daily</code> + <code>assert</code> · สรุป Q1 · <code>melt</code> / <code>PIVOT</code> · timezone · (เสริม) Polars</li>
+<li>บันทึก <code>daily_explore.parquet</code> → PR → review เพื่อน (รันจริง)</li>
 </ol>
 <p><a href="../weeks/week05/lab.html">คู่มือปฏิบัติการสัปดาห์ที่ 5</a></p>
 </section>
 <section id="กอนสปดาหหนา" class="slide level2">
 <h2>ก่อนสัปดาห์หน้า</h2>
 <ul>
-<li>อ่านหนังสือ <a href="../book/chapters/09-data-quality.html">บทที่ 9</a> ก่อนเข้าเรียน</li>
-<li>ให้ pipeline fetch → load รันต่อ สังเกตวันที่ <code>n_hours</code> ต่ำผิดปกติ</li>
+<li>อ่านหนังสือ <a href="../book/chapters/09-data-quality.html">บทที่ 9</a> หัวข้อ 9.1–9.5 ก่อนเข้าเรียน</li>
+<li>ให้ pipeline fetch → load รันต่อ ดู <code>fetched_at - ts</code> ใน <code>aqi_latest</code> ว่าสถานีใดส่งค่าเก่าซ้ำ</li>
 <li>จดปัญหาคุณภาพข้อมูลที่กระทบคำถามแต่ละข้อ 2–3 ข้อ</li>
-<li>อ่าน ydata-profiling Quickstart และ pandera DataFrame Schemas</li>
+<li>อ่าน pandera <em>DataFrame Schemas</em> และ ydata-profiling <em>Quickstart</em></li>
 <li>(เสริม) Polars <em>Lazy API</em></li>
 </ul>
 

@@ -474,25 +474,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#วตถประสงคการเรยนร" id="toc-วตถประสงคการเรยนร" class="nav-link active" data-scroll-target="#วตถประสงคการเรยนร">วัตถุประสงค์การเรียนรู้</a></li>
   <li><a href="#ทำไมตองตรวจคณภาพขอมลกอนวเคราะห" id="toc-ทำไมตองตรวจคณภาพขอมลกอนวเคราะห" class="nav-link" data-scroll-target="#ทำไมตองตรวจคณภาพขอมลกอนวเคราะห">1. ทำไมต้องตรวจคุณภาพข้อมูลก่อนวิเคราะห์</a></li>
   <li><a href="#มตของคณภาพขอมล-data-quality-dimensions" id="toc-มตของคณภาพขอมล-data-quality-dimensions" class="nav-link" data-scroll-target="#มตของคณภาพขอมล-data-quality-dimensions">2. มิติของคุณภาพข้อมูล (Data quality dimensions)</a></li>
-  <li><a href="#ปญหาเฉพาะของขอมล-air4thai" id="toc-ปญหาเฉพาะของขอมล-air4thai" class="nav-link" data-scroll-target="#ปญหาเฉพาะของขอมล-air4thai">3. ปัญหาเฉพาะของข้อมูล Air4Thai</a>
+  <li><a href="#data-profiling" id="toc-data-profiling" class="nav-link" data-scroll-target="#data-profiling">3. Data profiling</a>
   <ul class="collapse">
-  <li><a href="#sentinel-value-ตวเลขทแปลวา-ไมมขอมล" id="toc-sentinel-value-ตวเลขทแปลวา-ไมมขอมล" class="nav-link" data-scroll-target="#sentinel-value-ตวเลขทแปลวา-ไมมขอมล">3.1 Sentinel value: ตัวเลขที่แปลว่า “ไม่มีข้อมูล”</a></li>
-  <li><a href="#เซนเซอรคาง-stuck-sensor-flat-line" id="toc-เซนเซอรคาง-stuck-sensor-flat-line" class="nav-link" data-scroll-target="#เซนเซอรคาง-stuck-sensor-flat-line">3.2 เซนเซอร์ค้าง (stuck sensor / flat line)</a></li>
-  <li><a href="#เวลาคลาดเคลอน-timezone-shift" id="toc-เวลาคลาดเคลอน-timezone-shift" class="nav-link" data-scroll-target="#เวลาคลาดเคลอน-timezone-shift">3.3 เวลาคลาดเคลื่อน (timezone shift)</a></li>
+  <li><a href="#เครองมอสามระดบ" id="toc-เครองมอสามระดบ" class="nav-link" data-scroll-target="#เครองมอสามระดบ">3.1 เครื่องมือสามระดับ</a></li>
+  <li><a href="#duckdb-summarize" id="toc-duckdb-summarize" class="nav-link" data-scroll-target="#duckdb-summarize">3.2 DuckDB <code>SUMMARIZE</code></a></li>
+  <li><a href="#ydata-profiling" id="toc-ydata-profiling" class="nav-link" data-scroll-target="#ydata-profiling">3.3 ydata-profiling</a></li>
+  <li><a href="#อะไร-commit-อะไรไม-commit" id="toc-อะไร-commit-อะไรไม-commit" class="nav-link" data-scroll-target="#อะไร-commit-อะไรไม-commit">3.4 อะไร commit อะไรไม่ commit</a></li>
   </ul></li>
-  <li><a href="#data-profiling-อตโนมต" id="toc-data-profiling-อตโนมต" class="nav-link" data-scroll-target="#data-profiling-อตโนมต">4. Data profiling อัตโนมัติ</a>
+  <li><a href="#ปญหาเฉพาะของขอมลเซนเซอร-air4thai" id="toc-ปญหาเฉพาะของขอมลเซนเซอร-air4thai" class="nav-link" data-scroll-target="#ปญหาเฉพาะของขอมลเซนเซอร-air4thai">4. ปัญหาเฉพาะของข้อมูลเซนเซอร์ Air4Thai</a>
   <ul class="collapse">
-  <li><a href="#ydata-profiling" id="toc-ydata-profiling" class="nav-link" data-scroll-target="#ydata-profiling">ydata-profiling</a></li>
-  <li><a href="#skimpy-และ-sweetviz-เสรม" id="toc-skimpy-และ-sweetviz-เสรม" class="nav-link" data-scroll-target="#skimpy-และ-sweetviz-เสรม">skimpy และ Sweetviz (เสริม)</a></li>
-  <li><a href="#ทำไมไม-commit-รายงาน-html" id="toc-ทำไมไม-commit-รายงาน-html" class="nav-link" data-scroll-target="#ทำไมไม-commit-รายงาน-html">ทำไมไม่ commit รายงาน HTML</a></li>
+  <li><a href="#sentinel-value-ตวเลขทแปลวา-ไมมขอมล" id="toc-sentinel-value-ตวเลขทแปลวา-ไมมขอมล" class="nav-link" data-scroll-target="#sentinel-value-ตวเลขทแปลวา-ไมมขอมล">4.1 Sentinel value: ตัวเลขที่แปลว่า “ไม่มีข้อมูล”</a></li>
+  <li><a href="#เซนเซอรคาง-stuck-sensor-flat-line" id="toc-เซนเซอรคาง-stuck-sensor-flat-line" class="nav-link" data-scroll-target="#เซนเซอรคาง-stuck-sensor-flat-line">4.2 เซนเซอร์ค้าง (stuck sensor / flat line)</a></li>
+  <li><a href="#สถานหยดสงขอมล-timeliness-รายสถาน" id="toc-สถานหยดสงขอมล-timeliness-รายสถาน" class="nav-link" data-scroll-target="#สถานหยดสงขอมล-timeliness-รายสถาน">4.3 สถานีหยุดส่งข้อมูล (timeliness รายสถานี)</a></li>
+  <li><a href="#ความครบถวนตางกนตามประเภทสถาน" id="toc-ความครบถวนตางกนตามประเภทสถาน" class="nav-link" data-scroll-target="#ความครบถวนตางกนตามประเภทสถาน">4.4 ความครบถ้วนต่างกันตามประเภทสถานี</a></li>
+  <li><a href="#คาขดแยงกน-consistency" id="toc-คาขดแยงกน-consistency" class="nav-link" data-scroll-target="#คาขดแยงกน-consistency">4.5 ค่าขัดแย้งกัน (consistency)</a></li>
+  <li><a href="#เวลาคลาดเคลอน-timezone-shift-และขอมลจากอนาคต" id="toc-เวลาคลาดเคลอน-timezone-shift-และขอมลจากอนาคต" class="nav-link" data-scroll-target="#เวลาคลาดเคลอน-timezone-shift-และขอมลจากอนาคต">4.6 เวลาคลาดเคลื่อน (timezone shift) และข้อมูลจากอนาคต</a></li>
+  <li><a href="#ขอมลทดงเอง-aqi_latest-เปนหลกฐานอกทาง" id="toc-ขอมลทดงเอง-aqi_latest-เปนหลกฐานอกทาง" class="nav-link" data-scroll-target="#ขอมลทดงเอง-aqi_latest-เปนหลกฐานอกทาง">4.7 ข้อมูลที่ดึงเอง (<code>aqi_latest</code>) เป็นหลักฐานอีกทาง</a></li>
   </ul></li>
   <li><a href="#profiling-อตโนมตไมไดแทนการตความ" id="toc-profiling-อตโนมตไมไดแทนการตความ" class="nav-link" data-scroll-target="#profiling-อตโนมตไมไดแทนการตความ">5. Profiling อัตโนมัติไม่ได้แทนการตีความ</a></li>
   <li><a href="#เขยนกฎตรวจขอมลเปนโคดดวย-pandera" id="toc-เขยนกฎตรวจขอมลเปนโคดดวย-pandera" class="nav-link" data-scroll-target="#เขยนกฎตรวจขอมลเปนโคดดวย-pandera">6. เขียนกฎตรวจข้อมูลเป็นโค้ดด้วย pandera</a>
   <ul class="collapse">
-  <li><a href="#ใช-schema-ใน-pipeline" id="toc-ใช-schema-ใน-pipeline" class="nav-link" data-scroll-target="#ใช-schema-ใน-pipeline">ใช้ schema ใน pipeline</a></li>
+  <li><a href="#srcschema.py" id="toc-srcschema.py" class="nav-link" data-scroll-target="#srcschema.py">6.1 <code>src/schema.py</code></a></li>
+  <li><a href="#กฎแตละขอจบมตใด" id="toc-กฎแตละขอจบมตใด" class="nav-link" data-scroll-target="#กฎแตละขอจบมตใด">6.2 กฎแต่ละข้อจับมิติใด</a></li>
+  <li><a href="#ใช-schema-และอาน-failure_cases" id="toc-ใช-schema-และอาน-failure_cases" class="nav-link" data-scroll-target="#ใช-schema-และอาน-failure_cases">6.3 ใช้ schema และอ่าน <code>failure_cases</code></a></li>
+  <li><a href="#กฎตองทดสอบไดวาจบขอมลเสยจรง" id="toc-กฎตองทดสอบไดวาจบขอมลเสยจรง" class="nav-link" data-scroll-target="#กฎตองทดสอบไดวาจบขอมลเสยจรง">6.4 กฎต้องทดสอบได้ว่าจับข้อมูลเสียจริง</a></li>
   </ul></li>
-  <li><a href="#fail-หรอ-warn-ปญหาไหนควรหยด-pipeline" id="toc-fail-หรอ-warn-ปญหาไหนควรหยด-pipeline" class="nav-link" data-scroll-target="#fail-หรอ-warn-ปญหาไหนควรหยด-pipeline">7. Fail หรือ warn: ปัญหาไหนควรหยุด pipeline</a></li>
-  <li><a href="#เชอมกบสปดาหถดไป" id="toc-เชอมกบสปดาหถดไป" class="nav-link" data-scroll-target="#เชอมกบสปดาหถดไป">8. เชื่อมกับสัปดาห์ถัดไป</a></li>
+  <li><a href="#fail-หรอ-warn-ปญหาไหนควรหยด-pipeline" id="toc-fail-หรอ-warn-ปญหาไหนควรหยด-pipeline" class="nav-link" data-scroll-target="#fail-หรอ-warn-ปญหาไหนควรหยด-pipeline">7. Fail หรือ warn: ปัญหาไหนควรหยุด pipeline</a>
+  <ul class="collapse">
+  <li><a href="#srcvalidate.py" id="toc-srcvalidate.py" class="nav-link" data-scroll-target="#srcvalidate.py">7.1 <code>src/validate.py</code></a></li>
+  </ul></li>
+  <li><a href="#บนทกการตความ-reportsprofiling_notes.md" id="toc-บนทกการตความ-reportsprofiling_notes.md" class="nav-link" data-scroll-target="#บนทกการตความ-reportsprofiling_notes.md">8. บันทึกการตีความ <code>reports/profiling_notes.md</code></a></li>
+  <li><a href="#เชอมกบสปดาหถดไป" id="toc-เชอมกบสปดาหถดไป" class="nav-link" data-scroll-target="#เชอมกบสปดาหถดไป">9. เชื่อมกับสัปดาห์ถัดไป</a></li>
   <li><a href="#สรป" id="toc-สรป" class="nav-link" data-scroll-target="#สรป">สรุป</a></li>
   <li><a href="#คำถามทบทวน" id="toc-คำถามทบทวน" class="nav-link" data-scroll-target="#คำถามทบทวน">คำถามทบทวน</a></li>
   <li><a href="#อานเพมเตม" id="toc-อานเพมเตม" class="nav-link" data-scroll-target="#อานเพมเตม">อ่านเพิ่มเติม</a></li>
@@ -522,32 +534,38 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <blockquote class="blockquote">
-<p><strong>CLO:</strong> CLO3 · <strong>เครื่องมือ:</strong> ydata-profiling, pandera (หลัก) · skimpy, Sweetviz (เสริม) <strong>ผลงานที่เพิ่มในระบบ:</strong> รายงาน profiling + บันทึกการตีความ + กฎตรวจข้อมูล <code>src/schema.py</code> และ <code>src/validate.py</code></p>
-<p><strong>อ่านประกอบในหนังสือ:</strong> บทที่ 9 <a href="../../book/chapters/09-data-quality.html">คุณภาพข้อมูลและการตรวจสอบ</a></p>
+<p><strong>CLO:</strong> CLO3 · <strong>เครื่องมือ:</strong> ydata-profiling, pandera (หลัก) · DuckDB <code>SUMMARIZE</code>, skimpy, Sweetviz (เสริม) <strong>ผลงานที่เพิ่มในระบบ:</strong> กฎตรวจข้อมูล <code>src/schema.py</code> + script ตรวจคุณภาพ <code>src/validate.py</code> (exit code 0 = ผ่าน, 1 = ไม่ผ่าน) + บันทึกการตีความ <code>reports/profiling_notes.md</code> + <code>notebooks/06_quality.ipynb</code></p>
+<p><strong>อ่านประกอบในหนังสือ:</strong> บทที่ 9 <a href="../../book/chapters/09-data-quality.html">คุณภาพข้อมูลและการตรวจสอบ</a> โดยเฉพาะ <a href="../../book/chapters/09-data-quality.html#sec-ch09-dimensions">9.1 มิติของคุณภาพข้อมูล</a> · <a href="../../book/chapters/09-data-quality.html#sec-ch09-profiling">9.2 data profiling</a> · <a href="../../book/chapters/09-data-quality.html#sec-ch09-sensor">9.3 ปัญหาเฉพาะของข้อมูลจากเซนเซอร์</a> · <a href="../../book/chapters/09-data-quality.html#sec-ch09-pandera">9.4 validation as code ด้วย pandera</a> · <a href="../../book/chapters/09-data-quality.html#sec-ch09-fail-warn">9.5 fail กับ warn</a> — อ่านเสริม: <a href="../../book/chapters/09-data-quality.html#sec-ch09-documentation">9.7 data dictionary</a></p>
 </blockquote>
 <section id="วตถประสงคการเรยนร" class="level2">
 <h2 class="anchored" data-anchor-id="วตถประสงคการเรยนร">วัตถุประสงค์การเรียนรู้</h2>
 <p>เมื่อจบสัปดาห์นี้ ผู้เรียนสามารถ</p>
 <ol type="1">
-<li>อธิบายมิติของคุณภาพข้อมูล 6 ด้าน และยกตัวอย่างจากข้อมูล PM2.5 ได้</li>
-<li>ระบุปัญหาคุณภาพที่พบบ่อยในข้อมูลเซนเซอร์ของ Air4Thai เช่น sentinel value, เซนเซอร์ค้าง และเวลาคลาดเคลื่อน</li>
-<li>สร้างรายงาน profiling อัตโนมัติด้วย ydata-profiling และตีความผลด้วยความรู้เรื่องโดเมนได้</li>
-<li>เขียนกฎตรวจข้อมูลเป็นโค้ดด้วย pandera และนำไปใช้ใน pipeline ได้</li>
-<li>ตัดสินใจได้ว่าปัญหาใดควรทำให้ pipeline หยุด (fail) และปัญหาใดควรแค่เตือน (warn)</li>
+<li>อธิบายมิติของคุณภาพข้อมูล 6 ด้าน และยกตัวอย่างที่พบจริงในข้อมูล PM2.5 ได้</li>
+<li>ระบุปัญหาคุณภาพที่พบบ่อยในข้อมูลเซนเซอร์ของ Air4Thai เช่น sentinel value, เซนเซอร์ค้าง, สถานีหยุดส่งข้อมูล, ค่าขัดแย้งกัน และเวลาคลาดเคลื่อน</li>
+<li>สร้างภาพรวมข้อมูลด้วย DuckDB <code>SUMMARIZE</code> และรายงาน ydata-profiling แล้วตีความผลด้วยความรู้เรื่องโดเมนได้</li>
+<li>เขียนกฎตรวจข้อมูลเป็นโค้ดด้วย pandera ทดสอบว่ากฎจับข้อมูลเสียได้จริง และนำไปใช้ใน pipeline</li>
+<li>ตัดสินใจได้ว่าปัญหาใดควรทำให้ pipeline หยุด (fail) และปัญหาใดควรแค่เตือน (warn) พร้อมเหตุผล</li>
+<li>บันทึกสิ่งที่พบ การตรวจต่อ และการตัดสินใจ เป็นเอกสารที่ผู้อื่นอ่านแล้วตรวจซ้ำได้</li>
 </ol>
 <hr>
 </section>
 <section id="ทำไมตองตรวจคณภาพขอมลกอนวเคราะห" class="level2">
 <h2 class="anchored" data-anchor-id="ทำไมตองตรวจคณภาพขอมลกอนวเคราะห">1. ทำไมต้องตรวจคุณภาพข้อมูลก่อนวิเคราะห์</h2>
-<p>ในสัปดาห์ที่ 3–5 เราได้ pipeline ที่ดึงข้อมูลจาก Air4Thai (<code>src/fetch_air4thai.py</code>) โหลดเข้า <code>data/pm25.duckdb</code> (<code>src/load_duckdb.py</code>) และสร้าง view <code>daily_pm25</code> แล้ว แต่ “โหลดเข้าได้” ไม่ได้แปลว่า “เชื่อถือได้”</p>
-<p>ลองนึกถึงคำถามใน <code>questions.md</code> เช่น <em>“ในเดือนมีนาคม จังหวัดเชียงใหม่มีกี่วันที่ค่าเฉลี่ย 24 ชั่วโมงของ PM2.5 เกินมาตรฐาน 37.5 µg/m³”</em> คำตอบจะผิดทันทีถ้า</p>
+<p>สัปดาห์ที่ 3–5 เราได้ pipeline ที่ดึงข้อมูลจาก Air4Thai (<code>src/fetch_air4thai.py</code>) โหลดเข้า <code>data/pm25.duckdb</code> (<code>src/load_duckdb.py</code>) และสร้าง view <code>daily_pm25</code> แล้ว แต่ “โหลดเข้าได้” ไม่ได้แปลว่า “เชื่อถือได้” สัปดาห์ที่ 5 เห็นตัวอย่างแล้ว: ค่าที่ดึงเองเป็นค่าเฉลี่ย 24 ชั่วโมงไม่ใช่ค่ารายชั่วโมง และชื่อจังหวัด 27 สถานีไม่ตรงกับ mapping ทั้งสองเรื่องผ่านการโหลดโดยไม่มี error เลย และต้องไล่หาด้วยมือ สัปดาห์นี้เปลี่ยนการตรวจแบบนั้นให้เป็น <strong>กฎที่รันซ้ำได้ทุกครั้งที่โหลดข้อมูล</strong></p>
+<pre class="text"><code>fetch_air4thai.py ──► load_duckdb.py ──► validate.py (สัปดาห์นี้) ──► clean.py (สัปดาห์ที่ 7)
+                                          │
+                                          ├─ fail → exit 1 → pipeline หยุด ไม่ให้ข้อมูลเสียไหลต่อ
+                                          └─ warn → บันทึก แล้วทำงานต่อ</code></pre>
+<p>ลองนึกถึง Q1 <em>“ภาคใดมีสัดส่วนวันที่ PM2.5 เฉลี่ย 24 ชั่วโมงเกินเกณฑ์สูงที่สุด”</em> คำตอบจะผิดทันทีถ้า</p>
 <ul>
 <li>สถานีส่งค่า <code>-1</code> แทน “ไม่มีข้อมูล” แล้วเรานำไปเฉลี่ยรวม ค่าเฉลี่ยจะต่ำกว่าความจริง</li>
-<li>เซนเซอร์ค้างที่ค่าเดิม 30 ชั่วโมงติดกัน วันนั้นดูเหมือน “อากาศดีสม่ำเสมอ”</li>
+<li>เซนเซอร์ค้างที่ค่าเดิมหลายวัน วันเหล่านั้นผ่านเกณฑ์ความครบถ้วน (<code>n_hours = 24</code>) และถูกนับเป็นวันปกติ</li>
+<li>สถานีในภาคหนึ่งหยุดส่งข้อมูลกลางเดือน ภาคนั้นจึงมีวันให้นับน้อยลงโดยไม่มีใครสังเกต</li>
 <li>เวลาถูกเลื่อนไป 7 ชั่วโมงเพราะแปลง timezone ผิด ค่ารายวันจะรวมชั่วโมงข้ามวันกัน</li>
 </ul>
 <blockquote class="blockquote">
-<p><strong>หลักการ:</strong> ตรวจคุณภาพข้อมูล <em>ก่อน</em> ตอบคำถาม และเขียนกฎตรวจเป็นโค้ด เพื่อให้ตรวจซ้ำได้ทุกครั้งที่ดึงข้อมูลใหม่</p>
+<p><strong>หลักการ:</strong> ตรวจคุณภาพข้อมูล <em>ก่อน</em> ตอบคำถาม และเขียนกฎตรวจเป็นโค้ด เพื่อให้ตรวจซ้ำได้ทุกครั้งที่ดึงข้อมูลใหม่ การตรวจด้วยตาใน notebook ทำครั้งเดียวแล้วจบ แต่ข้อมูลเข้ามาใหม่ทุกชั่วโมง</p>
 </blockquote>
 </section>
 <section id="มตของคณภาพขอมล-data-quality-dimensions" class="level2">
@@ -563,7 +581,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="header">
 <th>มิติ</th>
 <th>ความหมาย</th>
-<th>ตัวอย่างใน PM2.5</th>
+<th>ตัวอย่างที่พบจริงในไฟล์ตัวอย่าง</th>
 <th>ตรวจอย่างไร</th>
 </tr>
 </thead>
@@ -571,109 +589,48 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td><strong>Completeness</strong> (ความครบถ้วน)</td>
 <td>ข้อมูลที่ควรมีนั้นมีครบหรือไม่</td>
-<td>สถานีหนึ่งมีข้อมูลเพียง 14 จาก 24 ชั่วโมง</td>
-<td>นับค่า NULL และนับแถวต่อสถานีต่อวัน (<code>n_hours</code>)</td>
+<td><code>pm25</code> ว่าง 7.1% แต่สถานีเคลื่อนที่ (MOBILE) ว่าง 79% และ 11 สถานีว่างเกินครึ่ง</td>
+<td>นับ <code>NULL</code> แยกสถานี/ประเภท/ช่วงเวลา, <code>n_hours</code></td>
 </tr>
 <tr class="even">
 <td><strong>Validity</strong> (ความถูกต้องตามรูปแบบ)</td>
 <td>ค่าอยู่ในชนิดและช่วงที่เป็นไปได้</td>
-<td><code>pm25 = -1</code>, <code>pm25 = 999</code>, <code>station_id</code> ที่ไม่มีในตาราง <code>stations</code></td>
-<td>กฎชนิดข้อมูล ช่วงค่า และรายการค่าที่อนุญาต</td>
+<td>JSON ที่ดึงเองใช้ <code>"-1"</code> แทนค่าหาย (ไฟล์ของรายวิชา: PM10 113 จาก 178 สถานี) <code>to_num()</code> แปลงเป็น <code>NULL</code> แล้ว ตารางจึงไม่มีค่าติดลบ แต่ต้องมีด่านตรวจไว้</td>
+<td>กฎชนิดข้อมูล ช่วงค่า รายการค่าที่อนุญาต</td>
 </tr>
 <tr class="odd">
 <td><strong>Consistency</strong> (ความสอดคล้อง)</td>
 <td>ข้อมูลไม่ขัดแย้งกันเอง</td>
-<td><code>pm25 &gt; pm10</code> เป็นเวลานาน (PM2.5 เป็นส่วนหนึ่งของ PM10)</td>
-<td>เปรียบเทียบคอลัมน์ที่สัมพันธ์กัน</td>
+<td><code>pm25 &gt; pm10</code> 1,841 จาก 117,016 แถวที่มีทั้งสองค่า (1.6%) กระจุกที่สถานีเครือข่ายกรุงเทพฯ บางแห่ง · ชื่อจังหวัดจาก JSON ที่ดึงเองไม่ตรงกับไฟล์ตัวอย่าง 27 สถานี (สัปดาห์ที่ 5)</td>
+<td>เปรียบเทียบคอลัมน์ที่สัมพันธ์กัน, <code>station_id</code> ตรงกับ <code>stations</code></td>
 </tr>
 <tr class="even">
 <td><strong>Uniqueness</strong> (ความไม่ซ้ำ)</td>
 <td>หนึ่งเหตุการณ์มีหนึ่งแถว</td>
-<td><code>(station_id, ts)</code> ซ้ำเพราะรัน load สองครั้ง</td>
-<td>ตรวจ key ซ้ำ</td>
+<td>ไม่พบ เพราะ primary key <code>(station_id, ts)</code> ป้องกันไว้ตั้งแต่สัปดาห์ที่ 4</td>
+<td>ตรวจ key ซ้ำใน DataFrame ทุกครั้งที่ไม่ได้มาจากตารางที่มี key</td>
 </tr>
 <tr class="odd">
 <td><strong>Timeliness</strong> (ความทันเวลา)</td>
 <td>ข้อมูลใหม่พอสำหรับการใช้งาน</td>
-<td>ข้อมูลล่าสุดในฐานข้อมูลเก่ากว่า 3 วัน</td>
-<td>เทียบ <code>max(ts)</code> กับเวลาปัจจุบัน</td>
+<td>สถานี <code>75t</code> (น่าน) มีค่าสุดท้าย 2 ต.ค. 2569, <code>76t</code> (ตาก) 6 ต.ค., <code>79t</code> (กาญจนบุรี) 21 ต.ค. · ค่าที่ดึงเอง 29 จาก 178 สถานีเก่ากว่าเวลาที่ดึงเกิน 3 ชม.</td>
+<td><code>MAX(ts)</code> ของทั้งตารางและ <em>ของแต่ละสถานี</em></td>
 </tr>
 <tr class="even">
 <td><strong>Accuracy</strong> (ความแม่นยำ)</td>
 <td>ค่าตรงกับความจริง</td>
-<td>เซนเซอร์ค้าง หรือ calibration ผิด</td>
+<td>สถานี <code>74t</code> (ระยอง) รายงาน 21.0 ติดกัน 110 ชั่วโมง แล้ว 0.0 อีก 16 ชั่วโมง</td>
 <td>ตรวจด้วยโค้ดได้ยากที่สุด ต้องเทียบกับสถานีใกล้เคียงหรือแหล่งอื่น</td>
 </tr>
 </tbody>
 </table>
 <p>มิติ 5 ข้อแรกตรวจด้วยกฎได้ค่อนข้างตรงไปตรงมา แต่ <strong>accuracy</strong> มักต้องใช้หลักฐานจากภายนอกและการตีความของผู้วิเคราะห์ ข้อมูลที่ผ่านกฎทุกข้อจึงยังอาจไม่แม่นยำก็ได้</p>
 </section>
-<section id="ปญหาเฉพาะของขอมล-air4thai" class="level2">
-<h2 class="anchored" data-anchor-id="ปญหาเฉพาะของขอมล-air4thai">3. ปัญหาเฉพาะของข้อมูล Air4Thai</h2>
-<p>ข้อมูลจากเซนเซอร์ภาคสนามมีปัญหาที่ profiling ทั่วไปมองไม่เห็น ต้องรู้จักโดเมนจึงจะตั้งคำถามถูก โค้ดในหัวข้อนี้สมมติว่าโหลดตาราง <code>measurements</code> มาเป็น DataFrame <code>m</code> แล้ว</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="st">"data/pm25.duckdb"</span>, read_only<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM measurements ORDER BY station_id, ts"</span>).df()</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>m.shape   <span class="co"># เช่น (150000, 8)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<section id="sentinel-value-ตวเลขทแปลวา-ไมมขอมล" class="level3">
-<h3 class="anchored" data-anchor-id="sentinel-value-ตวเลขทแปลวา-ไมมขอมล">3.1 Sentinel value: ตัวเลขที่แปลว่า “ไม่มีข้อมูล”</h3>
-<p>ระบบหลายแห่งใช้ตัวเลขพิเศษแทนค่าว่าง เช่น <code>-1</code>, <code>-99</code>, <code>999</code> หรือ <code>9999</code> ถ้าไม่แปลงเป็น NULL ตอนโหลด ตัวเลขเหล่านี้จะปนเข้าไปในค่าเฉลี่ย <strong>ค่าที่ Air4Thai ใช้จริงอาจเปลี่ยนไปตามเวลา ให้ตรวจจากข้อมูลจริงของตนเอง</strong> อย่าเชื่อเอกสารนี้</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ค่าที่ซ้ำบ่อยผิดปกติ มักเป็น sentinel</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"pm25"</span>].value_counts().head(<span class="dv">10</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ค่าติดลบ และค่าที่สูงผิดธรรมชาติ</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>m.loc[(m[<span class="st">"pm25"</span>] <span class="op">&lt;</span> <span class="dv">0</span>) <span class="op">|</span> (m[<span class="st">"pm25"</span>] <span class="op">&gt;=</span> <span class="dv">999</span>), [<span class="st">"station_id"</span>, <span class="st">"ts"</span>, <span class="st">"pm25"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ถ้าพบ sentinel ให้แก้ที่ <strong>ขั้นโหลด</strong> (<code>src/load_duckdb.py</code>) โดยแปลงเป็น NULL ส่วนกฎในสัปดาห์นี้ทำหน้าที่เป็น <em>ด่านตรวจ</em> ที่จับได้หากมีค่าเล็ดลอดเข้ามา</p>
-</section>
-<section id="เซนเซอรคาง-stuck-sensor-flat-line" class="level3">
-<h3 class="anchored" data-anchor-id="เซนเซอรคาง-stuck-sensor-flat-line">3.2 เซนเซอร์ค้าง (stuck sensor / flat line)</h3>
-<p>เซนเซอร์ที่เสียบางครั้งส่งค่าเดิมซ้ำต่อเนื่องหลายชั่วโมง ค่านั้นอยู่ในช่วงปกติ จึงผ่านกฎช่วงค่า แต่ในธรรมชาติ PM2.5 แทบไม่เคยคงที่พอดีหลายชั่วโมง</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ค่าเบี่ยงเบนมาตรฐานในหน้าต่าง 6 ชั่วโมงเป็นศูนย์ = ค่าเดิม 6 ชั่วโมงติด</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"roll_std"</span>] <span class="op">=</span> (</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    m.groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>]</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>     .transform(<span class="kw">lambda</span> s: s.rolling(<span class="dv">6</span>).std())</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>stuck <span class="op">=</span> m[m[<span class="st">"roll_std"</span>] <span class="op">==</span> <span class="dv">0</span>]</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>stuck.groupby(<span class="st">"station_id"</span>).size().sort_values(ascending<span class="op">=</span><span class="va">False</span>).head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>หน้าต่าง 6 ชั่วโมงเป็นค่าที่เลือกเอง ผู้เรียนต้องให้เหตุผลและบันทึกไว้ เพราะถ้าหน้าต่างสั้นเกินจะได้ false positive ในช่วงที่อากาศนิ่งจริง</p>
-</section>
-<section id="เวลาคลาดเคลอน-timezone-shift" class="level3">
-<h3 class="anchored" data-anchor-id="เวลาคลาดเคลอน-timezone-shift">3.3 เวลาคลาดเคลื่อน (timezone shift)</h3>
-<p>ตารางของเราเก็บ <code>ts</code> เป็นเวลา Asia/Bangkok (UTC+7) ถ้าขั้นใดขั้นหนึ่งตีความเวลาเป็น UTC ข้อมูลจะเลื่อนไป 7 ชั่วโมง สัญญาณที่ควรตรวจ</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>สัญญาณ</th>
-<th>วิธีดู</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>รูปแบบรายชั่วโมงแปลก</td>
-<td>ค่าเฉลี่ย PM2.5 ตามชั่วโมงของวัน โดยทั่วไปมักสูงช่วงเช้าตรู่และค่ำ ถ้ายอดไปอยู่ผิดช่วงอย่างชัดเจน ให้สงสัย</td>
-</tr>
-<tr class="even">
-<td>ข้อมูลจากอนาคต</td>
-<td><code>ts</code> มากกว่าเวลาปัจจุบัน</td>
-</tr>
-<tr class="odd">
-<td>key ซ้ำเป็นช่วง</td>
-<td>รันดึงข้อมูลซ้ำแล้วเวลาถูกแปลงคนละแบบ ทำให้ช่วงเดียวกันปรากฏสองครั้ง</td>
-</tr>
-</tbody>
-</table>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>m.groupby(m[<span class="st">"ts"</span>].dt.hour)[<span class="st">"pm25"</span>].mean().<span class="bu">round</span>(<span class="dv">1</span>)   <span class="co"># รูปแบบตามชั่วโมง 0–23</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>รูปแบบรายชั่วโมงไม่ใช่การพิสูจน์ แต่เป็นเบาะแสให้กลับไปตรวจโค้ดแปลงเวลาในสัปดาห์ที่ 3–4</p>
-</section>
-</section>
-<section id="data-profiling-อตโนมต" class="level2">
-<h2 class="anchored" data-anchor-id="data-profiling-อตโนมต">4. Data profiling อัตโนมัติ</h2>
-<p><strong>Data profiling</strong> คือการสรุปข้อมูลทุกคอลัมน์อย่างเป็นระบบ เช่น ชนิดข้อมูล จำนวนค่าว่าง การกระจาย ค่าซ้ำ และความสัมพันธ์ระหว่างคอลัมน์ เครื่องมือ profiling ทำสิ่งเหล่านี้ให้ในคำสั่งเดียว</p>
+<section id="data-profiling" class="level2">
+<h2 class="anchored" data-anchor-id="data-profiling">3. Data profiling</h2>
+<p><strong>Data profiling</strong> คือการสรุปข้อมูลทุกคอลัมน์อย่างเป็นระบบ เช่น ชนิดข้อมูล จำนวนค่าว่าง การกระจาย ค่าซ้ำ และความสัมพันธ์ระหว่างคอลัมน์ เพื่อหา “สิ่งที่ควรตรวจต่อ” ก่อนวิเคราะห์จริง</p>
+<section id="เครองมอสามระดบ" class="level3">
+<h3 class="anchored" data-anchor-id="เครองมอสามระดบ">3.1 เครื่องมือสามระดับ</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -691,18 +648,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
+<td>DuckDB <code>SUMMARIZE</code></td>
+<td>เสริม (ไม่ต้องติดตั้งเพิ่ม)</td>
+<td>ตารางสรุปทุกคอลัมน์ใน SQL คำสั่งเดียว เร็วมาก</td>
+<td>ดูภาพรวมทันทีบนข้อมูลใหญ่</td>
+</tr>
+<tr class="even">
+<td>skimpy</td>
+<td>เสริม</td>
+<td>ตารางสรุปใน notebook</td>
+<td>ดูภาพรวมเร็ว ๆ ใน pandas</td>
+</tr>
+<tr class="odd">
 <td><strong>ydata-profiling</strong></td>
 <td>หลัก</td>
 <td>รายงาน HTML ครบทุกคอลัมน์ พร้อมคำเตือน (alerts)</td>
 <td>สำรวจชุดข้อมูลใหม่ครั้งแรก</td>
 </tr>
 <tr class="even">
-<td>skimpy</td>
-<td>เสริม</td>
-<td>ตารางสรุปใน terminal / notebook</td>
-<td>ดูภาพรวมเร็ว ๆ ไม่ต้องเปิดไฟล์</td>
-</tr>
-<tr class="odd">
 <td>Sweetviz</td>
 <td>เสริม</td>
 <td>รายงาน HTML เน้นเปรียบเทียบสองชุดข้อมูล</td>
@@ -710,28 +673,107 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+</section>
+<section id="duckdb-summarize" class="level3">
+<h3 class="anchored" data-anchor-id="duckdb-summarize">3.2 DuckDB <code>SUMMARIZE</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>SUMMARIZE <span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> measurements <span class="kw">WHERE</span> ts <span class="op">&lt;</span> <span class="dt">TIMESTAMP</span> <span class="st">'2026-11-01'</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลจากไฟล์ตัวอย่างช่วงสำรวจ (260,592 แถว) ตัดมาเฉพาะคอลัมน์สำคัญ</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>column_name</th>
+<th>column_type</th>
+<th>min</th>
+<th>max</th>
+<th>q50</th>
+<th>null_percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>station_id</td>
+<td>VARCHAR</td>
+<td>02t</td>
+<td>o69</td>
+<td></td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<td>ts</td>
+<td>TIMESTAMP</td>
+<td>2026-09-01 00:00</td>
+<td>2026-10-31 23:00</td>
+<td></td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<td>pm25</td>
+<td>DOUBLE</td>
+<td>0.0</td>
+<td>167.9</td>
+<td>13.3</td>
+<td>7.33</td>
+</tr>
+<tr class="even">
+<td>pm10</td>
+<td>DOUBLE</td>
+<td>0.0</td>
+<td>261.0</td>
+<td>28</td>
+<td>64.70</td>
+</tr>
+<tr class="odd">
+<td>o3</td>
+<td>DOUBLE</td>
+<td></td>
+<td></td>
+<td></td>
+<td>84.90</td>
+</tr>
+<tr class="even">
+<td>co</td>
+<td>DOUBLE</td>
+<td></td>
+<td></td>
+<td></td>
+<td>80.88</td>
+</tr>
+<tr class="odd">
+<td>no2</td>
+<td>DOUBLE</td>
+<td></td>
+<td></td>
+<td></td>
+<td>79.17</td>
+</tr>
+<tr class="even">
+<td>so2</td>
+<td>DOUBLE</td>
+<td></td>
+<td></td>
+<td></td>
+<td>82.82</td>
+</tr>
+</tbody>
+</table>
+<p>อ่านได้ทันทีว่า (1) ไม่มีค่าติดลบ (2) ค่าสูงสุด 167.9 ยังเป็นไปได้ทางกายภาพ (3) สารอื่นนอกจาก PM2.5 ว่างเกิน 60% เพราะหลายสถานีไม่ได้วัด ไม่ใช่ข้อมูลเสีย การตีความแบบนี้เป็นงานของผู้วิเคราะห์ ไม่ใช่ของเครื่องมือ</p>
+</section>
 <section id="ydata-profiling" class="level3">
-<h3 class="anchored" data-anchor-id="ydata-profiling">ydata-profiling</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ydata_profiling <span class="im">import</span> ProfileReport</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> ProfileReport(</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    m.drop(columns<span class="op">=</span>[<span class="st">"roll_std"</span>]),</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Air4Thai measurements — profiling"</span>,</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    minimal<span class="op">=</span><span class="va">True</span>,          <span class="co"># ปิดส่วนที่คำนวณหนัก เหมาะกับข้อมูลหลายแสนแถว</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>profile.to_file(<span class="st">"reports/profile_measurements.html"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h3 class="anchored" data-anchor-id="ydata-profiling">3.3 ydata-profiling</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ydata_profiling <span class="im">import</span> ProfileReport</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>explore <span class="op">=</span> m[m[<span class="st">"ts"</span>] <span class="op">&lt;</span> EXPLORE_END]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> ProfileReport(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    explore,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Air4Thai measurements — ช่วงสำรวจ"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    minimal<span class="op">=</span><span class="va">True</span>,          <span class="co"># ปิดส่วนที่คำนวณหนัก เหมาะกับข้อมูลหลายแสนแถว</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>profile.to_file(ROOT <span class="op">/</span> <span class="st">"reports"</span> <span class="op">/</span> <span class="st">"profile_measurements.html"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>ส่วนที่ควรอ่านในรายงาน: <strong>Alerts</strong> (เช่น คอลัมน์มีค่าว่างมาก ค่าศูนย์มาก ค่าคงที่) · <strong>Variables</strong> (ช่วงค่าและ histogram ของ <code>pm25</code>) · <strong>Missing values</strong> · <strong>Duplicate rows</strong></p>
+<p><strong>ทำไม profile เฉพาะช่วงสำรวจ:</strong> profiling ไม่ใช่การวิเคราะห์ก็จริง แต่รายงานแสดงการกระจายของค่า ซึ่งชี้นำข้อสันนิษฐานได้ (สัปดาห์ที่ 2) ส่วน <strong>กฎตรวจคุณภาพ (<code>validate.py</code>) ตรวจข้อมูลทั้งหมด</strong> เพราะหน้าที่ของกฎคือกันข้อมูลเสียทุกช่วงไม่ให้ไหลต่อ และกฎไม่ได้แสดงการกระจายของค่าให้เห็น</p>
 </section>
-<section id="skimpy-และ-sweetviz-เสรม" class="level3">
-<h3 class="anchored" data-anchor-id="skimpy-และ-sweetviz-เสรม">skimpy และ Sweetviz (เสริม)</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> skimpy <span class="im">import</span> skim</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>skim(m)                                    <span class="co"># สรุปทุกคอลัมน์ในหน้าเดียว</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sweetviz <span class="im">as</span> sv                      <span class="co"># เสริม: pip install sweetviz</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>sv.analyze(m).show_html(<span class="st">"reports/sweetviz.html"</span>, open_browser<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="ทำไมไม-commit-รายงาน-html" class="level3">
-<h3 class="anchored" data-anchor-id="ทำไมไม-commit-รายงาน-html">ทำไมไม่ commit รายงาน HTML</h3>
+<section id="อะไร-commit-อะไรไม-commit" class="level3">
+<h3 class="anchored" data-anchor-id="อะไร-commit-อะไรไม-commit">3.4 อะไร commit อะไรไม่ commit</h3>
 <p>รายงาน profiling ฝังข้อมูลและรูปภาพไว้ในไฟล์ ขนาดมักอยู่ที่หลาย MB และ <em>สร้างใหม่ได้เสมอ</em> จากโค้ด จึงจัดเป็น output เหมือน <code>data/</code></p>
 <table class="caption-top table">
 <colgroup>
@@ -758,13 +800,304 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>การตีความของผู้เรียน ซึ่งสร้างใหม่ด้วยโค้ดไม่ได้</td>
 </tr>
 <tr class="odd">
-<td>โค้ดที่สร้างรายงาน (notebook / script)</td>
+<td><code>notebooks/06_quality.ipynb</code>, <code>src/schema.py</code>, <code>src/validate.py</code></td>
 <td>commit</td>
-<td>ทำให้คนอื่นสร้างรายงานเดิมได้</td>
+<td>ทำให้คนอื่นสร้างรายงานและตรวจซ้ำได้</td>
 </tr>
 </tbody>
 </table>
-<p>ถ้าต้องการแนบรายงานให้ผู้สอนดู ให้ใช้ <code>minimal=True</code> และแนบใน PR หรือระบบส่งงาน ไม่ใช่ commit เข้า repo</p>
+<p>ถ้าต้องการแนบรายงานให้ผู้สอนดู ให้แนบในระบบส่งงาน ไม่ใช่ commit เข้า repo</p>
+</section>
+</section>
+<section id="ปญหาเฉพาะของขอมลเซนเซอร-air4thai" class="level2">
+<h2 class="anchored" data-anchor-id="ปญหาเฉพาะของขอมลเซนเซอร-air4thai">4. ปัญหาเฉพาะของข้อมูลเซนเซอร์ Air4Thai</h2>
+<p>ข้อมูลจากเซนเซอร์ภาคสนามมีปัญหาที่ profiling ทั่วไปมองไม่เห็น ต้องรู้จักโดเมนจึงจะตั้งคำถามถูก ตัวอย่างในหัวข้อนี้มาจากไฟล์ตัวอย่างของรายวิชา โค้ดสมมติว่าโหลด <code>measurements</code> ทั้งหมดเป็น DataFrame <code>m</code> เรียงตาม <code>station_id, ts</code> แล้ว</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"pm25.duckdb"</span>), read_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM measurements ORDER BY station_id, ts"</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="sentinel-value-ตวเลขทแปลวา-ไมมขอมล" class="level3">
+<h3 class="anchored" data-anchor-id="sentinel-value-ตวเลขทแปลวา-ไมมขอมล">4.1 Sentinel value: ตัวเลขที่แปลว่า “ไม่มีข้อมูล”</h3>
+<p>ระบบหลายแห่งใช้ตัวเลขพิเศษแทนค่าว่าง เช่น <code>-1</code>, <code>-99</code>, <code>-999</code>, <code>999</code> หรือ <code>9999</code> Air4Thai ใช้ค่าติดลบ (สัปดาห์ที่ 3) ซึ่ง <code>load_duckdb.py</code> แปลงเป็น <code>NULL</code> แล้ว ไฟล์ตัวอย่างจึงไม่มีค่าเหล่านี้ แต่ <strong>ค่าที่แหล่งข้อมูลใช้อาจเปลี่ยนไปตามเวลา</strong> และข้อมูลจากแหล่งอื่นอาจใช้รหัสต่างกัน จึงต้องมีกฎเป็นด่านตรวจ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>m[<span class="st">"pm25"</span>].value_counts().head(<span class="dv">10</span>)        <span class="co"># ค่าที่ซ้ำบ่อยผิดปกติ มักเป็น sentinel</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>m.loc[(m[<span class="st">"pm25"</span>] <span class="op">&lt;</span> <span class="dv">0</span>) <span class="op">|</span> (m[<span class="st">"pm25"</span>] <span class="op">&gt;=</span> <span class="dv">999</span>), [<span class="st">"station_id"</span>, <span class="st">"ts"</span>, <span class="st">"pm25"</span>]]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>(m[<span class="st">"pm25"</span>] <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>()                   <span class="co"># ศูนย์พอดี: เป็นไปได้ไหม</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ไฟล์ตัวอย่างมีค่า <code>0.0</code> พอดี 53 แถว ส่วนใหญ่มาจากสถานี <code>74t</code> (16 แถว) และ <code>21t</code> (10 แถว) PM2.5 เป็นศูนย์พอดีในบรรยากาศจริงแทบเป็นไปไม่ได้ ค่าศูนย์ที่ติดกันหลายชั่วโมงจึงเป็นสัญญาณของเครื่องวัดมีปัญหามากกว่าอากาศสะอาด</p>
+<p>ใน JSON ที่ดึงเอง (สัปดาห์ที่ 3) นับ <code>"-1"</code> ได้โดยตรง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> json.loads((ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"raw"</span> <span class="op">/</span> <span class="st">"air4thai_20261118T000500.json"</span>).read_bytes())[<span class="st">"stations"</span>]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>{k: <span class="bu">sum</span>(<span class="bu">float</span>(s[<span class="st">"AQILast"</span>][k][<span class="st">"value"</span>]) <span class="op">&lt;</span> <span class="dv">0</span> <span class="cf">for</span> s <span class="kw">in</span> raw) <span class="cf">for</span> k <span class="kw">in</span> [<span class="st">"PM25"</span>, <span class="st">"PM10"</span>, <span class="st">"O3"</span>, <span class="st">"CO"</span>, <span class="st">"NO2"</span>, <span class="st">"SO2"</span>]}</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># {'PM25': 1, 'PM10': 113, 'O3': 151, 'CO': 149, 'NO2': 145, 'SO2': 147}   (จาก 178 สถานี)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>"-1"</code> ของสารอื่นนอกจาก PM2.5 ส่วนใหญ่หมายถึง “สถานีนี้ไม่ได้วัดสารนี้” ส่วนของ PM2.5 (สถานี <code>25t</code>) หมายถึงชั่วโมงนั้นไม่มีค่า รหัสเดียวจึงแทนสองความหมาย และแยกจากกันด้วยค่าเดียวไม่ได้ ต้องดูประวัติของสถานีประกอบ (สัปดาห์ที่ 7)</p>
+<p>ถ้าพบ sentinel ให้แก้ที่ <strong>ขั้นโหลด</strong> (<code>src/load_duckdb.py</code>) โดยแปลงเป็น <code>NULL</code> ส่วนกฎในสัปดาห์นี้ทำหน้าที่เป็น <em>ด่านตรวจ</em> ที่จับได้หากมีค่าเล็ดลอดเข้ามา</p>
+</section>
+<section id="เซนเซอรคาง-stuck-sensor-flat-line" class="level3">
+<h3 class="anchored" data-anchor-id="เซนเซอรคาง-stuck-sensor-flat-line">4.2 เซนเซอร์ค้าง (stuck sensor / flat line)</h3>
+<p>เซนเซอร์ที่เสียบางครั้งส่งค่าเดิมซ้ำต่อเนื่องหลายชั่วโมง ค่านั้นอยู่ในช่วงปกติ จึงผ่านกฎช่วงค่า แต่ในธรรมชาติ PM2.5 แทบไม่คงที่พอดีหลายชั่วโมง (ค่าในข้อมูลมีทศนิยมหนึ่งตำแหน่ง)</p>
+<p><strong>นิยามที่ใช้ในรายวิชา:</strong> ช่วงที่ค่า <code>pm25</code> เท่ากันพอดีติดกันตั้งแต่ <code>STUCK_HOURS</code> ชั่วโมงขึ้นไปในสถานีเดียวกัน (run-length)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stuck_runs(m, col<span class="op">=</span><span class="st">"pm25"</span>, min_len<span class="op">=</span><span class="dv">6</span>):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""ช่วงที่ค่าเดิมซ้ำติดกัน &gt;= min_len แถว ของแต่ละสถานี (m ต้องเรียงตาม station_id, ts)"""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> m[col]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    new_run <span class="op">=</span> (v <span class="op">!=</span> m.groupby(<span class="st">"station_id"</span>)[col].shift()) <span class="op">|</span> v.isna()   <span class="co"># ค่าเปลี่ยน หรือเปลี่ยนสถานี</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    run_id <span class="op">=</span> new_run.cumsum()                                           <span class="co"># เลขกลุ่มของแต่ละช่วง</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> (m.assign(run_id<span class="op">=</span>run_id).dropna(subset<span class="op">=</span>[col])</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>             .groupby(<span class="st">"run_id"</span>).agg(station_id<span class="op">=</span>(<span class="st">"station_id"</span>, <span class="st">"first"</span>), value<span class="op">=</span>(col, <span class="st">"first"</span>),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>                                     start<span class="op">=</span>(<span class="st">"ts"</span>, <span class="st">"min"</span>), end<span class="op">=</span>(<span class="st">"ts"</span>, <span class="st">"max"</span>), hours<span class="op">=</span>(<span class="st">"ts"</span>, <span class="st">"size"</span>)))</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> runs[runs[<span class="st">"hours"</span>] <span class="op">&gt;=</span> min_len].sort_values(<span class="st">"hours"</span>, ascending<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลจากไฟล์ตัวอย่าง: 20 ช่วง รวม 245 ชั่วโมง ใน 8 สถานี</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>station_id</th>
+<th>value</th>
+<th>start</th>
+<th>end</th>
+<th>hours</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>74t (ระยอง)</td>
+<td>21.0</td>
+<td>2026-11-06 17:00</td>
+<td>2026-11-11 06:00</td>
+<td><strong>110</strong></td>
+</tr>
+<tr class="even">
+<td>74t (ระยอง)</td>
+<td>0.0</td>
+<td>2026-11-11 09:00</td>
+<td>2026-11-12 00:00</td>
+<td>16</td>
+</tr>
+<tr class="odd">
+<td>31t (ระยอง)</td>
+<td>4.0</td>
+<td>2026-10-01 10:00</td>
+<td>2026-10-01 17:00</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>31t (ระยอง)</td>
+<td>4.0</td>
+<td>2026-10-02 10:00</td>
+<td>2026-10-02 17:00</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>100t (จันทบุรี)</td>
+<td>6.5</td>
+<td>2026-09-25 19:00</td>
+<td>2026-09-26 02:00</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>สองกรณีนี้น่าสนใจมาก</p>
+<ul>
+<li><strong><code>74t</code>:</strong> ไม่มีข้อมูลวันที่ 5 พ.ย. กลับมาวันที่ 6 พ.ย. 17:00 ด้วยค่า 21.0 คงที่ 110 ชั่วโมง ต่อด้วย 0.0 อีก 16 ชั่วโมง แล้วหายไปอีกจนถึง 17 พ.ย. รูปแบบนี้คือเครื่องวัดขัดข้อง ไม่ใช่อากาศ ผลที่ตามมาคือ <strong>วันที่ 7–10 พ.ย. มี <code>n_hours = 24</code> ผ่านเกณฑ์ความครบถ้วน และค่าเฉลี่ย 21.0 &gt; 15 จึงถูกนับเป็น “วันเกินค่าแนะนำ WHO” สี่วัน</strong> ทั้งที่เป็นค่าปลอม</li>
+<li><strong><code>31t</code>:</strong> ค่า 4.0 ช่วง 10:00–17:00 สองวันติดกันเวลาเดียวกันพอดี เป็นรูปแบบของการปิดซ่อมบำรุงหรือสอบเทียบตามตาราง (calibration mode) มากกว่าอากาศ</li>
+</ul>
+<p><strong>เลือกเกณฑ์จากข้อมูล:</strong> จำนวนช่วงค่าซ้ำแยกตามความยาวในไฟล์ตัวอย่าง</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>ความยาว (ชม.)</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>16</th>
+<th>110</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>จำนวนช่วง</td>
+<td>267</td>
+<td>45</td>
+<td>14</td>
+<td>10</td>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>ค่าซ้ำ 3–4 ชั่วโมงเกิดบ่อยตามธรรมชาติเมื่ออากาศนิ่งและค่าปัดทศนิยมหนึ่งตำแหน่ง ส่วน 6 ชั่วโมงขึ้นไปพบน้อยมาก รายวิชาจึงใช้ <code>STUCK_HOURS = 6</code> ถ้าตั้งสั้นเกินจะได้ false positive ในช่วงที่อากาศนิ่งจริง ถ้ายาวเกินจะพลาดการค้างแบบสั้น ผู้เรียนต้องบันทึกเหตุผลของค่าที่เลือก</p>
+<blockquote class="blockquote">
+<p><strong>อีกวิธี: rolling std</strong> <code>m.groupby("station_id")["pm25"].transform(lambda s: s.rolling(6).std()) == 0</code> ให้ผล 129 แถว ไม่ใช่ 245 เพราะนับเฉพาะแถวที่ “หน้าต่าง 6 แถวล่าสุดคงที่” แถวแรก 5 แถวของแต่ละช่วงจึงไม่ถูกนับ และหน้าต่างนับ <em>แถว</em> ไม่ใช่ <em>ชั่วโมง</em> วิธี run-length บอกจุดเริ่ม จุดจบ และความยาวของแต่ละช่วงได้ตรงกว่า จึงใช้ในกฎของรายวิชา</p>
+</blockquote>
+</section>
+<section id="สถานหยดสงขอมล-timeliness-รายสถาน" class="level3">
+<h3 class="anchored" data-anchor-id="สถานหยดสงขอมล-timeliness-รายสถาน">4.3 สถานีหยุดส่งข้อมูล (timeliness รายสถานี)</h3>
+<p><code>MAX(ts)</code> ของทั้งตารางบอกว่า <em>ระบบ</em> ยังดึงข้อมูลได้ แต่ไม่ได้บอกว่า <em>ทุกสถานี</em> ยังส่งข้อมูล</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>last <span class="op">=</span> m.dropna(subset<span class="op">=</span>[<span class="st">"pm25"</span>]).groupby(<span class="st">"station_id"</span>)[<span class="st">"ts"</span>].<span class="bu">max</span>().sort_values()</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>last.head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>station_id</th>
+<th>ค่าสุดท้ายที่มี</th>
+<th>จังหวัด</th>
+<th>ภาค</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>75t</td>
+<td>2026-10-02 16:00</td>
+<td>น่าน</td>
+<td>เหนือ</td>
+</tr>
+<tr class="even">
+<td>76t</td>
+<td>2026-10-06 13:00</td>
+<td>ตาก</td>
+<td>ตะวันตก</td>
+</tr>
+<tr class="odd">
+<td>34t</td>
+<td>2026-10-09 12:00</td>
+<td>ชลบุรี</td>
+<td>ตะวันออก</td>
+</tr>
+<tr class="even">
+<td>79t</td>
+<td>2026-10-21 09:00</td>
+<td>กาญจนบุรี</td>
+<td>ตะวันตก</td>
+</tr>
+</tbody>
+</table>
+<p>ภาคตะวันตกมีเพียง 4 สถานี และสองสถานีหยุดส่งข้อมูลในเดือน ต.ค. นี่คือเหตุผลที่ภาคตะวันตกมีวันที่ครบเพียง 57.8% ในสัปดาห์ที่ 5 ปัญหาคุณภาพข้อมูลจึง <strong>เปลี่ยนตัวหารของ Q1 แยกตามภาค</strong> ไม่ได้แค่ลดจำนวนข้อมูลรวม</p>
+</section>
+<section id="ความครบถวนตางกนตามประเภทสถาน" class="level3">
+<h3 class="anchored" data-anchor-id="ความครบถวนตางกนตามประเภทสถาน">4.4 ความครบถ้วนต่างกันตามประเภทสถานี</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>station_type</th>
+<th>แถว</th>
+<th><code>pm25</code> ว่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BKK (เครือข่ายกรุงเทพมหานคร)</td>
+<td>127,296</td>
+<td>1.0%</td>
+</tr>
+<tr class="even">
+<td>GROUND (สถานีถาวร คพ.)</td>
+<td>194,688</td>
+<td>7.0%</td>
+</tr>
+<tr class="odd">
+<td>MOBILE (สถานีเคลื่อนที่)</td>
+<td>11,232</td>
+<td>79.3%</td>
+</tr>
+</tbody>
+</table>
+<p>สถานีเคลื่อนที่ 5 จาก 6 แห่งว่างเกิน 90% และ 4 แห่งอยู่ภาคเหนือ (แม่ฮ่องสอน 2, เชียงใหม่, เชียงราย) การตัดสินใจว่าจะ “รวมสถานีเคลื่อนที่ในการวิเคราะห์หรือไม่” จึงเป็นการตัดสินใจเรื่องคุณภาพข้อมูลที่ส่งผลต่อภาคเหนือโดยตรง ต้องบันทึกไว้</p>
+</section>
+<section id="คาขดแยงกน-consistency" class="level3">
+<h3 class="anchored" data-anchor-id="คาขดแยงกน-consistency">4.5 ค่าขัดแย้งกัน (consistency)</h3>
+<p>PM2.5 (ฝุ่นขนาด ≤ 2.5 ไมครอน) เป็นส่วนหนึ่งของ PM10 (≤ 10 ไมครอน) ทางกายภาพ <code>pm25</code> จึงไม่ควรมากกว่า <code>pm10</code> ในชั่วโมงเดียวกัน แต่เครื่องวัดสองเครื่องมีความคลาดเคลื่อนต่างกัน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>both <span class="op">=</span> m.dropna(subset<span class="op">=</span>[<span class="st">"pm25"</span>, <span class="st">"pm10"</span>])</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((both[<span class="st">"pm25"</span>] <span class="op">&gt;</span> both[<span class="st">"pm10"</span>]).<span class="bu">sum</span>(), <span class="st">"จาก"</span>, <span class="bu">len</span>(both))           <span class="co"># 1,841 จาก 117,016</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((both[<span class="st">"pm25"</span>] <span class="op">&gt;</span> both[<span class="st">"pm10"</span>] <span class="op">*</span> <span class="fl">1.1</span>).mean())                       <span class="co"># 1.2% เมื่อเผื่อ 10%</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>both[both[<span class="st">"pm25"</span>] <span class="op">&gt;</span> both[<span class="st">"pm10"</span>]][<span class="st">"station_id"</span>].value_counts().head()   <span class="co"># bkp86t, bkp101t, bkp79t, ...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>แถวที่ขัดแย้งกระจุกที่สถานีเครือข่ายกรุงเทพมหานครบางแห่ง (<code>bkp86t</code> 319 แถว, <code>bkp101t</code> 304 แถว) ซึ่งอาจใช้เครื่องวัดหรือการสอบเทียบต่างจากสถานีของ คพ. ข้อสังเกตนี้เป็นคำเตือน (warn) ไม่ใช่เหตุให้หยุด pipeline เพราะคำถามของเราใช้ <code>pm25</code> เป็นหลัก แต่ควรบันทึกไว้</p>
+</section>
+<section id="เวลาคลาดเคลอน-timezone-shift-และขอมลจากอนาคต" class="level3">
+<h3 class="anchored" data-anchor-id="เวลาคลาดเคลอน-timezone-shift-และขอมลจากอนาคต">4.6 เวลาคลาดเคลื่อน (timezone shift) และข้อมูลจากอนาคต</h3>
+<p>ตารางของเราเก็บ <code>ts</code> เป็นเวลา Asia/Bangkok ถ้าขั้นใดขั้นหนึ่งตีความเวลาเป็น UTC ข้อมูลจะเลื่อนไป 7 ชั่วโมง สัญญาณที่ควรตรวจ</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>สัญญาณ</th>
+<th>วิธีดู</th>
+<th>ผลจากไฟล์ตัวอย่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>รูปแบบรายชั่วโมงแปลก</td>
+<td>ค่าเฉลี่ย PM2.5 ตามชั่วโมงของวัน</td>
+<td>สูงสุดเวลา 08:00 (17.0) ต่ำสุดเวลา 15:00 (13.9) สอดคล้องกับการจราจรช่วงเช้าและชั้นบรรยากาศผสมตัวดีช่วงบ่าย ไม่มีสัญญาณเลื่อน</td>
+</tr>
+<tr class="even">
+<td>ข้อมูลจากอนาคต</td>
+<td><code>ts</code> มากกว่าเวลาปัจจุบัน</td>
+<td>ไม่พบ</td>
+</tr>
+<tr class="odd">
+<td>ไม่ใช่ต้นชั่วโมง</td>
+<td><code>ts.dt.minute != 0</code></td>
+<td>ไม่พบ</td>
+</tr>
+<tr class="even">
+<td>key ซ้ำเป็นช่วง</td>
+<td>ช่วงเดียวกันปรากฏสองครั้งด้วยเวลาคนละแบบ</td>
+<td>ไม่พบ (มี primary key)</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>m.groupby(m[<span class="st">"ts"</span>].dt.hour)[<span class="st">"pm25"</span>].mean().<span class="bu">round</span>(<span class="dv">1</span>)   <span class="co"># รูปแบบตามชั่วโมง 0–23</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>รูปแบบรายชั่วโมงไม่ใช่การพิสูจน์ แต่เป็นเบาะแสให้กลับไปตรวจโค้ดแปลงเวลาในสัปดาห์ที่ 3–4</p>
+</section>
+<section id="ขอมลทดงเอง-aqi_latest-เปนหลกฐานอกทาง" class="level3">
+<h3 class="anchored" data-anchor-id="ขอมลทดงเอง-aqi_latest-เปนหลกฐานอกทาง">4.7 ข้อมูลที่ดึงเอง (<code>aqi_latest</code>) เป็นหลักฐานอีกทาง</h3>
+<p>ตาราง <code>aqi_latest</code> จากสัปดาห์ที่ 5 เก็บทั้ง <code>ts</code> (เวลาของค่า) และ <code>fetched_at</code> (เวลาที่ดึง จากชื่อไฟล์ในสัปดาห์ที่ 3) จึงวัดความทันเวลาของแต่ละสถานีได้โดยตรง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>latest <span class="op">=</span> con.sql(<span class="st">"SELECT * FROM aqi_latest"</span>).df()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>latest[<span class="st">"lag"</span>] <span class="op">=</span> latest[<span class="st">"fetched_at"</span>] <span class="op">-</span> latest[<span class="st">"ts"</span>]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>latest.sort_values(<span class="st">"lag"</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">8</span>)[[<span class="st">"station_id"</span>, <span class="st">"ts"</span>, <span class="st">"fetched_at"</span>, <span class="st">"lag"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลจากไฟล์ของรายวิชา (ดึงเมื่อ 18 พ.ย. 2569 เวลา 00:05)</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>ความล่าช้า (<code>fetched_at - ts</code>)</th>
+<th>จำนวนสถานี</th>
+<th>ตัวอย่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5 นาที</td>
+<td>148</td>
+<td>ปกติ</td>
+</tr>
+<tr class="even">
+<td>1–3 ชั่วโมง</td>
+<td>1</td>
+<td><code>116t</code></td>
+</tr>
+<tr class="odd">
+<td>6–9 ชั่วโมง</td>
+<td>21</td>
+<td>สถานี GROUND หลายแห่งที่อัปเดตช้า</td>
+</tr>
+<tr class="even">
+<td>19 ชั่วโมง – 6 วัน</td>
+<td>4</td>
+<td><code>29t</code>, <code>20t</code>, <code>33t</code>, <code>74t</code></td>
+</tr>
+<tr class="odd">
+<td>27–46 วัน</td>
+<td>4</td>
+<td><code>79t</code>, <code>34t</code>, <code>76t</code>, <code>75t</code></td>
+</tr>
+</tbody>
+</table>
+<p>สี่สถานีที่ช้าที่สุดเป็นชุดเดียวกับที่หัวข้อ 4.3 พบจาก <code>MAX(ts)</code> ของไฟล์ตัวอย่าง หลักฐานสองแหล่งที่ได้มาคนละวิธี (API ย้อนหลังกับค่าล่าสุดที่ดึงเอง) ชี้ไปทางเดียวกัน จึงมั่นใจได้ว่าสถานีหยุดส่งข้อมูลจริง ไม่ใช่ปัญหาของ script ของเรา <code>validate.py</code> จึงมีกฎเตือนเมื่อค่าล่าสุดเก่ากว่าเวลาที่ดึงเกิน 3 ชั่วโมง (หัวข้อที่ 7)</p>
 </section>
 </section>
 <section id="profiling-อตโนมตไมไดแทนการตความ" class="level2">
@@ -783,24 +1116,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>pm25</code> มีค่าว่าง 8%</td>
-<td>ว่างกระจายทั่วไป หรือกระจุกที่บางสถานี/บางช่วงเวลา (สัปดาห์ที่ 7)</td>
+<td><code>pm25</code> มีค่าว่าง 7%</td>
+<td>ว่างกระจายทั่วไป หรือกระจุกที่บางสถานี/บางภาค/บางช่วงเวลา (พบว่ากระจุกที่ MOBILE และสถานีที่หยุดส่ง)</td>
 </tr>
 <tr class="even">
-<td><code>pm25</code> skewed ขวามาก</td>
-<td>เป็นธรรมชาติของมลพิษช่วงหมอกควัน หรือเป็นค่าผิดพลาด</td>
+<td><code>pm10</code>, <code>o3</code>, <code>co</code> ว่างเกิน 60%</td>
+<td>สถานีไม่ได้วัดสารนั้น (โครงสร้าง) หรือเครื่องเสีย (คุณภาพ)</td>
 </tr>
 <tr class="odd">
+<td><code>pm25</code> เบ้ขวา</td>
+<td>เป็นธรรมชาติของมลพิษ หรือเป็นค่าผิดพลาด</td>
+</tr>
+<tr class="even">
 <td><code>pm25</code> กับ <code>pm10</code> correlation สูง</td>
 <td>คาดได้อยู่แล้ว ไม่ใช่ข้อค้นพบใหม่</td>
 </tr>
-<tr class="even">
-<td>ไม่มี alert เรื่องค่าคงที่</td>
-<td>รายงานดูทั้งคอลัมน์ จึงไม่เห็นเซนเซอร์ค้างเป็นช่วงในสถานีเดียว</td>
-</tr>
 <tr class="odd">
+<td>ไม่มี alert เรื่องค่าคงที่</td>
+<td>รายงานดูทั้งคอลัมน์ จึงไม่เห็นเซนเซอร์ค้างเป็นช่วงในสถานีเดียว (เช่น <code>74t</code>)</td>
+</tr>
+<tr class="even">
 <td>ไม่มี alert ใด ๆ</td>
-<td>ไม่ได้แปลว่าข้อมูลดี เช่น timezone shift ไม่มีทางเห็นจาก histogram</td>
+<td>ไม่ได้แปลว่าข้อมูลดี เช่น timezone shift และสถานีหยุดส่งข้อมูลไม่มีทางเห็นจาก histogram</td>
 </tr>
 </tbody>
 </table>
@@ -810,97 +1147,97 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="เขยนกฎตรวจขอมลเปนโคดดวย-pandera" class="level2">
 <h2 class="anchored" data-anchor-id="เขยนกฎตรวจขอมลเปนโคดดวย-pandera">6. เขียนกฎตรวจข้อมูลเป็นโค้ดด้วย pandera</h2>
-<p>การตรวจด้วยตาใน notebook ทำครั้งเดียวแล้วจบ แต่ pipeline ดึงข้อมูลใหม่ทุกวัน เราจึงเขียน <strong>schema</strong> ที่ระบุว่าข้อมูลที่ดีหน้าตาเป็นอย่างไร แล้วให้ pandera ตรวจให้ทุกครั้ง</p>
-<p><code>src/schema.py</code></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""กฎตรวจคุณภาพของตาราง measurements (สัปดาห์ที่ 6)"""</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandera.pandas <span class="im">as</span> pa   <span class="co"># pandera รุ่นเก่ากว่า 0.24 ใช้ import pandera as pa</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>DB_PATH <span class="op">=</span> <span class="st">"data/pm25.duckdb"</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>PM25_MAX <span class="op">=</span> <span class="dv">1000</span>          <span class="co"># µg/m³ ขอบบนที่ "เป็นไปไม่ได้" ทางกายภาพ ไม่ใช่ค่าสูงที่หายาก</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>SENTINELS <span class="op">=</span> [<span class="op">-</span><span class="dv">1</span>, <span class="dv">999</span>, <span class="dv">9999</span>]</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> allowed_station_ids(db_path: <span class="bu">str</span> <span class="op">=</span> DB_PATH) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    con <span class="op">=</span> duckdb.<span class="ex">connect</span>(db_path, read_only<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    ids <span class="op">=</span> [row[<span class="dv">0</span>] <span class="cf">for</span> row <span class="kw">in</span> con.execute(<span class="st">"SELECT station_id FROM stations"</span>).fetchall()]</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    con.close()</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ids</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> measurements_schema(station_ids: <span class="bu">list</span>[<span class="bu">str</span>]) <span class="op">-&gt;</span> pa.DataFrameSchema:</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    pollutant <span class="op">=</span> <span class="kw">lambda</span> upper: pa.Column(</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="bu">float</span>, [pa.Check.ge(<span class="dv">0</span>), pa.Check.le(upper)], nullable<span class="op">=</span><span class="va">True</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pa.DataFrameSchema(</span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        columns<span class="op">=</span>{</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>            <span class="st">"station_id"</span>: pa.Column(<span class="bu">str</span>, pa.Check.isin(station_ids)),</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">"ts"</span>: pa.Column(<span class="st">"datetime64[ns]"</span>),</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">"pm25"</span>: pa.Column(</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>                <span class="bu">float</span>,</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>                [pa.Check.ge(<span class="dv">0</span>), pa.Check.le(PM25_MAX), pa.Check.notin(SENTINELS)],</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>                nullable<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>            ),</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>            <span class="st">"pm10"</span>: pollutant(<span class="dv">2000</span>),</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>            <span class="st">"o3"</span>: pollutant(<span class="dv">1000</span>),</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>            <span class="st">"co"</span>: pollutant(<span class="dv">100</span>),</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>            <span class="st">"no2"</span>: pollutant(<span class="dv">1000</span>),</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>            <span class="st">"so2"</span>: pollutant(<span class="dv">1000</span>),</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>        },</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>        unique<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>],   <span class="co"># หนึ่งสถานี หนึ่งชั่วโมง หนึ่งแถว</span></span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>        <span class="bu">coerce</span><span class="op">=</span><span class="va">True</span>,                   <span class="co"># แปลงชนิดข้อมูลก่อนตรวจ</span></span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>        strict<span class="op">=</span><span class="va">False</span>,                  <span class="co"># ยอมให้มีคอลัมน์อื่นเพิ่มได้</span></span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ขอบบนของสารอื่นนอกจาก PM2.5 ในตัวอย่างเป็นค่าตั้งต้นแบบหลวม ๆ ผู้เรียนต้องตรวจหน่วยของแต่ละสารจากข้อมูลจริง (เช่น CO มักรายงานเป็น ppm ส่วน O3 เป็น ppb) แล้วปรับให้สมเหตุสมผล</p>
-<p>กฎแต่ละข้อจับมิติคุณภาพใด</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>กฎ</th>
-<th>มิติ</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ชนิดข้อมูล <code>float</code>, <code>datetime64[ns]</code></td>
-<td>validity</td>
-</tr>
-<tr class="even">
-<td><code>pm25 &gt;= 0</code>, <code>&lt;= 1000</code>, ไม่เป็น sentinel</td>
-<td>validity</td>
-</tr>
-<tr class="odd">
-<td><code>station_id</code> อยู่ในตาราง <code>stations</code></td>
-<td>validity / consistency</td>
-</tr>
-<tr class="even">
-<td><code>unique=["station_id", "ts"]</code></td>
-<td>uniqueness</td>
-</tr>
-<tr class="odd">
-<td><code>nullable=True</code></td>
-<td>ตั้งใจยอมให้มีค่าว่าง แล้วไปจัดการในสัปดาห์ที่ 7</td>
-</tr>
-</tbody>
-</table>
-<section id="ใช-schema-ใน-pipeline" class="level3">
-<h3 class="anchored" data-anchor-id="ใช-schema-ใน-pipeline">ใช้ schema ใน pipeline</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandera.pandas <span class="im">as</span> pa</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> schema <span class="im">import</span> allowed_station_ids, measurements_schema</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>schema <span class="op">=</span> measurements_schema(allowed_station_ids())</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    schema.validate(m, lazy<span class="op">=</span><span class="va">True</span>)     <span class="co"># lazy=True: รวบรวมข้อผิดพลาดทั้งหมดก่อนรายงาน</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"ผ่านทุกกฎ"</span>)</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> pa.errors.SchemaErrors <span class="im">as</span> err:</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(err.failure_cases.head(<span class="dv">20</span>)) <span class="co"># DataFrame ของแถว/ค่าที่ไม่ผ่าน</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>pandera ให้เราเขียน <strong>schema</strong> ที่บอกว่า “ข้อมูลที่ดีหน้าตาเป็นอย่างไร” แล้วตรวจ DataFrame ให้ทุกครั้งที่เรียก <code>schema.validate(df)</code></p>
+<section id="srcschema.py" class="level3">
+<h3 class="anchored" data-anchor-id="srcschema.py">6.1 <code>src/schema.py</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""กฎตรวจคุณภาพของตาราง stations และ measurements (สัปดาห์ที่ 6)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">ทุกค่าคงที่ในไฟล์นี้เป็น "การตัดสินใจของโครงการ" ต้องมีเหตุผลใน reports/profiling_notes.md</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandera.pandas <span class="im">as</span> pa      <span class="co"># pandera รุ่นเก่ากว่า 0.24 ใช้ import pandera as pa</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="va">__file__</span>).resolve().parents[<span class="dv">1</span>]</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>DB_PATH <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"pm25.duckdb"</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>REGION_CSV <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"src"</span> <span class="op">/</span> <span class="st">"province_region.csv"</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>PM25_MAX <span class="op">=</span> <span class="dv">1000</span>                  <span class="co"># µg/m³ ขอบบนที่เป็นไปไม่ได้ทางกายภาพ (ไม่ใช่ "ค่าสูงที่หายาก")</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>SENTINELS <span class="op">=</span> [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">99</span>, <span class="op">-</span><span class="dv">999</span>, <span class="dv">999</span>, <span class="dv">9999</span>]   <span class="co"># รหัสค่าหายที่อาจหลุดผ่านขั้นโหลด (Air4Thai ใช้ "-1")</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>STUCK_HOURS <span class="op">=</span> <span class="dv">6</span>                  <span class="co"># ค่าเดิมซ้ำติดกัน &gt;= 6 ชั่วโมง ถือว่าสงสัยเซนเซอร์ค้าง</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>POLLUTANT_MAX <span class="op">=</span> {<span class="st">"pm10"</span>: <span class="dv">2000</span>, <span class="st">"o3"</span>: <span class="dv">1000</span>, <span class="st">"co"</span>: <span class="dv">100</span>, <span class="st">"no2"</span>: <span class="dv">1000</span>, <span class="st">"so2"</span>: <span class="dv">1000</span>}  <span class="co"># ขอบหลวม ๆ ตรวจหน่วยจริงก่อน</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>STATION_TYPES <span class="op">=</span> [<span class="st">"BKK"</span>, <span class="st">"GROUND"</span>, <span class="st">"MOBILE"</span>]       <span class="co"># ค่าที่พบใน stationType (สัปดาห์ที่ 3)</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>LAT_RANGE, LON_RANGE <span class="op">=</span> (<span class="fl">5.0</span>, <span class="fl">21.0</span>), (<span class="fl">97.0</span>, <span class="fl">106.0</span>)  <span class="co"># กรอบพิกัดประเทศไทยโดยประมาณ</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> allowed_station_ids(db_path<span class="op">=</span>DB_PATH) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""รหัสสถานีทั้งหมดในตาราง stations"""</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(db_path), read_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    ids <span class="op">=</span> [row[<span class="dv">0</span>] <span class="cf">for</span> row <span class="kw">in</span> con.execute(<span class="st">"SELECT station_id FROM stations"</span>).fetchall()]</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    con.close()</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ids</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> allowed_regions(csv_path<span class="op">=</span>REGION_CSV) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""ชื่อภาคที่โครงการใช้ (จาก mapping จังหวัด → ภาค ของสัปดาห์ที่ 4)"""</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sorted</span>(pd.read_csv(csv_path)[<span class="st">"region"</span>].dropna().unique())</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> measurements_schema(station_ids: <span class="bu">list</span>[<span class="bu">str</span>]) <span class="op">-&gt;</span> pa.DataFrameSchema:</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""schema ของ measurements: ทุกกฎในนี้เป็นกฎแบบ fail"""</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>    now_bkk <span class="op">=</span> pd.Timestamp.now(tz<span class="op">=</span><span class="st">"Asia/Bangkok"</span>).tz_localize(<span class="va">None</span>)</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>    others <span class="op">=</span> {c: pa.Column(<span class="bu">float</span>, [pa.Check.ge(<span class="dv">0</span>), pa.Check.le(hi)], nullable<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> c, hi <span class="kw">in</span> POLLUTANT_MAX.items()}</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pa.DataFrameSchema(</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>        columns<span class="op">=</span>{</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>            <span class="st">"station_id"</span>: pa.Column(<span class="bu">str</span>, pa.Check.isin(station_ids, error<span class="op">=</span><span class="st">"station_id ไม่อยู่ในตาราง stations"</span>)),</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>            <span class="st">"ts"</span>: pa.Column(<span class="st">"datetime64[ns]"</span>, [</span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>                pa.Check(<span class="kw">lambda</span> s: s.dt.minute <span class="op">==</span> <span class="dv">0</span>, error<span class="op">=</span><span class="st">"ts ต้องเป็นต้นชั่วโมง"</span>),</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>                pa.Check.le(now_bkk <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">1</span>), error<span class="op">=</span><span class="st">"ts อยู่ในอนาคต"</span>),</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>            ]),</span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>            <span class="st">"pm25"</span>: pa.Column(<span class="bu">float</span>, [pa.Check.ge(<span class="dv">0</span>), pa.Check.le(PM25_MAX),</span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>                                      pa.Check.notin(SENTINELS)], nullable<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>            <span class="op">**</span>others,</span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>        },</span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>        unique<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>],     <span class="co"># หนึ่งสถานี หนึ่งชั่วโมง หนึ่งแถว</span></span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a>        <span class="bu">coerce</span><span class="op">=</span><span class="va">True</span>,                     <span class="co"># แปลงชนิดก่อนตรวจ (DuckDB อาจคืน datetime64[us])</span></span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a>        strict<span class="op">=</span><span class="va">False</span>,                    <span class="co"># ยอมให้มีคอลัมน์อื่น</span></span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stations_schema(regions: <span class="bu">list</span>[<span class="bu">str</span>]) <span class="op">-&gt;</span> pa.DataFrameSchema:</span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""schema ของ stations: ทุกกฎเป็นกฎแบบ fail (ภาคว่าง = Q1 นับสถานีนั้นไม่ได้)"""</span></span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pa.DataFrameSchema(</span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a>        columns<span class="op">=</span>{</span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a>            <span class="st">"station_id"</span>: pa.Column(<span class="bu">str</span>, unique<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a>            <span class="st">"province"</span>: pa.Column(<span class="bu">str</span>, nullable<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a>            <span class="st">"region"</span>: pa.Column(<span class="bu">str</span>, pa.Check.isin(regions, error<span class="op">=</span><span class="st">"region ไม่อยู่ใน province_region.csv"</span>),</span>
+<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a>                                nullable<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a>            <span class="st">"lat"</span>: pa.Column(<span class="bu">float</span>, pa.Check.in_range(<span class="op">*</span>LAT_RANGE), nullable<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a>            <span class="st">"lon"</span>: pa.Column(<span class="bu">float</span>, pa.Check.in_range(<span class="op">*</span>LON_RANGE), nullable<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a>            <span class="st">"station_type"</span>: pa.Column(<span class="bu">str</span>, pa.Check.isin(STATION_TYPES)),</span>
+<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a>        },</span>
+<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a>        <span class="bu">coerce</span><span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb12-71"><a href="#cb12-71" aria-hidden="true" tabindex="-1"></a>        strict<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb12-72"><a href="#cb12-72" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stuck_runs(m: pd.DataFrame, col: <span class="bu">str</span> <span class="op">=</span> <span class="st">"pm25"</span>, min_len: <span class="bu">int</span> <span class="op">=</span> STUCK_HOURS) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb12-76"><a href="#cb12-76" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""ช่วงที่ค่าเดิมซ้ำติดกัน &gt;= min_len แถว ของแต่ละสถานี (m ต้องเรียงตาม station_id, ts)"""</span></span>
+<span id="cb12-77"><a href="#cb12-77" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> m[col]</span>
+<span id="cb12-78"><a href="#cb12-78" aria-hidden="true" tabindex="-1"></a>    new_run <span class="op">=</span> (v <span class="op">!=</span> m.groupby(<span class="st">"station_id"</span>)[col].shift()) <span class="op">|</span> v.isna()</span>
+<span id="cb12-79"><a href="#cb12-79" aria-hidden="true" tabindex="-1"></a>    run_id <span class="op">=</span> new_run.cumsum()</span>
+<span id="cb12-80"><a href="#cb12-80" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> (m.assign(run_id<span class="op">=</span>run_id).dropna(subset<span class="op">=</span>[col])</span>
+<span id="cb12-81"><a href="#cb12-81" aria-hidden="true" tabindex="-1"></a>             .groupby(<span class="st">"run_id"</span>).agg(station_id<span class="op">=</span>(<span class="st">"station_id"</span>, <span class="st">"first"</span>), value<span class="op">=</span>(col, <span class="st">"first"</span>),</span>
+<span id="cb12-82"><a href="#cb12-82" aria-hidden="true" tabindex="-1"></a>                                     start<span class="op">=</span>(<span class="st">"ts"</span>, <span class="st">"min"</span>), end<span class="op">=</span>(<span class="st">"ts"</span>, <span class="st">"max"</span>), hours<span class="op">=</span>(<span class="st">"ts"</span>, <span class="st">"size"</span>)))</span>
+<span id="cb12-83"><a href="#cb12-83" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> runs[runs[<span class="st">"hours"</span>] <span class="op">&gt;=</span> min_len].sort_values(<span class="st">"hours"</span>, ascending<span class="op">=</span><span class="va">False</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>stations_schema()</code> ตรวจผลของสัปดาห์ที่ 4–5: ทุกสถานีต้องมีภาคที่อยู่ใน <code>src/province_region.csv</code> (ภาคว่าง = Q1 นับสถานีนั้นไม่ได้) พิกัดต้องอยู่ในกรอบประเทศไทย (จับ lat/lon สลับกันหรือเป็น 0 เมื่อ key ไม่ตรง) และ <code>station_type</code> ต้องเป็นหนึ่งในสามค่าที่พบในสัปดาห์ที่ 3 รายชื่อภาคอ่านจาก CSV ของโครงการ เพราะสัปดาห์ที่ 4 ให้เลือกแบ่ง 6 ภาคหรือ 5 ภาคได้</p>
+<p><code>ROOT = Path(__file__).resolve().parents[1]</code> ทำให้หาไฟล์ฐานข้อมูลเจอไม่ว่าจะรัน script จากโฟลเดอร์ใด (หลักเดียวกับสัปดาห์ที่ 3–4) ขอบบนของสารอื่นนอกจาก PM2.5 เป็นค่าตั้งต้นแบบหลวม ๆ ผู้เรียนต้องตรวจหน่วยของแต่ละสารจากข้อมูลจริง (เช่น CO มักรายงานเป็น ppm ส่วน O3 เป็น ppb) แล้วปรับให้สมเหตุสมผล</p>
 </section>
-</section>
-<section id="fail-หรอ-warn-ปญหาไหนควรหยด-pipeline" class="level2">
-<h2 class="anchored" data-anchor-id="fail-หรอ-warn-ปญหาไหนควรหยด-pipeline">7. Fail หรือ warn: ปัญหาไหนควรหยุด pipeline</h2>
-<p>ถ้าทุกปัญหาทำให้ pipeline หยุด ระบบจะใช้งานไม่ได้เลยเพราะข้อมูลจริงไม่เคยสมบูรณ์ แต่ถ้าแค่เตือนทุกเรื่อง ข้อมูลเสียจะไหลไปถึงแดชบอร์ด หลักในการแบ่งคือ</p>
-<ul>
-<li><strong>Fail (หยุด):</strong> ปัญหาที่ทำให้ผลวิเคราะห์ผิดแน่นอน หรือบอกว่าโค้ดของเราเองมี bug เช่น key ซ้ำ, sentinel เล็ดลอด, <code>station_id</code> ที่ไม่รู้จัก, ชนิดข้อมูลผิด</li>
-<li><strong>Warn (เตือนและบันทึก):</strong> ปัญหาที่คาดได้จากธรรมชาติของข้อมูล ต้องรู้แต่ไม่ต้องหยุด เช่น สัดส่วนค่าว่างสูงขึ้น, เซนเซอร์ค้าง, ค่าสูงมากแต่ยังเป็นไปได้, ข้อมูลล่าสุดเก่ากว่า 2 วัน</li>
-</ul>
+<section id="กฎแตละขอจบมตใด" class="level3">
+<h3 class="anchored" data-anchor-id="กฎแตละขอจบมตใด">6.2 กฎแต่ละข้อจับมิติใด</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -909,9 +1246,145 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </colgroup>
 <thead>
 <tr class="header">
+<th>กฎ</th>
+<th>มิติ</th>
+<th>ตัวอย่างที่จับได้</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ชนิดข้อมูล <code>str</code>, <code>datetime64</code>, <code>float</code> (<code>coerce=True</code>)</td>
+<td>validity</td>
+<td>ตัวเลขถูกอ่านเป็นข้อความ</td>
+</tr>
+<tr class="even">
+<td><code>pm25 &gt;= 0</code>, <code>&lt;= 1000</code>, ไม่เป็น sentinel</td>
+<td>validity</td>
+<td><code>-1</code>, <code>9999</code> ที่หลุดขั้นโหลด</td>
+</tr>
+<tr class="odd">
+<td><code>station_id</code> อยู่ในตาราง <code>stations</code></td>
+<td>consistency</td>
+<td>สถานีใหม่ที่ยังไม่มีในตาราง หรือรหัสสะกดผิด</td>
+</tr>
+<tr class="even">
+<td><code>ts</code> เป็นต้นชั่วโมง</td>
+<td>validity</td>
+<td><code>08:30</code> จากการแปลงเวลาผิด</td>
+</tr>
+<tr class="odd">
+<td><code>ts</code> ไม่อยู่ในอนาคต</td>
+<td>validity / timeliness</td>
+<td>timezone shift ไปข้างหน้า</td>
+</tr>
+<tr class="even">
+<td><code>unique=["station_id", "ts"]</code></td>
+<td>uniqueness</td>
+<td>ข้อมูลที่ต่อ (<code>concat</code>) ซ้ำใน pandas</td>
+</tr>
+<tr class="odd">
+<td><code>nullable=True</code></td>
+<td>(ตั้งใจยอม)</td>
+<td>ค่าว่างไม่ใช่ความผิด ให้สัปดาห์ที่ 7 จัดการ</td>
+</tr>
+<tr class="even">
+<td><code>stations.region</code> ไม่ว่างและอยู่ใน <code>province_region.csv</code></td>
+<td>completeness / consistency</td>
+<td>ฐานข้อมูลที่สร้างด้วย <code>load_duckdb.py</code> สัปดาห์ที่ 4 + ไฟล์ raw: 27 สถานี</td>
+</tr>
+<tr class="odd">
+<td><code>stations.lat</code>, <code>lon</code> อยู่ในกรอบประเทศไทย</td>
+<td>validity</td>
+<td>พิกัดสลับกัน หรือเป็น <code>0</code> เมื่อ key ไม่ตรง</td>
+</tr>
+<tr class="even">
+<td><code>stations.station_id</code> ไม่ซ้ำ</td>
+<td>uniqueness</td>
+<td>ตารางสถานีที่ประกอบเองใน notebook (กัน fan-out สัปดาห์ที่ 5)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ใช-schema-และอาน-failure_cases" class="level3">
+<h3 class="anchored" data-anchor-id="ใช-schema-และอาน-failure_cases">6.3 ใช้ schema และอ่าน <code>failure_cases</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandera.pandas <span class="im">as</span> pa</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> schema <span class="im">import</span> allowed_station_ids, measurements_schema</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>schema <span class="op">=</span> measurements_schema(allowed_station_ids())</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    schema.validate(m, lazy<span class="op">=</span><span class="va">True</span>)     <span class="co"># lazy=True: รวบรวมข้อผิดพลาดทั้งหมดก่อนรายงาน</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"ผ่านทุกกฎ"</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> pa.errors.SchemaErrors <span class="im">as</span> err:</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    err.failure_cases[[<span class="st">"column"</span>, <span class="st">"check"</span>, <span class="st">"failure_case"</span>, <span class="st">"index"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ถ้าไม่ใส่ <code>lazy=True</code> pandera จะหยุดที่ข้อผิดพลาดแรก ต้องแก้แล้วรันใหม่ทีละปัญหา ส่วน <code>failure_cases</code> เป็น DataFrame ที่บอกคอลัมน์ กฎที่ไม่ผ่าน ค่าที่ทำให้ไม่ผ่าน และ index ของแถว จึงนำไปนับหรือวิเคราะห์ต่อได้ เช่น <code>failure_cases.groupby(["column", "check"]).size()</code></p>
+</section>
+<section id="กฎตองทดสอบไดวาจบขอมลเสยจรง" class="level3">
+<h3 class="anchored" data-anchor-id="กฎตองทดสอบไดวาจบขอมลเสยจรง">6.4 กฎต้องทดสอบได้ว่าจับข้อมูลเสียจริง</h3>
+<p>กฎที่ไม่เคยเห็นมันล้มเหลวเลย เราไม่รู้ว่ามันทำงานหรือเปล่า (เหมือน smoke detector ที่ไม่เคยกดปุ่มทดสอบ) วิธีทดสอบคือสร้างข้อมูลเสียขึ้นมาเองทีละแบบ แล้วตรวจว่ากฎจับได้ครบ</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>ข้อมูลเสียที่สร้าง</th>
+<th>กฎที่ต้องจับ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pm25 = -1</code></td>
+<td><code>greater_than_or_equal_to(0)</code> และ <code>notin([...])</code></td>
+</tr>
+<tr class="even">
+<td><code>pm25 = 9999</code></td>
+<td><code>less_than_or_equal_to(1000)</code> และ <code>notin([...])</code></td>
+</tr>
+<tr class="odd">
+<td><code>station_id = "XX99"</code></td>
+<td><code>station_id ไม่อยู่ในตาราง stations</code></td>
+</tr>
+<tr class="even">
+<td><code>ts = 2026-09-01 00:30</code></td>
+<td><code>ts ต้องเป็นต้นชั่วโมง</code></td>
+</tr>
+<tr class="odd">
+<td>แถวซ้ำ <code>(station_id, ts)</code></td>
+<td><code>unique</code> (ในระดับ DataFrame)</td>
+</tr>
+<tr class="even">
+<td><code>stations.region = NULL</code></td>
+<td><code>not_nullable</code> ของ <code>stations_schema</code></td>
+</tr>
+</tbody>
+</table>
+<p>ปฏิบัติการสัปดาห์นี้ทดสอบสองระดับ: ใน notebook (DataFrame เสีย) และในระดับ pipeline (สำเนาฐานข้อมูลที่ใส่ข้อมูลเสียแล้วรัน <code>python src/validate.py --db ...</code> ต้องได้ exit code 1)</p>
+</section>
+</section>
+<section id="fail-หรอ-warn-ปญหาไหนควรหยด-pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="fail-หรอ-warn-ปญหาไหนควรหยด-pipeline">7. Fail หรือ warn: ปัญหาไหนควรหยุด pipeline</h2>
+<p>ถ้าทุกปัญหาทำให้ pipeline หยุด ระบบจะใช้งานไม่ได้เลยเพราะข้อมูลจริงไม่เคยสมบูรณ์ แต่ถ้าแค่เตือนทุกเรื่อง ข้อมูลเสียจะไหลไปถึงแดชบอร์ด</p>
+<ul>
+<li><strong>Fail (หยุด):</strong> ปัญหาที่ทำให้ผลวิเคราะห์ผิดแน่นอน หรือบอกว่าโค้ดของเราเองมี bug เช่น key ซ้ำ, sentinel เล็ดลอด, <code>station_id</code> ที่ไม่รู้จัก, ชนิดข้อมูลผิด, เวลาไม่ใช่ต้นชั่วโมง</li>
+<li><strong>Warn (เตือนและบันทึก):</strong> ปัญหาที่คาดได้จากธรรมชาติของข้อมูล ต้องรู้แต่ไม่ต้องหยุด เช่น สัดส่วนค่าว่างสูง, เซนเซอร์ค้าง, ค่าสูงมากแต่ยังเป็นไปได้, ข้อมูลล่าสุดเก่า, ค่าขัดแย้งเล็กน้อย</li>
+</ul>
+<p>คำถามช่วยตัดสินเมื่อพบปัญหาแบบใหม่</p>
+<ol type="1">
+<li>ถ้าข้อมูลนี้ไหลต่อไป ผลการวิเคราะห์จะผิดแน่นอนหรือไม่ → ถ้าใช่ <strong>fail</strong></li>
+<li>ปัญหานี้บอกว่าโค้ดของเราผิดหรือไม่ → ถ้าใช่ <strong>fail</strong> เพื่อให้แก้โค้ด</li>
+<li>ปัญหานี้เกิดได้ตามธรรมชาติของข้อมูลหรือไม่ → ถ้าใช่ <strong>warn</strong> และบันทึก</li>
+<li>ถ้าเลือก fail ระบบจะหยุดบ่อยจนคนเริ่มปิดการตรวจหรือไม่ → ถ้าใช่ พิจารณา <strong>warn</strong> พร้อมเกณฑ์ที่ชัดเจน</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
 <th>ตรวจอะไร</th>
 <th>Fail / Warn</th>
 <th>เหตุผล</th>
+<th>ไฟล์ตัวอย่าง</th>
 </tr>
 </thead>
 <tbody>
@@ -919,62 +1392,264 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>(station_id, ts)</code> ซ้ำ</td>
 <td>Fail</td>
 <td>ค่าเฉลี่ยรายวันถ่วงน้ำหนักผิด และบอกว่า load มี bug</td>
+<td>ผ่าน</td>
 </tr>
 <tr class="even">
 <td><code>pm25 &lt; 0</code> หรือเป็น sentinel</td>
 <td>Fail</td>
 <td>ต้องแก้ที่ขั้นโหลด</td>
+<td>ผ่าน</td>
+</tr>
+<tr class="odd">
+<td><code>station_id</code> ไม่อยู่ใน <code>stations</code></td>
+<td>Fail</td>
+<td>ค่าวัดจะหายไปจากทุกการวิเคราะห์ที่ JOIN กับ <code>stations</code></td>
+<td>ผ่าน</td>
+</tr>
+<tr class="even">
+<td><code>ts</code> ไม่ใช่ต้นชั่วโมง หรืออยู่ในอนาคต</td>
+<td>Fail</td>
+<td>บอกว่าการแปลงเวลามี bug</td>
+<td>ผ่าน</td>
+</tr>
+<tr class="odd">
+<td><code>stations.region</code> ว่างหรือไม่อยู่ใน mapping</td>
+<td>Fail</td>
+<td>Q1 นับสถานีนั้นไม่ได้ และบอกว่าการแปลงชื่อจังหวัดมี bug</td>
+<td>ผ่าน (หลังแก้ในสัปดาห์ที่ 5)</td>
+</tr>
+<tr class="even">
+<td>พิกัดสถานีนอกประเทศไทย</td>
+<td>Fail</td>
+<td>แผนที่สัปดาห์ที่ 13 ผิด และบอกว่า key ไม่ตรง</td>
+<td>ผ่าน</td>
 </tr>
 <tr class="odd">
 <td><code>pm25 &gt; 500</code></td>
 <td>Warn</td>
-<td>เกิดได้จริงช่วงไฟป่าภาคเหนือ แต่ควรมีคนดู</td>
+<td>เกิดได้จริงในเหตุการณ์ฝุ่นรุนแรง แต่ควรมีคนดู</td>
+<td>ไม่เตือน (สูงสุด 167.9)</td>
 </tr>
 <tr class="even">
 <td>เซนเซอร์ค้าง ≥ 6 ชั่วโมง</td>
 <td>Warn</td>
-<td>ส่งต่อให้สัปดาห์ที่ 7 ตัดสินใจ</td>
+<td>ส่งต่อให้สัปดาห์ที่ 7 ตัดสินใจว่าจะจัดการอย่างไร</td>
+<td><strong>เตือน</strong> 20 ช่วง 245 ชม.</td>
 </tr>
 <tr class="odd">
-<td><code>max(ts)</code> เก่ากว่า 2 วัน</td>
+<td><code>MAX(ts)</code> เก่ากว่า 2 วัน</td>
 <td>Warn</td>
-<td>API อาจล่มชั่วคราว</td>
+<td>API อาจล่มชั่วคราว หรือ script ไม่ได้รัน</td>
+<td><strong>เตือน</strong> (ไฟล์ตัวอย่างจบ 17 พ.ย.)</td>
+</tr>
+<tr class="even">
+<td><code>pm25</code> ว่างเกิน 20% ของทั้งตาราง</td>
+<td>Warn</td>
+<td>อาจเป็นปัญหาของแหล่งข้อมูลหรือของ script ดึงข้อมูล</td>
+<td>ไม่เตือน (7.1%)</td>
+</tr>
+<tr class="odd">
+<td><code>pm25 &gt; pm10 × 1.1</code> เกิน 5% ของแถวที่มีทั้งสองค่า</td>
+<td>Warn</td>
+<td>เครื่องวัดคลาดเคลื่อนได้ แต่ถ้ามากผิดปกติต้องตรวจ</td>
+<td>ไม่เตือน (1.2%)</td>
+</tr>
+<tr class="even">
+<td><code>aqi_latest</code>: ค่าล่าสุดเก่ากว่าเวลาที่ดึงเกิน 3 ชม.</td>
+<td>Warn</td>
+<td>สถานีหยุดส่งเป็นเรื่องปกติของเครือข่ายเซนเซอร์ แต่เปลี่ยนตัวหารของภาค</td>
+<td><strong>เตือน</strong> 29 สถานี (เมื่อมีไฟล์ raw ของรายวิชา)</td>
 </tr>
 </tbody>
 </table>
-<p>ใน <code>src/validate.py</code> กฎ fail ใช้ pandera แล้วจบด้วย <code>sys.exit(1)</code> เพื่อให้คำสั่งถัดไปใน pipeline ไม่ทำงาน ส่วนกฎ warn เขียนเป็นฟังก์ชัน pandas ธรรมดาที่พิมพ์ข้อความ <code>WARN</code> และทำงานต่อ (pandera มีพารามิเตอร์ <code>raise_warning=True</code> ใน <code>pa.Check</code> สำหรับกรณีนี้เช่นกัน แต่ฟังก์ชันธรรมดาอ่านง่ายกว่าสำหรับผู้เริ่มต้น)</p>
+<section id="srcvalidate.py" class="level3">
+<h3 class="anchored" data-anchor-id="srcvalidate.py">7.1 <code>src/validate.py</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""ตรวจคุณภาพตาราง stations, measurements และ aqi_latest</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">รัน:  python src/validate.py                         # ตรวจ data/pm25.duckdb</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">      python src/validate.py --db data/bad.duckdb    # ตรวจฐานข้อมูลอื่น (ใช้ทดสอบว่ากฎจับได้)</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">ผล:   exit code 0 = ผ่านกฎแบบ fail ทั้งหมด (อาจมี WARN)  ·  1 = มีกฎแบบ fail ไม่ผ่าน</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> argparse</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandera.pandas <span class="im">as</span> pa</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> schema <span class="im">import</span> (DB_PATH, STUCK_HOURS, allowed_regions, allowed_station_ids,</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>                    measurements_schema, stations_schema, stuck_runs)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>logging.basicConfig(level<span class="op">=</span>logging.INFO, <span class="bu">format</span><span class="op">=</span><span class="st">"</span><span class="sc">%(asctime)s</span><span class="st"> </span><span class="sc">%(levelname)s</span><span class="st"> </span><span class="sc">%(message)s</span><span class="st">"</span>,</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>                    stream<span class="op">=</span>sys.stdout)                 <span class="co"># ให้ log กับตารางที่ print ออกตามลำดับ</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> logging.getLogger(<span class="st">"validate"</span>)</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>PM25_HIGH <span class="op">=</span> <span class="dv">500</span>          <span class="co"># µg/m³ เกิดได้จริงในเหตุการณ์ฝุ่นรุนแรง แต่ควรมีคนดู</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>MAX_LAG <span class="op">=</span> pd.Timedelta(days<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>MAX_MISSING <span class="op">=</span> <span class="fl">0.20</span>       <span class="co"># สัดส่วน pm25 ว่างทั้งตารางที่ยอมรับได้</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>PM_RATIO <span class="op">=</span> <span class="fl">1.1</span>           <span class="co"># pm25 &gt; pm10 * 1.1 ถือว่าขัดแย้ง (เผื่อความคลาดเคลื่อน 10%)</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>MAX_INCONSISTENT <span class="op">=</span> <span class="fl">0.05</span>  <span class="co"># สัดส่วนแถวที่ขัดแย้งที่ยอมรับได้</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>MAX_STALE <span class="op">=</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">3</span>)   <span class="co"># ค่าล่าสุดจาก API เก่ากว่าเวลาที่ดึงเกินนี้ = สถานีไม่อัปเดต</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load(db_path: Path):</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""อ่าน measurements, stations และ aqi_latest (ถ้ามี) จากไฟล์ DuckDB"""</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(db_path), read_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM measurements ORDER BY station_id, ts"</span>).df()</span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>    st <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM stations"</span>).df()</span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>    tables <span class="op">=</span> {r[<span class="dv">0</span>] <span class="cf">for</span> r <span class="kw">in</span> con.execute(<span class="st">"SHOW TABLES"</span>).fetchall()}</span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>    latest <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM aqi_latest"</span>).df() <span class="cf">if</span> <span class="st">"aqi_latest"</span> <span class="kw">in</span> tables <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>    con.close()</span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> m, st, latest</span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> check(schema: pa.DataFrameSchema, df: pd.DataFrame, name: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""ตรวจ df ด้วย schema แบบ lazy คืน True ถ้าผ่าน ถ้าไม่ผ่านพิมพ์สรุปข้อผิดพลาด"""</span></span>
+<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a>        schema.validate(df, lazy<span class="op">=</span><span class="va">True</span>)          <span class="co"># lazy=True: รวบรวมทุกข้อผิดพลาดก่อนรายงาน</span></span>
+<span id="cb14-46"><a href="#cb14-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb14-47"><a href="#cb14-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> pa.errors.SchemaErrors <span class="im">as</span> err:</span>
+<span id="cb14-48"><a href="#cb14-48" aria-hidden="true" tabindex="-1"></a>        fc <span class="op">=</span> err.failure_cases</span>
+<span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a>        log.error(<span class="st">"</span><span class="sc">%s</span><span class="st"> ไม่ผ่านกฎแบบ fail </span><span class="sc">%d</span><span class="st"> รายการ"</span>, name, <span class="bu">len</span>(fc))</span>
+<span id="cb14-50"><a href="#cb14-50" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(fc.groupby([<span class="st">"column"</span>, <span class="st">"check"</span>], dropna<span class="op">=</span><span class="va">False</span>).size().to_string())</span>
+<span id="cb14-51"><a href="#cb14-51" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(fc[[<span class="st">"column"</span>, <span class="st">"check"</span>, <span class="st">"failure_case"</span>, <span class="st">"index"</span>]].head(<span class="dv">20</span>).to_string())</span>
+<span id="cb14-52"><a href="#cb14-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb14-53"><a href="#cb14-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-54"><a href="#cb14-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-55"><a href="#cb14-55" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> warnings_for(m: pd.DataFrame, latest: pd.DataFrame <span class="op">|</span> <span class="va">None</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
+<span id="cb14-56"><a href="#cb14-56" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""กฎแบบ warn: คืนรายการข้อความ ไม่หยุด pipeline"""</span></span>
+<span id="cb14-57"><a href="#cb14-57" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> []</span>
+<span id="cb14-58"><a href="#cb14-58" aria-hidden="true" tabindex="-1"></a>    n_high <span class="op">=</span> <span class="bu">int</span>((m[<span class="st">"pm25"</span>] <span class="op">&gt;</span> PM25_HIGH).<span class="bu">sum</span>())</span>
+<span id="cb14-59"><a href="#cb14-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> n_high:</span>
+<span id="cb14-60"><a href="#cb14-60" aria-hidden="true" tabindex="-1"></a>        out.append(<span class="ss">f"pm25 &gt; </span><span class="sc">{</span>PM25_HIGH<span class="sc">}</span><span class="ss"> จำนวน </span><span class="sc">{</span>n_high<span class="sc">}</span><span class="ss"> แถว"</span>)</span>
+<span id="cb14-61"><a href="#cb14-61" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> stuck_runs(m)</span>
+<span id="cb14-62"><a href="#cb14-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(runs):</span>
+<span id="cb14-63"><a href="#cb14-63" aria-hidden="true" tabindex="-1"></a>        top <span class="op">=</span> runs.iloc[<span class="dv">0</span>]</span>
+<span id="cb14-64"><a href="#cb14-64" aria-hidden="true" tabindex="-1"></a>        out.append(<span class="ss">f"สงสัยเซนเซอร์ค้าง (ค่าเดิม &gt;= </span><span class="sc">{</span>STUCK_HOURS<span class="sc">}</span><span class="ss"> ชม.) </span><span class="sc">{</span><span class="bu">len</span>(runs)<span class="sc">}</span><span class="ss"> ช่วง "</span></span>
+<span id="cb14-65"><a href="#cb14-65" aria-hidden="true" tabindex="-1"></a>                   <span class="ss">f"</span><span class="sc">{</span>runs[<span class="st">'hours'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> ชั่วโมง ใน </span><span class="sc">{</span>runs[<span class="st">'station_id'</span>]<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> สถานี "</span></span>
+<span id="cb14-66"><a href="#cb14-66" aria-hidden="true" tabindex="-1"></a>                   <span class="ss">f"ยาวสุด </span><span class="sc">{</span>top[<span class="st">'station_id'</span>]<span class="sc">}</span><span class="ss"> ค่า </span><span class="sc">{</span>top[<span class="st">'value'</span>]<span class="sc">}</span><span class="ss"> นาน </span><span class="sc">{</span>top[<span class="st">'hours'</span>]<span class="sc">}</span><span class="ss"> ชม."</span>)</span>
+<span id="cb14-67"><a href="#cb14-67" aria-hidden="true" tabindex="-1"></a>    now_bkk <span class="op">=</span> pd.Timestamp.now(tz<span class="op">=</span><span class="st">"Asia/Bangkok"</span>).tz_localize(<span class="va">None</span>)</span>
+<span id="cb14-68"><a href="#cb14-68" aria-hidden="true" tabindex="-1"></a>    lag <span class="op">=</span> now_bkk <span class="op">-</span> m[<span class="st">"ts"</span>].<span class="bu">max</span>()</span>
+<span id="cb14-69"><a href="#cb14-69" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> lag <span class="op">&gt;</span> MAX_LAG:</span>
+<span id="cb14-70"><a href="#cb14-70" aria-hidden="true" tabindex="-1"></a>        out.append(<span class="ss">f"ข้อมูลล่าสุด (</span><span class="sc">{</span>m[<span class="st">'ts'</span>]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">}</span><span class="ss">) เก่ากว่าเวลาปัจจุบัน </span><span class="sc">{</span>lag<span class="sc">.</span>days<span class="sc">}</span><span class="ss"> วัน"</span>)</span>
+<span id="cb14-71"><a href="#cb14-71" aria-hidden="true" tabindex="-1"></a>    missing <span class="op">=</span> m[<span class="st">"pm25"</span>].isna().mean()</span>
+<span id="cb14-72"><a href="#cb14-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> missing <span class="op">&gt;</span> MAX_MISSING:</span>
+<span id="cb14-73"><a href="#cb14-73" aria-hidden="true" tabindex="-1"></a>        out.append(<span class="ss">f"pm25 ว่าง </span><span class="sc">{</span>missing<span class="sc">:.1%}</span><span class="ss"> ของทุกแถว (เกณฑ์ </span><span class="sc">{</span>MAX_MISSING<span class="sc">:.0%}</span><span class="ss">)"</span>)</span>
+<span id="cb14-74"><a href="#cb14-74" aria-hidden="true" tabindex="-1"></a>    both <span class="op">=</span> m.dropna(subset<span class="op">=</span>[<span class="st">"pm25"</span>, <span class="st">"pm10"</span>])</span>
+<span id="cb14-75"><a href="#cb14-75" aria-hidden="true" tabindex="-1"></a>    bad <span class="op">=</span> (both[<span class="st">"pm25"</span>] <span class="op">&gt;</span> both[<span class="st">"pm10"</span>] <span class="op">*</span> PM_RATIO).mean() <span class="cf">if</span> <span class="bu">len</span>(both) <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="cb14-76"><a href="#cb14-76" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> bad <span class="op">&gt;</span> MAX_INCONSISTENT:</span>
+<span id="cb14-77"><a href="#cb14-77" aria-hidden="true" tabindex="-1"></a>        out.append(<span class="ss">f"pm25 &gt; pm10 x </span><span class="sc">{</span>PM_RATIO<span class="sc">}</span><span class="ss"> ใน </span><span class="sc">{</span>bad<span class="sc">:.1%}</span><span class="ss"> ของแถวที่มีทั้งสองค่า"</span>)</span>
+<span id="cb14-78"><a href="#cb14-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> latest <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> <span class="bu">len</span>(latest):</span>
+<span id="cb14-79"><a href="#cb14-79" aria-hidden="true" tabindex="-1"></a>        <span class="co"># ค่าล่าสุดของแต่ละสถานี ณ การดึงครั้งล่าสุด (ข้อมูลที่ดึงเองจากสัปดาห์ที่ 3)</span></span>
+<span id="cb14-80"><a href="#cb14-80" aria-hidden="true" tabindex="-1"></a>        last <span class="op">=</span> latest.sort_values(<span class="st">"ts"</span>).groupby(<span class="st">"station_id"</span>).tail(<span class="dv">1</span>)</span>
+<span id="cb14-81"><a href="#cb14-81" aria-hidden="true" tabindex="-1"></a>        stale <span class="op">=</span> last[last[<span class="st">"fetched_at"</span>] <span class="op">-</span> last[<span class="st">"ts"</span>] <span class="op">&gt;</span> MAX_STALE].sort_values(<span class="st">"ts"</span>)</span>
+<span id="cb14-82"><a href="#cb14-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(stale):</span>
+<span id="cb14-83"><a href="#cb14-83" aria-hidden="true" tabindex="-1"></a>            s0 <span class="op">=</span> stale.iloc[<span class="dv">0</span>]</span>
+<span id="cb14-84"><a href="#cb14-84" aria-hidden="true" tabindex="-1"></a>            out.append(<span class="ss">f"aqi_latest: </span><span class="sc">{</span><span class="bu">len</span>(stale)<span class="sc">}</span><span class="ss"> จาก </span><span class="sc">{</span><span class="bu">len</span>(last)<span class="sc">}</span><span class="ss"> สถานีส่งค่าเก่ากว่าเวลาที่ดึงเกิน "</span></span>
+<span id="cb14-85"><a href="#cb14-85" aria-hidden="true" tabindex="-1"></a>                       <span class="ss">f"</span><span class="sc">{</span>MAX_STALE<span class="sc">.</span>components<span class="sc">.</span>hours<span class="sc">}</span><span class="ss"> ชม. เก่าสุด </span><span class="sc">{</span>s0[<span class="st">'station_id'</span>]<span class="sc">}</span><span class="ss"> ts </span><span class="sc">{</span>s0[<span class="st">'ts'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-86"><a href="#cb14-86" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span>
+<span id="cb14-87"><a href="#cb14-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-88"><a href="#cb14-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-89"><a href="#cb14-89" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main() <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
+<span id="cb14-90"><a href="#cb14-90" aria-hidden="true" tabindex="-1"></a>    ap <span class="op">=</span> argparse.ArgumentParser()</span>
+<span id="cb14-91"><a href="#cb14-91" aria-hidden="true" tabindex="-1"></a>    ap.add_argument(<span class="st">"--db"</span>, <span class="bu">type</span><span class="op">=</span>Path, default<span class="op">=</span>DB_PATH, <span class="bu">help</span><span class="op">=</span><span class="st">"ไฟล์ DuckDB ที่จะตรวจ"</span>)</span>
+<span id="cb14-92"><a href="#cb14-92" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> ap.parse_args()</span>
+<span id="cb14-93"><a href="#cb14-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-94"><a href="#cb14-94" aria-hidden="true" tabindex="-1"></a>    m, st, latest <span class="op">=</span> load(args.db)</span>
+<span id="cb14-95"><a href="#cb14-95" aria-hidden="true" tabindex="-1"></a>    ok_st <span class="op">=</span> check(stations_schema(allowed_regions()), st, <span class="st">"stations"</span>)</span>
+<span id="cb14-96"><a href="#cb14-96" aria-hidden="true" tabindex="-1"></a>    ok_m <span class="op">=</span> check(measurements_schema(allowed_station_ids(args.db)), m, <span class="st">"measurements"</span>)</span>
+<span id="cb14-97"><a href="#cb14-97" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> (ok_st <span class="kw">and</span> ok_m):</span>
+<span id="cb14-98"><a href="#cb14-98" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span></span>
+<span id="cb14-99"><a href="#cb14-99" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> msg <span class="kw">in</span> warnings_for(m, latest):</span>
+<span id="cb14-100"><a href="#cb14-100" aria-hidden="true" tabindex="-1"></a>        log.warning(msg)</span>
+<span id="cb14-101"><a href="#cb14-101" aria-hidden="true" tabindex="-1"></a>    log.info(<span class="st">"ผ่านกฎแบบ fail ทั้งหมด </span><span class="sc">%s</span><span class="st"> แถว </span><span class="sc">%d</span><span class="st"> สถานี ช่วง </span><span class="sc">%s</span><span class="st"> ถึง </span><span class="sc">%s</span><span class="st">"</span>,</span>
+<span id="cb14-102"><a href="#cb14-102" aria-hidden="true" tabindex="-1"></a>             <span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(m)<span class="sc">:,}</span><span class="ss">"</span>, m[<span class="st">"station_id"</span>].nunique(), m[<span class="st">"ts"</span>].<span class="bu">min</span>(), m[<span class="st">"ts"</span>].<span class="bu">max</span>())</span>
+<span id="cb14-103"><a href="#cb14-103" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span></span>
+<span id="cb14-104"><a href="#cb14-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-105"><a href="#cb14-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-106"><a href="#cb14-106" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb14-107"><a href="#cb14-107" aria-hidden="true" tabindex="-1"></a>    sys.exit(main())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลเมื่อรันกับฐานข้อมูลที่โหลดไฟล์ตัวอย่างและไฟล์ raw ของรายวิชา (<code>data/raw/air4thai_20261118T000500.json</code> จากสัปดาห์ที่ 5)</p>
+<pre class="text"><code>2026-12-08 10:15:03,642 WARNING สงสัยเซนเซอร์ค้าง (ค่าเดิม &gt;= 6 ชม.) 20 ช่วง 245 ชั่วโมง ใน 8 สถานี ยาวสุด 74t ค่า 21.0 นาน 110 ชม.
+2026-12-08 10:15:03,643 WARNING ข้อมูลล่าสุด (2026-11-17 23:00:00) เก่ากว่าเวลาปัจจุบัน 21 วัน
+2026-12-08 10:15:03,643 WARNING aqi_latest: 29 จาก 178 สถานีส่งค่าเก่ากว่าเวลาที่ดึงเกิน 3 ชม. เก่าสุด 75t ts 2026-10-02 16:00:00
+2026-12-08 10:15:03,650 INFO ผ่านกฎแบบ fail ทั้งหมด 333,216 แถว 178 สถานี ช่วง 2026-09-01 00:00:00 ถึง 2026-11-17 23:00:00</code></pre>
+<p>exit code เป็น 0 (ผ่าน มีคำเตือนสามข้อ) จำนวนวันในคำเตือนเรื่องข้อมูลเก่าขึ้นกับวันที่รัน ถ้า <code>data/raw/</code> ว่างจะไม่มีบรรทัด <code>aqi_latest</code></p>
+<p><strong>กฎจับปัญหาของสัปดาห์ที่ 4 ได้เอง:</strong> รันกับฐานข้อมูลที่สร้างด้วย <code>load_duckdb.py</code> ของสัปดาห์ที่ 4 (ก่อนแก้) ร่วมกับไฟล์ raw เดียวกัน ได้</p>
+<pre class="text"><code>2026-12-08 10:16:06,157 ERROR stations ไม่ผ่านกฎแบบ fail 27 รายการ
+column  check
+region  not_nullable    27</code></pre>
+<p>และ exit code 1 ปัญหาที่สัปดาห์ที่ 5 ต้องไล่หาด้วยมือ ตอนนี้ถูกจับอัตโนมัติทุกครั้งที่โหลดข้อมูล ส่วนค่าเฉลี่ย 24 ชม. ที่ปนอยู่ใน <code>measurements</code> กฎใดก็จับไม่ได้ เพราะทุกค่าอยู่ในช่วงปกติ (ปัญหาด้าน accuracy ต้องใช้การเทียบกับแหล่งอื่น ซึ่งทำแล้วในสัปดาห์ที่ 5)</p>
+<p><strong>ทำไมต้องมี <code>--db</code>:</strong> ทำให้ทดสอบ script กับสำเนาฐานข้อมูลที่ใส่ข้อมูลเสียได้ โดยไม่แตะฐานข้อมูลจริง ระบบตรวจงานอัตโนมัติก็ใช้วิธีเดียวกันนี้ตรวจว่า <code>validate.py</code> ของผู้เรียนจับข้อมูลเสียได้</p>
+<p><strong>ทำไมใช้ exit code:</strong> สัปดาห์ที่ 8 <code>run_pipeline.py</code> จะรัน <code>validate.py</code> ต่อจาก <code>load_duckdb.py</code> ถ้า <code>validate.py</code> จบด้วย 1 pipeline จะหยุดก่อน <code>clean.py</code> ข้อมูลเสียจึงไม่ไหลไปถึงตารางที่ใช้วิเคราะห์</p>
+</section>
+</section>
+<section id="บนทกการตความ-reportsprofiling_notes.md" class="level2">
+<h2 class="anchored" data-anchor-id="บนทกการตความ-reportsprofiling_notes.md">8. บันทึกการตีความ <code>reports/profiling_notes.md</code></h2>
+<p>เอกสารนี้คือหลักฐานว่าผู้เรียน <em>ตีความ</em> ผล ไม่ได้แค่รันเครื่องมือ โครงที่ใช้ในรายวิชา</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># บันทึกการตีความ profiling: measurements</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>ข้อมูล ณ วันที่: 2026-12-07 · จำนวนแถว: 333,216 · จำนวนสถานี: 178 · ช่วงเวลา: 2026-09-01 ถึง 2026-11-17</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>profile เฉพาะช่วงสำรวจ (ก่อน 2026-11-01) · กฎใน validate.py ตรวจทั้งหมด</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## สิ่งที่พบแยกตามมิติ</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> มิติ <span class="pp">|</span> สิ่งที่พบ <span class="pp">|</span> ตรวจต่ออย่างไร <span class="pp">|</span> การตัดสินใจ <span class="pp">|</span> กระทบคำถามข้อใด <span class="pp">|</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Completeness <span class="pp">|</span> MOBILE ว่าง 79%, 4 สถานีหยุดส่งใน ต.ค. <span class="pp">|</span> นับค่าว่างแยกสถานี/ประเภท, MAX(ts) รายสถานี <span class="pp">|</span> ไม่ตัดทิ้งตอนนี้ ส่งต่อสัปดาห์ที่ 7 <span class="pp">|</span> Q1 (ภาคเหนือ/ตะวันตกมีวันน้อยลง) <span class="pp">|</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Validity <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Consistency <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Uniqueness <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span> ... <span class="pp">|</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Timeliness <span class="pp">|</span> 4 สถานีหยุดส่งใน ต.ค. (ไฟล์ตัวอย่าง) · 29 สถานีค่าเก่ากว่า 3 ชม. ใน aqi_latest <span class="pp">|</span> MAX(ts) รายสถานี, fetched_at - ts <span class="pp">|</span> warn ใน validate.py <span class="pp">|</span> Q1 (ตัวหารของภาคตะวันตก) <span class="pp">|</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Accuracy <span class="pp">|</span> 74t ค้าง 21.0 นาน 110 ชม. <span class="pp">|</span> plot สถานี 74t, stuck_runs <span class="pp">|</span> warn ใน validate.py, ตัดใน clean.py (สัปดาห์ 7) <span class="pp">|</span> Q1 (นับวันเกิน WHO ผิด 4 วัน) <span class="pp">|</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## นโยบาย Fail หรือ Warn</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> กฎ <span class="pp">|</span> Fail / Warn <span class="pp">|</span> ค่าที่ใช้ <span class="pp">|</span> เหตุผล <span class="pp">|</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Alerts จากรายงานที่เลือกไม่สนใจ และเหตุผล</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ทุกแถวต้องมีคอลัมน์ “ตรวจต่ออย่างไร” ที่ทำจริงใน notebook และ “การตัดสินใจ” ที่ระบุผลต่อคำถามใน <code>questions.md</code></p>
 </section>
 <section id="เชอมกบสปดาหถดไป" class="level2">
-<h2 class="anchored" data-anchor-id="เชอมกบสปดาหถดไป">8. เชื่อมกับสัปดาห์ถัดไป</h2>
-<p>กฎในสัปดาห์นี้ตั้งใจ <em>ยอมให้มีค่าว่าง</em> (<code>nullable=True</code>) เพราะการตัดสินใจว่าจะทิ้ง เติม หรือเก็บค่าว่างไว้ ต้องดูก่อนว่า <strong>ทำไม</strong> ข้อมูลจึงหาย ซึ่งเป็นเรื่องของสัปดาห์ที่ 7 และผลการตรวจทั้งหมดจะเป็นส่วนหนึ่งของ Checkpoint 1 ในสัปดาห์ที่ 8</p>
+<h2 class="anchored" data-anchor-id="เชอมกบสปดาหถดไป">9. เชื่อมกับสัปดาห์ถัดไป</h2>
+<p>กฎในสัปดาห์นี้ตั้งใจ <em>ยอมให้มีค่าว่าง</em> (<code>nullable=True</code>) และ <em>แค่เตือน</em> เรื่องเซนเซอร์ค้าง เพราะการตัดสินใจว่าจะทิ้ง เติม หรือเก็บค่าว่างไว้ ต้องดูก่อนว่า <strong>ทำไม</strong> ข้อมูลจึงหาย ซึ่งเป็นเรื่องของสัปดาห์ที่ 7 <code>src/clean.py</code> ในสัปดาห์ที่ 7 จะ <code>import</code> ค่าคงที่ <code>SENTINELS</code> และ <code>STUCK_HOURS</code> จาก <code>src/schema.py</code> เพื่อให้นิยามของ “ค่าผิดปกติ” มีที่เดียวทั้งโครงการ และผลการตรวจทั้งหมดจะเป็นส่วนหนึ่งของ Checkpoint 1 ในสัปดาห์ที่ 8</p>
 </section>
 <section id="สรป" class="level2">
 <h2 class="anchored" data-anchor-id="สรป">สรุป</h2>
 <ul>
-<li>คุณภาพข้อมูลมี 6 มิติ: completeness, validity, consistency, uniqueness, timeliness, accuracy</li>
-<li>ข้อมูลเซนเซอร์ Air4Thai มีปัญหาเฉพาะ: sentinel value, เซนเซอร์ค้าง, timezone shift ซึ่งต้องรู้โดเมนจึงจะหาเจอ</li>
-<li>ydata-profiling ช่วยให้เห็นภาพรวมเร็ว แต่ผู้วิเคราะห์ต้องตีความและบันทึกการตัดสินใจเอง</li>
-<li>รายงาน HTML ไม่ commit ส่วนบันทึกการตีความและโค้ดต้อง commit</li>
-<li>pandera เปลี่ยนความคาดหวังต่อข้อมูลให้เป็นโค้ดที่ตรวจซ้ำได้ และต้องแยกกฎ fail กับ warn อย่างมีเหตุผล</li>
+<li>กฎที่ดีจับปัญหาที่เคยต้องหาด้วยมือได้อัตโนมัติ เช่น ภาคว่าง 27 สถานีจาก script สัปดาห์ที่ 4 และใช้ข้อมูลที่ดึงเอง (<code>fetched_at - ts</code>) เป็นหลักฐานความทันเวลาอีกทาง</li>
+<li>คุณภาพข้อมูลมี 6 มิติ: completeness, validity, consistency, uniqueness, timeliness, accuracy และทุกมิติมีตัวอย่างจริงในไฟล์ตัวอย่าง</li>
+<li>ข้อมูลเซนเซอร์ Air4Thai มีปัญหาเฉพาะ: sentinel, เซนเซอร์ค้าง (เช่น <code>74t</code> ค้าง 110 ชม.), สถานีหยุดส่งข้อมูล, MOBILE ว่างเกือบทั้งหมด, <code>pm25 &gt; pm10</code> ซึ่งต้องรู้โดเมนจึงจะหาเจอ</li>
+<li>ปัญหาคุณภาพข้อมูลเปลี่ยนคำตอบของคำถามได้ เช่น เซนเซอร์ค้างทำให้นับวันเกินเกณฑ์ผิด และสถานีหยุดส่งข้อมูลเปลี่ยนตัวหารของภาค</li>
+<li><code>SUMMARIZE</code> และ ydata-profiling ช่วยให้เห็นภาพรวมเร็ว แต่ผู้วิเคราะห์ต้องตีความและบันทึกการตัดสินใจเอง รายงาน HTML ไม่ commit</li>
+<li>pandera เปลี่ยนความคาดหวังต่อข้อมูลให้เป็นโค้ดที่ตรวจซ้ำได้ กฎต้องทดสอบกับข้อมูลเสียที่สร้างเอง และต้องแยกกฎ fail กับ warn อย่างมีเหตุผล</li>
 </ul>
 </section>
 <section id="คำถามทบทวน" class="level2">
 <h2 class="anchored" data-anchor-id="คำถามทบทวน">คำถามทบทวน</h2>
 <ol type="1">
-<li>ข้อมูลที่ผ่าน schema ทุกข้อ ยังอาจผิดได้อย่างไร ยกตัวอย่างจากมิติ accuracy</li>
-<li>เพราะเหตุใดเซนเซอร์ค้างจึงผ่านกฎช่วงค่า และต้องตรวจด้วยวิธีใด</li>
-<li>ถ้าตั้งขอบบนของ <code>pm25</code> ไว้ที่ 200 µg/m³ จะเกิดปัญหาอะไรกับข้อมูลช่วงหมอกควันภาคเหนือ</li>
+<li>ข้อมูลที่ผ่าน schema ทุกข้อ ยังอาจผิดได้อย่างไร ยกตัวอย่างจากสถานี <code>74t</code></li>
+<li>เพราะเหตุใดเซนเซอร์ค้างจึงผ่านกฎช่วงค่าและเกณฑ์ความครบถ้วน และส่งผลต่อ Q1 อย่างไร</li>
+<li>ถ้าตั้งขอบบนของ <code>pm25</code> ไว้ที่ 200 µg/m³ เป็นกฎแบบ fail จะเกิดปัญหาอะไรกับข้อมูลช่วงหมอกควันภาคเหนือ</li>
 <li>ทำไม key ซ้ำควรเป็น fail แต่ค่าว่างสูงขึ้นควรเป็นแค่ warn</li>
+<li><code>MAX(ts)</code> ของทั้งตารางเป็นปัจจุบัน แต่ทำไมยังต้องตรวจ <code>MAX(ts)</code> ของแต่ละสถานี</li>
 <li>รายงาน profiling ของเพื่อนไม่มี alert ใดเลย เพื่อนสรุปว่า “ข้อมูลสะอาดแล้ว” ผู้เรียนจะโต้แย้งอย่างไร</li>
+<li>ทำไม profile เฉพาะช่วงสำรวจ แต่ <code>validate.py</code> ตรวจข้อมูลทั้งหมด</li>
+<li>ค่าเฉลี่ย 24 ชม. ที่ปนอยู่ใน <code>measurements</code> ของสัปดาห์ที่ 4 ผ่านทุกกฎใน <code>schema.py</code> เพราะอะไร มิติใดที่ตรวจด้วยกฎแบบนี้ไม่ได้</li>
+<li><code>"-1"</code> ใน JSON ของ Air4Thai มีได้สองความหมาย อะไรบ้าง และการแปลงเป็น <code>NULL</code> ทำให้เสียข้อมูลอะไรไป</li>
 </ol>
 </section>
 <section id="อานเพมเตม" class="level2">
 <h2 class="anchored" data-anchor-id="อานเพมเตม">อ่านเพิ่มเติม</h2>
 <ul>
-<li>เอกสาร pandera — <a href="https://pandera.readthedocs.io/" class="uri">https://pandera.readthedocs.io/</a></li>
+<li>เอกสาร pandera: <em>DataFrame Schemas</em>, <em>Checks</em>, <em>Lazy Validation</em> — <a href="https://pandera.readthedocs.io/" class="uri">https://pandera.readthedocs.io/</a></li>
 <li>เอกสาร ydata-profiling — <a href="https://docs.profiling.ydata.ai/" class="uri">https://docs.profiling.ydata.ai/</a></li>
+<li>เอกสาร DuckDB: <code>SUMMARIZE</code> — <a href="https://duckdb.org/docs/stable/guides/meta/summarize" class="uri">https://duckdb.org/docs/stable/guides/meta/summarize</a></li>
 <li>skimpy — <a href="https://github.com/aeturrell/skimpy" class="uri">https://github.com/aeturrell/skimpy</a> · Sweetviz — <a href="https://github.com/fbdesignpro/sweetviz" class="uri">https://github.com/fbdesignpro/sweetviz</a></li>
-<li>Wickham, H. (2014). Tidy Data. <em>Journal of Statistical Software</em>, 59(10).</li>
+<li>DAMA International. <em>DAMA-DMBOK: Data Management Body of Knowledge</em> (2e) บท Data Quality</li>
 <li>กรมควบคุมมลพิษ — มาตรฐานคุณภาพอากาศในบรรยากาศโดยทั่วไป (PM2.5 เฉลี่ย 24 ชั่วโมง 37.5 µg/m³ ส่วน WHO 2021 แนะนำ 15 µg/m³)</li>
 </ul>
 <p>➡️ <a href="../../weeks/week06/lab.html">คู่มือปฏิบัติการสัปดาห์ที่ 6</a></p>

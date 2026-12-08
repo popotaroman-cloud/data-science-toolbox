@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>ปฏิบัติการสัปดาห์ที่ 5: สร้าง daily_pm25 และ tidy dataframe – Data Science Toolbox</title>
+<title>ปฏิบัติการสัปดาห์ที่ 5: ตรวจข้อมูลสองแหล่ง สร้าง daily_pm25 และ tidy dataframe รายวัน – Data Science Toolbox</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -471,18 +471,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">ในหน้านี้</h2>
    
   <ul>
-  <li><a href="#สงทตองเตรยม" id="toc-สงทตองเตรยม" class="nav-link active" data-scroll-target="#สงทตองเตรยม">สิ่งที่ต้องเตรียม</a></li>
+  <li><a href="#ผลงานทตองสง-ระบบตรวจงานอตโนมตตรวจจากรายการน" id="toc-ผลงานทตองสง-ระบบตรวจงานอตโนมตตรวจจากรายการน" class="nav-link active" data-scroll-target="#ผลงานทตองสง-ระบบตรวจงานอตโนมตตรวจจากรายการน">ผลงานที่ต้องส่ง (ระบบตรวจงานอัตโนมัติตรวจจากรายการนี้)</a></li>
+  <li><a href="#สงทตองเตรยม" id="toc-สงทตองเตรยม" class="nav-link" data-scroll-target="#สงทตองเตรยม">สิ่งที่ต้องเตรียม</a></li>
   <li><a href="#ขนท-1-สราง-branch" id="toc-ขนท-1-สราง-branch" class="nav-link" data-scroll-target="#ขนท-1-สราง-branch">ขั้นที่ 1: สร้าง branch</a></li>
-  <li><a href="#ขนท-2-เพม-view-daily_pm25-ใน-srcload_duckdb.py" id="toc-ขนท-2-เพม-view-daily_pm25-ใน-srcload_duckdb.py" class="nav-link" data-scroll-target="#ขนท-2-เพม-view-daily_pm25-ใน-srcload_duckdb.py">ขั้นที่ 2: เพิ่ม view <code>daily_pm25</code> ใน <code>src/load_duckdb.py</code></a></li>
-  <li><a href="#ขนท-3-ดงขอมลเขา-pandas-เฉพาะชวงสำรวจ" id="toc-ขนท-3-ดงขอมลเขา-pandas-เฉพาะชวงสำรวจ" class="nav-link" data-scroll-target="#ขนท-3-ดงขอมลเขา-pandas-เฉพาะชวงสำรวจ">ขั้นที่ 3: ดึงข้อมูลเข้า pandas (เฉพาะช่วงสำรวจ)</a></li>
-  <li><a href="#ขนท-4-เปรยบเทยบคารายวนจาก-sql-กบ-pandas" id="toc-ขนท-4-เปรยบเทยบคารายวนจาก-sql-กบ-pandas" class="nav-link" data-scroll-target="#ขนท-4-เปรยบเทยบคารายวนจาก-sql-กบ-pandas">ขั้นที่ 4: เปรียบเทียบค่ารายวันจาก SQL กับ pandas</a></li>
-  <li><a href="#ขนท-5-ดการกระจายของ-n_hours-และกำหนดเกณฑ" id="toc-ขนท-5-ดการกระจายของ-n_hours-และกำหนดเกณฑ" class="nav-link" data-scroll-target="#ขนท-5-ดการกระจายของ-n_hours-และกำหนดเกณฑ">ขั้นที่ 5: ดูการกระจายของ <code>n_hours</code> และกำหนดเกณฑ์</a></li>
-  <li><a href="#ขนท-6-สราง-tidy-dataframe-รายวน" id="toc-ขนท-6-สราง-tidy-dataframe-รายวน" class="nav-link" data-scroll-target="#ขนท-6-สราง-tidy-dataframe-รายวน">ขั้นที่ 6: สร้าง tidy dataframe รายวัน</a></li>
-  <li><a href="#ขนท-7-แปลงรป-wide-long-และเวลาของวน" id="toc-ขนท-7-แปลงรป-wide-long-และเวลาของวน" class="nav-link" data-scroll-target="#ขนท-7-แปลงรป-wide-long-และเวลาของวน">ขั้นที่ 7: แปลงรูป wide ↔︎ long และเวลาของวัน</a></li>
-  <li><a href="#ขนท-8-เสรม-ทำคารายวนดวย-polars-แลวเทยบเวลา" id="toc-ขนท-8-เสรม-ทำคารายวนดวย-polars-แลวเทยบเวลา" class="nav-link" data-scroll-target="#ขนท-8-เสรม-ทำคารายวนดวย-polars-แลวเทยบเวลา">ขั้นที่ 8 (เสริม): ทำค่ารายวันด้วย Polars แล้วเทียบเวลา</a></li>
-  <li><a href="#ขนท-9-บนทกผลสำหรบสปดาหถดไป" id="toc-ขนท-9-บนทกผลสำหรบสปดาหถดไป" class="nav-link" data-scroll-target="#ขนท-9-บนทกผลสำหรบสปดาหถดไป">ขั้นที่ 9: บันทึกผลสำหรับสัปดาห์ถัดไป</a></li>
-  <li><a href="#ขนท-10-commit-push-และเปด-pull-request" id="toc-ขนท-10-commit-push-และเปด-pull-request" class="nav-link" data-scroll-target="#ขนท-10-commit-push-และเปด-pull-request">ขั้นที่ 10: commit, push และเปิด pull request</a></li>
-  <li><a href="#ขนท-11-review-pr-ของเพอน" id="toc-ขนท-11-review-pr-ของเพอน" class="nav-link" data-scroll-target="#ขนท-11-review-pr-ของเพอน">ขั้นที่ 11: review PR ของเพื่อน</a></li>
+  <li><a href="#ขนท-2-ตรวจฐานขอมลทไดจากสปดาหท-4" id="toc-ขนท-2-ตรวจฐานขอมลทไดจากสปดาหท-4" class="nav-link" data-scroll-target="#ขนท-2-ตรวจฐานขอมลทไดจากสปดาหท-4">ขั้นที่ 2: ตรวจฐานข้อมูลที่ได้จากสัปดาห์ที่ 4</a></li>
+  <li><a href="#ขนท-3-เทยบคาทดงเองกบไฟลตวอยาง-ใน-notebook" id="toc-ขนท-3-เทยบคาทดงเองกบไฟลตวอยาง-ใน-notebook" class="nav-link" data-scroll-target="#ขนท-3-เทยบคาทดงเองกบไฟลตวอยาง-ใน-notebook">ขั้นที่ 3: เทียบค่าที่ดึงเองกับไฟล์ตัวอย่าง (ใน notebook)</a></li>
+  <li><a href="#ขนท-4-บนทกขอตกลงชวงสำรวจใน-questions.md-กอนดขอมลเพม" id="toc-ขนท-4-บนทกขอตกลงชวงสำรวจใน-questions.md-กอนดขอมลเพม" class="nav-link" data-scroll-target="#ขนท-4-บนทกขอตกลงชวงสำรวจใน-questions.md-กอนดขอมลเพม">ขั้นที่ 4: บันทึกข้อตกลงช่วงสำรวจใน <code>questions.md</code> (ก่อนดูข้อมูลเพิ่ม)</a></li>
+  <li><a href="#ขนท-5-ปรบ-srcload_duckdb.py-แลวสรางฐานขอมลใหม" id="toc-ขนท-5-ปรบ-srcload_duckdb.py-แลวสรางฐานขอมลใหม" class="nav-link" data-scroll-target="#ขนท-5-ปรบ-srcload_duckdb.py-แลวสรางฐานขอมลใหม">ขั้นที่ 5: ปรับ <code>src/load_duckdb.py</code> แล้วสร้างฐานข้อมูลใหม่</a></li>
+  <li><a href="#ขนท-6-เปดฐานขอมลใน-notebook-และดงขอมลชวงสำรวจ" id="toc-ขนท-6-เปดฐานขอมลใน-notebook-และดงขอมลชวงสำรวจ" class="nav-link" data-scroll-target="#ขนท-6-เปดฐานขอมลใน-notebook-และดงขอมลชวงสำรวจ">ขั้นที่ 6: เปิดฐานข้อมูลใน notebook และดึงข้อมูลช่วงสำรวจ</a></li>
+  <li><a href="#ขนท-7-เปรยบเทยบคารายวนจาก-sql-กบ-pandas" id="toc-ขนท-7-เปรยบเทยบคารายวนจาก-sql-กบ-pandas" class="nav-link" data-scroll-target="#ขนท-7-เปรยบเทยบคารายวนจาก-sql-กบ-pandas">ขั้นที่ 7: เปรียบเทียบค่ารายวันจาก SQL กับ pandas</a></li>
+  <li><a href="#ขนท-8-ดการกระจายของ-n_hours-แลวกำหนดเกณฑ" id="toc-ขนท-8-ดการกระจายของ-n_hours-แลวกำหนดเกณฑ" class="nav-link" data-scroll-target="#ขนท-8-ดการกระจายของ-n_hours-แลวกำหนดเกณฑ">ขั้นที่ 8: ดูการกระจายของ <code>n_hours</code> แล้วกำหนดเกณฑ์</a></li>
+  <li><a href="#ขนท-9-สราง-tidy-dataframe-รายวน" id="toc-ขนท-9-สราง-tidy-dataframe-รายวน" class="nav-link" data-scroll-target="#ขนท-9-สราง-tidy-dataframe-รายวน">ขั้นที่ 9: สร้าง tidy dataframe รายวัน</a></li>
+  <li><a href="#ขนท-10-สรปเบองตนสำหรบ-q1-ชวงสำรวจ" id="toc-ขนท-10-สรปเบองตนสำหรบ-q1-ชวงสำรวจ" class="nav-link" data-scroll-target="#ขนท-10-สรปเบองตนสำหรบ-q1-ชวงสำรวจ">ขั้นที่ 10: สรุปเบื้องต้นสำหรับ Q1 (ช่วงสำรวจ)</a></li>
+  <li><a href="#ขนท-11-แปลงรป-wide-long-และโปรไฟลรายชวโมง" id="toc-ขนท-11-แปลงรป-wide-long-และโปรไฟลรายชวโมง" class="nav-link" data-scroll-target="#ขนท-11-แปลงรป-wide-long-และโปรไฟลรายชวโมง">ขั้นที่ 11: แปลงรูป wide ↔︎ long และโปรไฟล์รายชั่วโมง</a></li>
+  <li><a href="#ขนท-12-ตรวจความเขาใจเรอง-timezone" id="toc-ขนท-12-ตรวจความเขาใจเรอง-timezone" class="nav-link" data-scroll-target="#ขนท-12-ตรวจความเขาใจเรอง-timezone">ขั้นที่ 12: ตรวจความเข้าใจเรื่อง timezone</a></li>
+  <li><a href="#ขนท-13-เสรม-คารายวนดวย-polars-แลวเทยบเวลา" id="toc-ขนท-13-เสรม-คารายวนดวย-polars-แลวเทยบเวลา" class="nav-link" data-scroll-target="#ขนท-13-เสรม-คารายวนดวย-polars-แลวเทยบเวลา">ขั้นที่ 13 (เสริม): ค่ารายวันด้วย Polars แล้วเทียบเวลา</a></li>
+  <li><a href="#ขนท-14-บนทกผลสำหรบสปดาหถดไป" id="toc-ขนท-14-บนทกผลสำหรบสปดาหถดไป" class="nav-link" data-scroll-target="#ขนท-14-บนทกผลสำหรบสปดาหถดไป">ขั้นที่ 14: บันทึกผลสำหรับสัปดาห์ถัดไป</a></li>
+  <li><a href="#ขนท-15-commit-push-และเปด-pull-request" id="toc-ขนท-15-commit-push-และเปด-pull-request" class="nav-link" data-scroll-target="#ขนท-15-commit-push-และเปด-pull-request">ขั้นที่ 15: commit, push และเปิด pull request</a></li>
+  <li><a href="#ขนท-16-review-pr-ของเพอน" id="toc-ขนท-16-review-pr-ของเพอน" class="nav-link" data-scroll-target="#ขนท-16-review-pr-ของเพอน">ขั้นที่ 16: review PR ของเพื่อน</a></li>
   <li><a href="#checklist-กอนสงงาน" id="toc-checklist-กอนสงงาน" class="nav-link" data-scroll-target="#checklist-กอนสงงาน">Checklist ก่อนส่งงาน</a></li>
   <li><a href="#แกปญหาทพบบอย" id="toc-แกปญหาทพบบอย" class="nav-link" data-scroll-target="#แกปญหาทพบบอย">แก้ปัญหาที่พบบ่อย</a></li>
   <li><a href="#งานศกษาดวยตนเอง-กอนสปดาหท-6" id="toc-งานศกษาดวยตนเอง-กอนสปดาหท-6" class="nav-link" data-scroll-target="#งานศกษาดวยตนเอง-กอนสปดาหท-6">งานศึกษาด้วยตนเอง (ก่อนสัปดาห์ที่ 6)</a></li>
@@ -494,7 +500,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../weeks/week01/lab.html">คู่มือปฏิบัติการ</a></li><li class="breadcrumb-item"><a href="../../weeks/week05/lab.html">ปฏิบัติการสัปดาห์ที่ 5</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">ปฏิบัติการสัปดาห์ที่ 5: สร้าง daily_pm25 และ tidy dataframe</h1>
+<h1 class="title">ปฏิบัติการสัปดาห์ที่ 5: ตรวจข้อมูลสองแหล่ง สร้าง daily_pm25 และ tidy dataframe รายวัน</h1>
 </div>
 
 
@@ -512,189 +518,710 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <blockquote class="blockquote">
-<p><strong>เวลา:</strong> 2 ชั่วโมง · <strong>CLO:</strong> CLO2 <strong>ผลงานที่ต้องส่ง:</strong> PR ที่ merge แล้ว ประกอบด้วย <code>src/load_duckdb.py</code> ที่สร้าง view <code>daily_pm25</code> และ <code>notebooks/05_wrangling.ipynb</code> ที่ได้ tidy dataframe รายวัน</p>
+<p><strong>เวลา:</strong> 2 ชั่วโมง · <strong>CLO:</strong> CLO2 <strong>ผลงานที่ต้องส่ง:</strong> PR จาก branch <code>week05-wrangling</code> ที่ merge เข้า <code>main</code> แล้ว ประกอบด้วย <code>src/load_duckdb.py</code> ฉบับปรับ (แก้ชื่อจังหวัด, ตาราง <code>aqi_latest</code>, view <code>daily_pm25</code>), <code>notebooks/05_wrangling.ipynb</code> และ <code>questions.md</code> ที่มีข้อตกลงช่วงสำรวจและเกณฑ์ความครบถ้วนรายวัน (ไม่ commit <code>data/</code>)</p>
 </blockquote>
+<section id="ผลงานทตองสง-ระบบตรวจงานอตโนมตตรวจจากรายการน" class="level2">
+<h2 class="anchored" data-anchor-id="ผลงานทตองสง-ระบบตรวจงานอตโนมตตรวจจากรายการน">ผลงานที่ต้องส่ง (ระบบตรวจงานอัตโนมัติตรวจจากรายการนี้)</h2>
+<p>ระบบตรวจงานจะ clone repo <code>pm25-explorer-####</code> ของผู้เรียนที่ branch <code>main</code> วางไฟล์ตัวอย่างของรายวิชาไว้ที่ <code>data/sample/</code> แล้วตรวจตามตารางนี้ <strong>ชื่อไฟล์ ชื่อตาราง ชื่อ view และชื่อคอลัมน์ต้องตรงทุกตัวอักษร</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>สิ่งที่ตรวจ</th>
+<th>เกณฑ์ผ่าน</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>PR</td>
+<td>มี PR จาก branch <code>week05-wrangling</code> ที่ merge แล้ว และมีผู้ review อย่างน้อย 1 คน</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>src/load_duckdb.py</code></td>
+<td><code>python src/load_duckdb.py --sample</code> จบด้วย exit code 0 และรันซ้ำครั้งที่สองแล้วจำนวนแถวเท่าเดิม</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>view <code>daily_pm25</code></td>
+<td>มีใน <code>data/pm25.duckdb</code> หลังรันข้อ 2 คอลัมน์ตามลำดับ <code>station_id, date, pm25_mean, pm25_max, n_hours</code> (<code>date</code> เป็นชนิด <code>DATE</code>) ไม่มี <code>(station_id, date)</code> ซ้ำ และ <code>n_hours</code> อยู่ในช่วง 0–24</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>ค่าใน view</td>
+<td>จากไฟล์ตัวอย่างอย่างเดียวได้ 13,884 แถว และ <code>n_hours</code> ต้องเท่ากับ <code>COUNT(pm25)</code> ไม่ใช่ <code>COUNT(*)</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>ค่าที่ดึงเองแยกตาราง</td>
+<td>ระบบคัดลอก <code>data/sample/air4thai_sample.json</code> เป็น <code>data/raw/air4thai_20261118T000500.json</code> แล้วรันข้อ 2 อีกครั้ง: <code>measurements</code> ยังเป็น 333,216 แถว, ตาราง <code>aqi_latest</code> มีคอลัมน์ <code>station_id, ts, pm25, pm10, o3, co, no2, so2, fetched_at</code> จำนวน 178 แถว ทุกแถวมี <code>fetched_at = 2026-11-18 00:05:00</code> และไม่มีสถานีที่ <code>region</code> เป็น <code>NULL</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>notebooks/05_wrangling.ipynb</code></td>
+<td>มีไฟล์ รันได้ตั้งแต่ต้นจนจบ (Restart Kernel and Run All) และสร้าง <code>data/processed/daily_explore.parquet</code> ที่มีคอลัมน์ <code>station_id, province, region, date, pm25_mean, pm25_max, n_hours, complete, exceed_th, exceed_who</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><code>questions.md</code></td>
+<td>มีบรรทัด <code>EXPLORE_END = 2026-11-01</code> (หรือค่าที่ผู้เรียนเลือกพร้อมเหตุผล) และหัวข้อ <code>เกณฑ์ความครบถ้วนรายวัน</code> ที่ระบุค่า <code>n_hours &gt;=</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>ไฟล์ที่ไม่ควร commit</td>
+<td>ไม่มีไฟล์ใต้ <code>data/</code>, <code>*.duckdb</code>, <code>*.parquet</code> หรือ <code>.env</code> ใน repo</td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="สงทตองเตรยม" class="level2">
 <h2 class="anchored" data-anchor-id="สงทตองเตรยม">สิ่งที่ต้องเตรียม</h2>
 <ul>
-<li><code>data/pm25.duckdb</code> จากสัปดาห์ที่ 4 ที่มี <code>stations</code> (ทุกสถานีมี <code>region</code>) และ <code>measurements</code> ซึ่งรวมข้อมูลย้อนหลังจาก<a href="../../syllabus.html#sample-data">ไฟล์ตัวอย่างของรายวิชา</a>แล้ว (<code>python src/load_duckdb.py --sample</code>)</li>
-<li><code>questions.md</code> ที่ระบุช่วงสำรวจ 2563–2566 และช่วงทดสอบ 2567–2568</li>
-<li>ตรวจ: <code>python -c "import pandas, polars, duckdb; print(pandas.__version__, polars.__version__, duckdb.__version__)"</code></li>
+<li>งานสัปดาห์ที่ 3 merge แล้ว: <code>src/fetch_air4thai.py</code> และไฟล์ <code>data/raw/air4thai_*.json</code> ที่ดึงสะสมไว้ (ไม่มีก็ทำได้ ใช้ไฟล์ของรายวิชาแทน)</li>
+<li>งานสัปดาห์ที่ 4 merge แล้ว: <code>src/load_duckdb.py</code>, <code>src/province_region.csv</code> และ <code>notebooks/04_sql.ipynb</code></li>
+<li>ไฟล์ตัวอย่างของรายวิชาใน <code>data/sample/</code> ครบสามไฟล์ (<code>stations_sample.csv</code>, <code>pm25_hourly_sample.csv</code>, <code>air4thai_sample.json</code>) ถ้ายังไม่มี ดาวน์โหลดตาม<a href="../../syllabus.html#sample-data">ประมวลรายวิชา</a></li>
+<li>ตรวจสภาพแวดล้อม</li>
 </ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate dstoolbox</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">"import pandas, polars, duckdb, pyarrow; print(pandas.__version__, polars.__version__, duckdb.__version__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด: pandas 2.x หรือ 3.x, polars 1.x ขึ้นไป, duckdb 1.x (รายวิชาใช้ DuckDB 1.x ทั้งชั้น ไฟล์ <code>.duckdb</code> ที่สร้างด้วยรุ่นใหม่กว่าอาจเปิดด้วยรุ่นเก่าไม่ได้)</p>
 <blockquote class="blockquote">
-<p><strong>เวอร์ชัน DuckDB:</strong> ไฟล์ <code>.duckdb</code> ที่สร้างด้วย DuckDB เวอร์ชันใหม่อาจเปิดด้วยเวอร์ชันเก่าไม่ได้ ใช้สภาพแวดล้อม <code>dstoolbox</code> เดียวกันทั้ง script และ notebook</p>
+<p><strong>Windows:</strong> ถ้าข้อความภาษาไทยใน terminal เป็นตัวอักษรแปลกหรือเกิด <code>UnicodeEncodeError</code> ให้ตั้ง <code>$env:PYTHONUTF8=1</code> (PowerShell) ก่อนรัน script</p>
 </blockquote>
 <hr>
 </section>
 <section id="ขนท-1-สราง-branch" class="level2">
 <h2 class="anchored" data-anchor-id="ขนท-1-สราง-branch">ขั้นที่ 1: สร้าง branch</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch main</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> pull</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> week05-wrangling</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch main</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> pull</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> week05-wrangling</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="ขนท-2-เพม-view-daily_pm25-ใน-srcload_duckdb.py" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-2-เพม-view-daily_pm25-ใน-srcload_duckdb.py">ขั้นที่ 2: เพิ่ม view <code>daily_pm25</code> ใน <code>src/load_duckdb.py</code></h2>
-<p>เพิ่มค่าคงที่นี้ต่อจาก <code>SCHEMA</code></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>VIEWS <span class="op">=</span> <span class="st">"""</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE OR REPLACE VIEW daily_pm25 AS</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT station_id,</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">       CAST(ts AS DATE) AS date,        -- ts เป็นเวลาไทย จึงตัดวันตามเวลาไทย</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="st">       AVG(pm25)        AS pm25_mean,</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="st">       MAX(pm25)        AS pm25_max,</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">       COUNT(pm25)      AS n_hours</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="st">FROM measurements</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="st">GROUP BY station_id, CAST(ts AS DATE);</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>แล้วใน <code>main()</code> เพิ่มบรรทัดนี้ก่อนส่วน “สรุปและตรวจสอบ”</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>    con.execute(VIEWS)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(con.sql(<span class="st">"SELECT COUNT(*) AS n_days, AVG(n_hours) AS avg_hours FROM daily_pm25"</span>).df())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>รันและตรวจ</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> src/load_duckdb.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>view ถูกสร้างใหม่ทุกครั้งที่รัน (<code>CREATE OR REPLACE</code>) จึงยัง idempotent และไม่ต้องแก้อะไรเมื่อมีข้อมูลใหม่</p>
+<section id="ขนท-2-ตรวจฐานขอมลทไดจากสปดาหท-4" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-2-ตรวจฐานขอมลทไดจากสปดาหท-4">ขั้นที่ 2: ตรวจฐานข้อมูลที่ได้จากสัปดาห์ที่ 4</h2>
+<p>เริ่มจากสิ่งที่มีอยู่จริง รัน <code>load_duckdb.py</code> ของสัปดาห์ที่ 4 (ยังไม่แก้) แล้วจดตัวเลขทุกบรรทัด</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> src/load_duckdb.py <span class="at">--sample</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เทียบกับผลที่ได้จากไฟล์ของรายวิชา (ทดสอบเมื่อ ธ.ค. 2569) ตัวอย่างในใบงานสัปดาห์ที่ 4 (80 สถานี 3,504,000 แถว เริ่มปี 2020) มาจากข้อมูลชุดเดิม ไม่ต้องตรงกับตัวอย่างนั้น</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>data/raw/</code> มีอะไร</th>
+<th>ผลที่คาด</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ไม่มีไฟล์</td>
+<td><code>sample: 178 สถานี, 333216 แถว</code> · <code>n_rows 333216</code> · <code>ts_max 2026-11-17 23:00:00</code> · <code>แถวซ้ำ: 0 \| สถานีที่ยังไม่มีภาค: 0</code></td>
+</tr>
+<tr class="even">
+<td>เฉพาะ <code>air4thai_sample.json</code> ของรายวิชา (คัดลอกตามขั้นที่ 3)</td>
+<td><code>raw: 1 ไฟล์, 178 สถานี, 178 แถวค่าวัด</code> · <code>n_rows 333364</code> · <code>ts_max 2026-11-18</code> · <code>สถานีที่ยังไม่มีภาค: 27</code></td>
+</tr>
+<tr class="odd">
+<td>ไฟล์ที่ดึงเอง</td>
+<td><code>n_rows</code> มากกว่า 333,216 และ <code>ts_max</code> เป็นเวลาที่ดึงล่าสุด จำนวนสถานีที่ไม่มีภาคขึ้นกับว่าแก้ <code>province_region.csv</code> ในสัปดาห์ที่ 4 ไว้อย่างไร</td>
+</tr>
+</tbody>
+</table>
+<p>ตอบใน Markdown cell แรกของ <code>notebooks/05_wrangling.ipynb</code> (สร้างไฟล์ในขั้นที่ 3): ตัวเลขของตนเองเป็นเท่าไร และต่างจากแถวแรกของตาราง (ไฟล์ตัวอย่างอย่างเดียว) เพราะอะไร</p>
 </section>
-<section id="ขนท-3-ดงขอมลเขา-pandas-เฉพาะชวงสำรวจ" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-3-ดงขอมลเขา-pandas-เฉพาะชวงสำรวจ">ขั้นที่ 3: ดึงข้อมูลเข้า pandas (เฉพาะช่วงสำรวจ)</h2>
-<p>สร้าง <code>notebooks/05_wrangling.ipynb</code></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="st">"../data/pm25.duckdb"</span>, read_only<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>EXPLORE_END <span class="op">=</span> <span class="st">"2024-01-01"</span>        <span class="co"># ช่วงสำรวจ 2563–2566 ตาม questions.md</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> con.execute(<span class="st">"""</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT m.station_id, m.ts, m.pm25, m.pm10, s.region</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM measurements m JOIN stations s USING (station_id)</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE m.ts &lt; CAST(? AS TIMESTAMP)</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, [EXPLORE_END]).df()</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.shape)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>h.dtypes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ตอบใน Markdown cell: <code>ts</code> มีชนิดอะไร มี timezone กำกับหรือไม่ และหนึ่งแถวคืออะไร</p>
+<section id="ขนท-3-เทยบคาทดงเองกบไฟลตวอยาง-ใน-notebook" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-3-เทยบคาทดงเองกบไฟลตวอยาง-ใน-notebook">ขั้นที่ 3: เทียบค่าที่ดึงเองกับไฟล์ตัวอย่าง (ใน notebook)</h2>
+<p>ขั้นนี้ทำซ้ำการตรวจในเอกสารประกอบการสอนหัวข้อที่ 2 ด้วยตนเอง คัดลอกไฟล์ของรายวิชาเป็นไฟล์ raw หนึ่งไฟล์ (จำลองการดึงเมื่อ 18 พ.ย. 2569 เวลา 00:05) เพื่อให้ทุกคนมีข้อมูลที่ชนกับไฟล์ตัวอย่างแน่นอน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data/raw</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> data/sample/air4thai_sample.json data/raw/air4thai_20261118T000500.json</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># PowerShell: Copy-Item data\sample\air4thai_sample.json data\raw\air4thai_20261118T000500.json</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>สร้าง <code>notebooks/05_wrangling.ipynb</code> cell แรกเป็น Markdown (จุดประสงค์ของ notebook + คำตอบขั้นที่ 2) แล้วอ่านไฟล์ raw ทุกไฟล์ <strong>ด้วย Python ตรง ๆ ไม่ผ่านฐานข้อมูล</strong> เพราะฐานข้อมูลของสัปดาห์ที่ 4 อาจมีค่าที่ถูกแทนไปแล้ว</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path.cwd().parent <span class="cf">if</span> Path.cwd().name <span class="op">==</span> <span class="st">"notebooks"</span> <span class="cf">else</span> Path.cwd()   <span class="co"># รันจาก notebooks/ หรือ root ก็ได้</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>RAW_FILES <span class="op">=</span> (<span class="bu">sorted</span>((ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"raw"</span>).glob(<span class="st">"air4thai_*.json"</span>))         <span class="co"># ไฟล์ที่ดึงเอง (สัปดาห์ที่ 3)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> [ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"sample"</span> <span class="op">/</span> <span class="st">"air4thai_sample.json"</span>])          <span class="co"># + ไฟล์ของรายวิชา (มีเสมอ)</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_num(x):</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""แบบเดียวกับ load_duckdb.py: ค่าว่าง แปลงไม่ได้ หรือติดลบ ("-1" = ไม่มีค่า) → None"""</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        v <span class="op">=</span> <span class="bu">float</span>(x)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (<span class="pp">TypeError</span>, <span class="pp">ValueError</span>):</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> v <span class="cf">if</span> v <span class="op">&gt;=</span> <span class="dv">0</span> <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> RAW_FILES:</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> json.loads(f.read_bytes())[<span class="st">"stations"</span>]:</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        last <span class="op">=</span> s.get(<span class="st">"AQILast"</span>) <span class="kw">or</span> {}</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">"file"</span>: f.name, <span class="st">"station_id"</span>: s[<span class="st">"stationID"</span>], <span class="st">"station_type"</span>: s[<span class="st">"stationType"</span>],</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"area_th"</span>: s[<span class="st">"areaTH"</span>], <span class="st">"name_th"</span>: s[<span class="st">"nameTH"</span>],</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"ts"</span>: pd.to_datetime(<span class="ss">f"</span><span class="sc">{</span>last<span class="sc">.</span>get(<span class="st">'date'</span>)<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>last<span class="sc">.</span>get(<span class="st">'time'</span>)<span class="sc">}</span><span class="ss">"</span>, errors<span class="op">=</span><span class="st">"coerce"</span>),</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"pm25_latest"</span>: to_num((last.get(<span class="st">"PM25"</span>) <span class="kw">or</span> {}).get(<span class="st">"value"</span>))})</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(raw.shape)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>raw[raw[<span class="st">"file"</span>] <span class="op">==</span> <span class="st">"air4thai_sample.json"</span>][<span class="st">"ts"</span>].value_counts().sort_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด (เฉพาะไฟล์ของรายวิชา): 148 สถานีมี ts <code>2026-11-18 00:00</code> ที่เหลือกระจายตั้งแต่ <code>2026-10-02 16:00</code> ถึง <code>2026-11-17 23:00</code> รวม 30 สถานี</p>
+<p><strong>3.1 ค่าที่ดึงเองคือค่าอะไร</strong> เทียบกับค่ารายชั่วโมงและค่าเฉลี่ย 24 ชั่วโมงจากไฟล์ตัวอย่าง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> (pd.read_csv(ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"sample"</span> <span class="op">/</span> <span class="st">"pm25_hourly_sample.csv"</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                      dtype<span class="op">=</span>{<span class="st">"station_id"</span>: <span class="bu">str</span>}, parse_dates<span class="op">=</span>[<span class="st">"ts"</span>])</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>            .sort_values([<span class="st">"station_id"</span>, <span class="st">"ts"</span>]))</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>avg24 <span class="op">=</span> (hourly.set_index(<span class="st">"ts"</span>).groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>               .rolling(<span class="st">"24h"</span>).mean()                    <span class="co"># ชั่วโมง ts-23 ถึง ts (หน้าต่างตามเวลา ไม่ใช่ตามแถว)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>               .<span class="bu">round</span>(<span class="dv">1</span>).rename(<span class="st">"pm25_avg24"</span>).reset_index())</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span> <span class="op">=</span> (raw[raw[<span class="st">"file"</span>] <span class="op">==</span> <span class="st">"air4thai_sample.json"</span>]</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>         .merge(hourly[[<span class="st">"station_id"</span>, <span class="st">"ts"</span>, <span class="st">"pm25"</span>]], on<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>])</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>         .merge(avg24, on<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>]))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(<span class="bu">cmp</span>), <span class="st">"แถวที่ (station_id, ts) ชนกับไฟล์ตัวอย่าง"</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"เท่ากับค่ารายชั่วโมง:"</span>, np.isclose(<span class="bu">cmp</span>[<span class="st">"pm25_latest"</span>], <span class="bu">cmp</span>[<span class="st">"pm25"</span>]).<span class="bu">sum</span>())</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"เท่ากับค่าเฉลี่ย 24 ชม.:"</span>, np.isclose(<span class="bu">cmp</span>[<span class="st">"pm25_latest"</span>], <span class="bu">cmp</span>[<span class="st">"pm25_avg24"</span>]).<span class="bu">sum</span>())</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ต่างจากค่าเฉลี่ย 24 ชม. ไม่เกิน 0.1:"</span>, np.isclose(<span class="bu">cmp</span>[<span class="st">"pm25_latest"</span>], <span class="bu">cmp</span>[<span class="st">"pm25_avg24"</span>], atol<span class="op">=</span><span class="fl">0.1</span>).<span class="bu">sum</span>())</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span>[[<span class="st">"station_id"</span>, <span class="st">"ts"</span>, <span class="st">"pm25_latest"</span>, <span class="st">"pm25"</span>, <span class="st">"pm25_avg24"</span>]].sort_values(<span class="st">"ts"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด: 30 แถวที่ชนกัน เท่ากับค่ารายชั่วโมง <strong>1</strong> แถว เท่ากับค่าเฉลี่ย 24 ชม. <strong>26</strong> แถว และต่างไม่เกิน 0.1 รวม 28 แถว</p>
+<p><strong>3.2 ชื่อจังหวัดที่ JOIN กับ mapping ไม่ได้</strong> ใช้วิธีตัดข้อความแบบสัปดาห์ที่ 4</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>st_raw <span class="op">=</span> raw[raw[<span class="st">"file"</span>] <span class="op">==</span> <span class="st">"air4thai_sample.json"</span>].copy()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>st_raw[<span class="st">"province_w4"</span>] <span class="op">=</span> st_raw[<span class="st">"area_th"</span>].<span class="bu">str</span>.split(<span class="st">","</span>).<span class="bu">str</span>[<span class="op">-</span><span class="dv">1</span>].<span class="bu">str</span>.strip()   <span class="co"># วิธีของสัปดาห์ที่ 4</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>regions <span class="op">=</span> pd.read_csv(ROOT <span class="op">/</span> <span class="st">"src"</span> <span class="op">/</span> <span class="st">"province_region.csv"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>miss <span class="op">=</span> st_raw[<span class="op">~</span>st_raw[<span class="st">"province_w4"</span>].isin(regions[<span class="st">"province"</span>])]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(miss), <span class="st">"สถานีที่หาภาคไม่ได้"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>miss.groupby(<span class="st">"station_type"</span>)[<span class="st">"province_w4"</span>].unique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>[<span class="bu">hex</span>(<span class="bu">ord</span>(c)) <span class="cf">for</span> c <span class="kw">in</span> <span class="st">"กาฬสินธุ์"</span>][<span class="op">-</span><span class="dv">2</span>:], [<span class="bu">hex</span>(<span class="bu">ord</span>(c)) <span class="cf">for</span> c <span class="kw">in</span> miss.loc[miss[<span class="st">"province_w4"</span>].<span class="bu">str</span>.startswith(<span class="st">"กาฬ"</span>), <span class="st">"province_w4"</span>].iloc[<span class="dv">0</span>]][<span class="op">-</span><span class="dv">2</span>:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((st_raw[<span class="st">"name_th"</span>] <span class="op">!=</span> st_raw[<span class="st">"name_th"</span>].<span class="bu">str</span>.strip()).<span class="bu">sum</span>(), <span class="st">"ชื่อสถานีที่มีช่องว่างหัวหรือท้าย"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด (ถ้า <code>province_region.csv</code> มีเฉพาะชื่อจังหวัดที่สะกดถูก): 27 สถานี (BKK 20, GROUND 6, MOBILE 1) รหัสอักขระสองตัวท้ายของ “กาฬสินธุ์” สลับกัน และชื่อที่มีช่องว่างเกิน 29 สถานี ถ้าเพิ่มชื่อแบบต้นทาง (เช่น <code>จ.บึงกาฬ</code>) ลง CSV ไว้แล้วในสัปดาห์ที่ 4 จำนวนจะน้อยกว่านี้</p>
+<p>ตอบใน Markdown cell</p>
+<ol type="1">
+<li>30 แถวที่ ts เก่ากว่าเวลาที่ดึง มาจากสถานีแบบใด และทำไม <code>measurements</code> ของสัปดาห์ที่ 4 จึงเพิ่มแค่ 148 แถว</li>
+<li>หลักฐานใดบอกว่า <code>AQILast.PM25.value</code> เป็นค่าเฉลี่ย 24 ชั่วโมง และถ้าเก็บไว้ใน <code>measurements</code> ต่อไป ค่ารายวันของ Q1 จะผิดอย่างไร</li>
+<li>สาเหตุของสถานีที่หาภาคไม่ได้มีกี่แบบ แต่ละแบบแก้อย่างไร (เทียบกับหัวข้อที่ 2.3)</li>
+</ol>
 </section>
-<section id="ขนท-4-เปรยบเทยบคารายวนจาก-sql-กบ-pandas" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-4-เปรยบเทยบคารายวนจาก-sql-กบ-pandas">ขั้นที่ 4: เปรียบเทียบค่ารายวันจาก SQL กับ pandas</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># จาก view</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>d_sql <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM daily_pm25 WHERE date &lt; CAST(? AS DATE)"</span>, [EXPLORE_END]).df()</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># จาก pandas resample</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>d_pd <span class="op">=</span> (</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    h.set_index(<span class="st">"ts"</span>)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>     .groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>]</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>     .resample(<span class="st">"D"</span>)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>     .agg([<span class="st">"mean"</span>, <span class="st">"max"</span>, <span class="st">"count"</span>])</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>     .rename(columns<span class="op">=</span>{<span class="st">"mean"</span>: <span class="st">"pm25_mean"</span>, <span class="st">"max"</span>: <span class="st">"pm25_max"</span>, <span class="st">"count"</span>: <span class="st">"n_hours"</span>})</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>     .reset_index()</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>     .rename(columns<span class="op">=</span>{<span class="st">"ts"</span>: <span class="st">"date"</span>})</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(d_sql), <span class="bu">len</span>(d_pd))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ตรวจว่าค่าตรงกันในวันที่มีทั้งสองแบบ</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>d_sql[<span class="st">"date"</span>] <span class="op">=</span> pd.to_datetime(d_sql[<span class="st">"date"</span>])</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span> <span class="op">=</span> d_sql.merge(d_pd, on<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"date"</span>], suffixes<span class="op">=</span>(<span class="st">"_sql"</span>, <span class="st">"_pd"</span>))</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((<span class="bu">cmp</span>[<span class="st">"n_hours_sql"</span>] <span class="op">!=</span> <span class="bu">cmp</span>[<span class="st">"n_hours_pd"</span>]).<span class="bu">sum</span>(), <span class="st">"แถวที่ n_hours ไม่ตรงกัน"</span>)</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"วันที่มีใน pandas แต่ไม่มีใน SQL:"</span>, (d_pd[<span class="st">"n_hours"</span>] <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>อธิบายใน Markdown cell ว่าทำไมจำนวนแถวไม่เท่ากัน (ดูเอกสารประกอบการสอนหัวข้อที่ 5) และค่าตรงกันหรือไม่</p>
+<section id="ขนท-4-บนทกขอตกลงชวงสำรวจใน-questions.md-กอนดขอมลเพม" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-4-บนทกขอตกลงชวงสำรวจใน-questions.md-กอนดขอมลเพม">ขั้นที่ 4: บันทึกข้อตกลงช่วงสำรวจใน <code>questions.md</code> (ก่อนดูข้อมูลเพิ่ม)</h2>
+<p>ไฟล์ตัวอย่างปีนี้ครอบคลุม 1 ก.ย. – 17 พ.ย. 2569 เท่านั้น (ดูเอกสารประกอบการสอนหัวข้อที่ 3) ช่วง 2563–2566 ที่เขียนไว้ในสัปดาห์ที่ 2 และใช้ในข้อ 3 ของสัปดาห์ที่ 4 จึงไม่มีข้อมูล แก้บรรทัดช่วงข้อมูลใน <code>questions.md</code> เป็น</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ช่วงข้อมูลสำหรับสำรวจ: 1 ก.ย. – 31 ต.ค. 2569 (<span class="in">`EXPLORE_END = 2026-11-01`</span>) · ช่วงข้อมูลสำหรับทดสอบ: ตั้งแต่ 1 พ.ย. 2569</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; ปรับเมื่อ &lt;วันที่&gt; เพราะไฟล์ตัวอย่างของรายวิชามีข้อมูลเฉพาะ ก.ย.–พ.ย. 2569</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; ข้อจำกัด: ช่วงสำรวจเป็นฤดูฝน ข้อสรุปจากช่วงนี้ใช้กับฤดูฝนเท่านั้น</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; ค่าที่ดึงเอง (aqi_latest) เป็นค่าเฉลี่ยเคลื่อนที่ 24 ชม. ใช้ประกอบช่วงทดสอบเท่านั้น</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>commit แยกทันที เพื่อให้ประวัติ Git แสดงว่าตกลงช่วงเวลา <em>ก่อน</em> วิเคราะห์</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add questions.md</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"ปรับช่วงสำรวจให้ตรงกับไฟล์ตัวอย่าง (ก่อน 2026-11-01)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="ขนท-5-ดการกระจายของ-n_hours-และกำหนดเกณฑ" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-5-ดการกระจายของ-n_hours-และกำหนดเกณฑ">ขั้นที่ 5: ดูการกระจายของ <code>n_hours</code> และกำหนดเกณฑ์</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>d_sql[<span class="st">"n_hours"</span>].value_counts().sort_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># สัดส่วนวันที่ครบตามเกณฑ์ ต่อภาค</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>d_sql.merge(con.sql(<span class="st">"SELECT station_id, region FROM stations"</span>).df(), on<span class="op">=</span><span class="st">"station_id"</span>) <span class="op">\</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>     .assign(complete<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"n_hours"</span>] <span class="op">&gt;=</span> <span class="dv">18</span>) <span class="op">\</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>     .groupby(<span class="st">"region"</span>)[<span class="st">"complete"</span>].mean().<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ตัดสินใจเกณฑ์ความครบถ้วน (ค่าเริ่มต้น <code>&gt;= 18</code>) แล้วเขียนเหตุผลใน <code>questions.md</code> ใต้ Q1 เช่น</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**เกณฑ์ความครบถ้วนรายวัน:** n_hours &gt;= 18 (75%) ตัดสินใจเมื่อ &lt;วันที่&gt; ก่อนดูผลจำนวนวันเกินมาตรฐาน</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  วันที่ไม่ครบตามเกณฑ์จะไม่นับ และรายงานจำนวนที่ตัดออกแยกตามภาค</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="ขนท-5-ปรบ-srcload_duckdb.py-แลวสรางฐานขอมลใหม" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-5-ปรบ-srcload_duckdb.py-แลวสรางฐานขอมลใหม">ขั้นที่ 5: ปรับ <code>src/load_duckdb.py</code> แล้วสร้างฐานข้อมูลใหม่</h2>
+<p>แก้ script ของสัปดาห์ที่ 4 ให้เป็นฉบับด้านล่าง ส่วนที่เปลี่ยนมี comment ว่า “สัปดาห์ที่ 5” สรุปได้ดังนี้</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ส่วน</th>
+<th>เปลี่ยนอย่างไร</th>
+<th>แก้ปัญหาจากขั้นที่ 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>BKK_PROVINCE</code>, <code>PROVINCE_ALIASES</code>, <code>to_province()</code></td>
+<td>ใหม่</td>
+<td>27 สถานีที่หาภาคไม่ได้</td>
+</tr>
+<tr class="even">
+<td><code>read_raw()</code></td>
+<td>ใช้ <code>to_province()</code> ตัดช่องว่างชื่อ แปลง <code>fetched_at</code> เป็นเวลา</td>
+<td>ชื่อจังหวัด, ช่องว่าง, ความล่าช้า</td>
+</tr>
+<tr class="odd">
+<td><code>SCHEMA</code></td>
+<td>เพิ่มตาราง <code>aqi_latest</code> (มี <code>fetched_at</code>)</td>
+<td>ค่าเฉลี่ย 24 ชม. ไม่ปนกับค่ารายชั่วโมง</td>
+</tr>
+<tr class="even">
+<td><code>upsert()</code></td>
+<td>รับพารามิเตอร์ <code>table</code></td>
+<td>ใช้ฟังก์ชันเดียวกับทั้งสองตาราง</td>
+</tr>
+<tr class="odd">
+<td><code>VIEWS</code> + <code>con.execute(VIEWS)</code></td>
+<td>view <code>daily_pm25</code></td>
+<td>ค่ารายวัน (หัวข้อที่ 7)</td>
+</tr>
+<tr class="even">
+<td><code>main()</code></td>
+<td>raw → <code>aqi_latest</code> และพิมพ์สรุปรายวัน</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>ถ้า <code>STATION_KEYS</code> หรือการตัด <code>province</code> ของตนเองแก้ไว้ต่างจากใบงานสัปดาห์ที่ 4 ให้คงส่วนที่ตรงกับข้อมูลจริงของตนเองไว้ แล้วเพิ่มเฉพาะส่วนที่เปลี่ยน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""โหลดข้อมูลเข้า data/pm25.duckdb (สัปดาห์ที่ 4 ปรับในสัปดาห์ที่ 5)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">รัน:  python src/load_duckdb.py            # โหลดเฉพาะ data/raw/</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">      python src/load_duckdb.py --sample   # โหลดข้อมูลย้อนหลังจาก data/sample/ ด้วย</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">ตาราง</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co">  stations      1 แถว = 1 สถานี</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">  measurements  1 แถว = 1 สถานี x 1 ชั่วโมง  ค่ารายชั่วโมง (จากไฟล์ตัวอย่างของรายวิชา)</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co">  aqi_latest    1 แถว = 1 สถานี x 1 ts       ค่าล่าสุดจาก getNewAQI_JSON.php ที่ดึงเอง (สัปดาห์ที่ 3)</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">                PM2.5/PM10 เป็นค่าเฉลี่ยเคลื่อนที่ 24 ชม. ไม่ใช่ค่ารายชั่วโมง จึงแยกตาราง (สัปดาห์ที่ 5)</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co">  daily_pm25    view รายวันจาก measurements (สัปดาห์ที่ 5)</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> argparse</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="va">__file__</span>).resolve().parents[<span class="dv">1</span>]</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>RAW_DIR, SAMPLE_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"raw"</span>, ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"sample"</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>DB_PATH <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"pm25.duckdb"</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>REGION_CSV <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"src"</span> <span class="op">/</span> <span class="st">"province_region.csv"</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a><span class="co"># จับคู่ key จากตารางในสัปดาห์ที่ 3 -- แก้ให้ตรงกับ response จริง อย่าเชื่อค่าในเอกสาร</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>STATION_KEYS <span class="op">=</span> {<span class="st">"station_id"</span>: <span class="st">"stationID"</span>, <span class="st">"name_th"</span>: <span class="st">"nameTH"</span>, <span class="st">"name_en"</span>: <span class="st">"nameEN"</span>,</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>                <span class="st">"area_th"</span>: <span class="st">"areaTH"</span>, <span class="st">"lat"</span>: <span class="st">"lat"</span>, <span class="st">"lon"</span>: <span class="st">"long"</span>, <span class="st">"station_type"</span>: <span class="st">"stationType"</span>}</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>LAST_KEY, VALUE_KEY <span class="op">=</span> <span class="st">"AQILast"</span>, <span class="st">"value"</span>          <span class="co"># VALUE_KEY = ความเข้มข้น ไม่ใช่ค่า AQI</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>POLLUTANT_KEYS <span class="op">=</span> {<span class="st">"pm25"</span>: <span class="st">"PM25"</span>, <span class="st">"pm10"</span>: <span class="st">"PM10"</span>, <span class="st">"o3"</span>: <span class="st">"O3"</span>,</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"co"</span>: <span class="st">"CO"</span>, <span class="st">"no2"</span>: <span class="st">"NO2"</span>, <span class="st">"so2"</span>: <span class="st">"SO2"</span>}</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>M_COLS <span class="op">=</span> <span class="st">"station_id, ts, pm25, pm10, o3, co, no2, so2"</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a><span class="co"># สัปดาห์ที่ 5: ทำให้ชื่อจังหวัดจาก areaTH สะกดตรงกับ province_region.csv</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>BKK_PROVINCE <span class="op">=</span> <span class="st">"กรุงเทพฯ"</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>PROVINCE_ALIASES <span class="op">=</span> {</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ประจวบคิรีขันธ์"</span>: <span class="st">"ประจวบคีรีขันธ์"</span>,          <span class="co"># สะกดผิดในต้นทาง (ค -&gt; คี)</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"กาฬสินธ์ุ"</span>: <span class="st">"กาฬสินธุ์"</span>,            <span class="co"># ตาเห็นเหมือนกัน แต่พิมพ์การันต์ก่อนสระอุ</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>SCHEMA <span class="op">=</span> <span class="st">"""</span></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE IF NOT EXISTS stations (</span></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id VARCHAR PRIMARY KEY, name_th VARCHAR, name_en VARCHAR,</span></span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a><span class="st">    province VARCHAR, region VARCHAR, lat DOUBLE, lon DOUBLE, station_type VARCHAR);</span></span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE IF NOT EXISTS measurements (</span></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id VARCHAR, ts TIMESTAMP,</span></span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a><span class="st">    pm25 DOUBLE, pm10 DOUBLE, o3 DOUBLE, co DOUBLE, no2 DOUBLE, so2 DOUBLE,</span></span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a><span class="st">    PRIMARY KEY (station_id, ts));</span></span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE IF NOT EXISTS aqi_latest (</span></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id VARCHAR, ts TIMESTAMP,</span></span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a><span class="st">    pm25 DOUBLE, pm10 DOUBLE, o3 DOUBLE, co DOUBLE, no2 DOUBLE, so2 DOUBLE,</span></span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a><span class="st">    fetched_at TIMESTAMP,</span></span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a><span class="st">    PRIMARY KEY (station_id, ts));</span></span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span></span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a><span class="co"># view รายวัน (สัปดาห์ที่ 5) -- ts เป็นเวลาไทย CAST(ts AS DATE) จึงตัดวันตามเวลาไทย</span></span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>VIEWS <span class="op">=</span> <span class="st">"""</span></span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE OR REPLACE VIEW daily_pm25 AS</span></span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT station_id,</span></span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a><span class="st">       CAST(ts AS DATE) AS date,</span></span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a><span class="st">       AVG(pm25)        AS pm25_mean,      -- AVG ข้าม NULL</span></span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a><span class="st">       MAX(pm25)        AS pm25_max,</span></span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a><span class="st">       COUNT(pm25)      AS n_hours         -- นับเฉพาะชั่วโมงที่มีค่า ไม่ใช่ COUNT(*)</span></span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a><span class="st">FROM measurements</span></span>
+<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a><span class="st">GROUP BY station_id, CAST(ts AS DATE);</span></span>
+<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span></span>
+<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_num(x):</span>
+<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""แปลงเป็น float; ค่าว่าง แปลงไม่ได้ หรือติดลบ (รหัสค่าหาย) → None"""</span></span>
+<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb12-71"><a href="#cb12-71" aria-hidden="true" tabindex="-1"></a>        v <span class="op">=</span> <span class="bu">float</span>(x)</span>
+<span id="cb12-72"><a href="#cb12-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (<span class="pp">TypeError</span>, <span class="pp">ValueError</span>):</span>
+<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> v <span class="cf">if</span> v <span class="op">&gt;=</span> <span class="dv">0</span> <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-76"><a href="#cb12-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-77"><a href="#cb12-77" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_province(area, station_type):</span>
+<span id="cb12-78"><a href="#cb12-78" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""ชื่อจังหวัดจากข้อความพื้นที่ ให้สะกดตรงกับ province_region.csv (สัปดาห์ที่ 5)"""</span></span>
+<span id="cb12-79"><a href="#cb12-79" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> station_type <span class="op">==</span> <span class="st">"BKK"</span>:                  <span class="co"># เครือข่าย กทม. บางแห่งไม่มีจุลภาคใน areaTH</span></span>
+<span id="cb12-80"><a href="#cb12-80" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> BKK_PROVINCE</span>
+<span id="cb12-81"><a href="#cb12-81" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="bu">str</span>(area).split(<span class="st">","</span>)[<span class="op">-</span><span class="dv">1</span>].strip()       <span class="co"># จังหวัดอยู่หลังจุลภาคตัวสุดท้าย</span></span>
+<span id="cb12-82"><a href="#cb12-82" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> p.removeprefix(<span class="st">"จ."</span>).strip()           <span class="co"># "จ.บึงกาฬ" -&gt; "บึงกาฬ"</span></span>
+<span id="cb12-83"><a href="#cb12-83" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> PROVINCE_ALIASES.get(p, p)</span>
+<span id="cb12-84"><a href="#cb12-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-85"><a href="#cb12-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-86"><a href="#cb12-86" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_file(path: Path):</span>
+<span id="cb12-87"><a href="#cb12-87" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""แปลง raw JSON หนึ่งไฟล์ → (แถวสถานี, แถวค่าวัด)"""</span></span>
+<span id="cb12-88"><a href="#cb12-88" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> json.loads(path.read_bytes())</span>
+<span id="cb12-89"><a href="#cb12-89" aria-hidden="true" tabindex="-1"></a>    fetched_at <span class="op">=</span> path.stem.split(<span class="st">"_"</span>)[<span class="op">-</span><span class="dv">1</span>]              <span class="co"># เช่น 20261023T140500</span></span>
+<span id="cb12-90"><a href="#cb12-90" aria-hidden="true" tabindex="-1"></a>    st_rows, m_rows <span class="op">=</span> [], []</span>
+<span id="cb12-91"><a href="#cb12-91" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> data[<span class="st">"stations"</span>]:</span>
+<span id="cb12-92"><a href="#cb12-92" aria-hidden="true" tabindex="-1"></a>        st <span class="op">=</span> {col: s.get(key) <span class="cf">for</span> col, key <span class="kw">in</span> STATION_KEYS.items()}</span>
+<span id="cb12-93"><a href="#cb12-93" aria-hidden="true" tabindex="-1"></a>        last <span class="op">=</span> s.get(LAST_KEY) <span class="kw">or</span> {}</span>
+<span id="cb12-94"><a href="#cb12-94" aria-hidden="true" tabindex="-1"></a>        row <span class="op">=</span> {<span class="st">"station_id"</span>: st[<span class="st">"station_id"</span>], <span class="st">"fetched_at"</span>: fetched_at,</span>
+<span id="cb12-95"><a href="#cb12-95" aria-hidden="true" tabindex="-1"></a>               <span class="st">"ts_text"</span>: <span class="ss">f"</span><span class="sc">{</span>last<span class="sc">.</span>get(<span class="st">'date'</span>, <span class="st">''</span>)<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>last<span class="sc">.</span>get(<span class="st">'time'</span>, <span class="st">''</span>)<span class="sc">}</span><span class="ss">"</span>}</span>
+<span id="cb12-96"><a href="#cb12-96" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> col, key <span class="kw">in</span> POLLUTANT_KEYS.items():</span>
+<span id="cb12-97"><a href="#cb12-97" aria-hidden="true" tabindex="-1"></a>            p <span class="op">=</span> last.get(key)</span>
+<span id="cb12-98"><a href="#cb12-98" aria-hidden="true" tabindex="-1"></a>            row[col] <span class="op">=</span> to_num(p.get(VALUE_KEY)) <span class="cf">if</span> <span class="bu">isinstance</span>(p, <span class="bu">dict</span>) <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb12-99"><a href="#cb12-99" aria-hidden="true" tabindex="-1"></a>        st_rows.append(st)</span>
+<span id="cb12-100"><a href="#cb12-100" aria-hidden="true" tabindex="-1"></a>        m_rows.append(row)</span>
+<span id="cb12-101"><a href="#cb12-101" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> st_rows, m_rows</span>
+<span id="cb12-102"><a href="#cb12-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-103"><a href="#cb12-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-104"><a href="#cb12-104" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_raw():</span>
+<span id="cb12-105"><a href="#cb12-105" aria-hidden="true" tabindex="-1"></a>    files <span class="op">=</span> <span class="bu">sorted</span>(RAW_DIR.glob(<span class="st">"air4thai_*.json"</span>))    <span class="co"># เรียงตามเวลาที่ดึง</span></span>
+<span id="cb12-106"><a href="#cb12-106" aria-hidden="true" tabindex="-1"></a>    st_all, m_all <span class="op">=</span> [], []</span>
+<span id="cb12-107"><a href="#cb12-107" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> f <span class="kw">in</span> files:</span>
+<span id="cb12-108"><a href="#cb12-108" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb12-109"><a href="#cb12-109" aria-hidden="true" tabindex="-1"></a>            st, m <span class="op">=</span> parse_file(f)</span>
+<span id="cb12-110"><a href="#cb12-110" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> (<span class="pp">KeyError</span>, <span class="pp">ValueError</span>) <span class="im">as</span> e:</span>
+<span id="cb12-111"><a href="#cb12-111" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f"ข้าม </span><span class="sc">{</span>f<span class="sc">.</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-112"><a href="#cb12-112" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb12-113"><a href="#cb12-113" aria-hidden="true" tabindex="-1"></a>        st_all <span class="op">+=</span> st</span>
+<span id="cb12-114"><a href="#cb12-114" aria-hidden="true" tabindex="-1"></a>        m_all <span class="op">+=</span> m</span>
+<span id="cb12-115"><a href="#cb12-115" aria-hidden="true" tabindex="-1"></a>    st <span class="op">=</span> pd.DataFrame(st_all).drop_duplicates(<span class="st">"station_id"</span>, keep<span class="op">=</span><span class="st">"last"</span>)</span>
+<span id="cb12-116"><a href="#cb12-116" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> col <span class="kw">in</span> [<span class="st">"name_th"</span>, <span class="st">"name_en"</span>]:                  <span class="co"># สัปดาห์ที่ 5: ชื่อใน API มีช่องว่างท้าย</span></span>
+<span id="cb12-117"><a href="#cb12-117" aria-hidden="true" tabindex="-1"></a>        st[col] <span class="op">=</span> st[col].<span class="bu">str</span>.strip()</span>
+<span id="cb12-118"><a href="#cb12-118" aria-hidden="true" tabindex="-1"></a>    st[<span class="st">"province"</span>] <span class="op">=</span> [to_province(a, t) <span class="cf">for</span> a, t <span class="kw">in</span> <span class="bu">zip</span>(st[<span class="st">"area_th"</span>], st[<span class="st">"station_type"</span>])]</span>
+<span id="cb12-119"><a href="#cb12-119" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> pd.DataFrame(m_all)</span>
+<span id="cb12-120"><a href="#cb12-120" aria-hidden="true" tabindex="-1"></a>    m[<span class="st">"ts"</span>] <span class="op">=</span> pd.to_datetime(m[<span class="st">"ts_text"</span>], errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb12-121"><a href="#cb12-121" aria-hidden="true" tabindex="-1"></a>    m[<span class="st">"fetched_at"</span>] <span class="op">=</span> pd.to_datetime(m[<span class="st">"fetched_at"</span>], <span class="bu">format</span><span class="op">=</span><span class="st">"%Y%m</span><span class="sc">%d</span><span class="st">T%H%M%S"</span>)</span>
+<span id="cb12-122"><a href="#cb12-122" aria-hidden="true" tabindex="-1"></a>    bad <span class="op">=</span> m[<span class="st">"ts"</span>].isna().<span class="bu">sum</span>()</span>
+<span id="cb12-123"><a href="#cb12-123" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> bad:</span>
+<span id="cb12-124"><a href="#cb12-124" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"เตือน: แปลงเวลาไม่ได้ </span><span class="sc">{</span>bad<span class="sc">}</span><span class="ss"> แถว (ตัดทิ้ง)"</span>)</span>
+<span id="cb12-125"><a href="#cb12-125" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> m.dropna(subset<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>])</span>
+<span id="cb12-126"><a href="#cb12-126" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"raw: </span><span class="sc">{</span><span class="bu">len</span>(files)<span class="sc">}</span><span class="ss"> ไฟล์, </span><span class="sc">{</span><span class="bu">len</span>(st)<span class="sc">}</span><span class="ss"> สถานี, </span><span class="sc">{</span><span class="bu">len</span>(m)<span class="sc">}</span><span class="ss"> แถวค่าล่าสุด"</span>)</span>
+<span id="cb12-127"><a href="#cb12-127" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> st, m</span>
+<span id="cb12-128"><a href="#cb12-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-129"><a href="#cb12-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-130"><a href="#cb12-130" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> upsert(con, st: pd.DataFrame, m: pd.DataFrame, table: <span class="bu">str</span> <span class="op">=</span> <span class="st">"measurements"</span>):</span>
+<span id="cb12-131"><a href="#cb12-131" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""upsert stations และค่าวัดเข้า table ("measurements" หรือ "aqi_latest")"""</span></span>
+<span id="cb12-132"><a href="#cb12-132" aria-hidden="true" tabindex="-1"></a>    con.register(<span class="st">"new_st"</span>, st)</span>
+<span id="cb12-133"><a href="#cb12-133" aria-hidden="true" tabindex="-1"></a>    con.execute(<span class="st">"""</span></span>
+<span id="cb12-134"><a href="#cb12-134" aria-hidden="true" tabindex="-1"></a><span class="st">        INSERT OR REPLACE INTO stations</span></span>
+<span id="cb12-135"><a href="#cb12-135" aria-hidden="true" tabindex="-1"></a><span class="st">        SELECT station_id, name_th, name_en, province, CAST(NULL AS VARCHAR),</span></span>
+<span id="cb12-136"><a href="#cb12-136" aria-hidden="true" tabindex="-1"></a><span class="st">               TRY_CAST(lat AS DOUBLE), TRY_CAST(lon AS DOUBLE), station_type</span></span>
+<span id="cb12-137"><a href="#cb12-137" aria-hidden="true" tabindex="-1"></a><span class="st">        FROM new_st"""</span>)</span>
+<span id="cb12-138"><a href="#cb12-138" aria-hidden="true" tabindex="-1"></a>    cols <span class="op">=</span> M_COLS <span class="op">+</span> (<span class="st">", fetched_at"</span> <span class="cf">if</span> table <span class="op">==</span> <span class="st">"aqi_latest"</span> <span class="cf">else</span> <span class="st">""</span>)</span>
+<span id="cb12-139"><a href="#cb12-139" aria-hidden="true" tabindex="-1"></a>    con.register(<span class="st">"new_m"</span>, m)</span>
+<span id="cb12-140"><a href="#cb12-140" aria-hidden="true" tabindex="-1"></a>    con.execute(<span class="ss">f"""</span></span>
+<span id="cb12-141"><a href="#cb12-141" aria-hidden="true" tabindex="-1"></a><span class="ss">        INSERT OR REPLACE INTO </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>cols<span class="sc">}</span><span class="ss">)</span></span>
+<span id="cb12-142"><a href="#cb12-142" aria-hidden="true" tabindex="-1"></a><span class="ss">        SELECT </span><span class="sc">{</span>cols<span class="sc">}</span><span class="ss"> FROM new_m</span></span>
+<span id="cb12-143"><a href="#cb12-143" aria-hidden="true" tabindex="-1"></a><span class="ss">        QUALIFY ROW_NUMBER() OVER (PARTITION BY station_id, ts ORDER BY fetched_at DESC) = 1"""</span>)</span>
+<span id="cb12-144"><a href="#cb12-144" aria-hidden="true" tabindex="-1"></a>    con.unregister(<span class="st">"new_st"</span>)</span>
+<span id="cb12-145"><a href="#cb12-145" aria-hidden="true" tabindex="-1"></a>    con.unregister(<span class="st">"new_m"</span>)</span>
+<span id="cb12-146"><a href="#cb12-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-147"><a href="#cb12-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-148"><a href="#cb12-148" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb12-149"><a href="#cb12-149" aria-hidden="true" tabindex="-1"></a>    ap <span class="op">=</span> argparse.ArgumentParser()</span>
+<span id="cb12-150"><a href="#cb12-150" aria-hidden="true" tabindex="-1"></a>    ap.add_argument(<span class="st">"--sample"</span>, action<span class="op">=</span><span class="st">"store_true"</span>, <span class="bu">help</span><span class="op">=</span><span class="st">"โหลดไฟล์ตัวอย่างของรายวิชาด้วย"</span>)</span>
+<span id="cb12-151"><a href="#cb12-151" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> ap.parse_args()</span>
+<span id="cb12-152"><a href="#cb12-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-153"><a href="#cb12-153" aria-hidden="true" tabindex="-1"></a>    con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(DB_PATH))</span>
+<span id="cb12-154"><a href="#cb12-154" aria-hidden="true" tabindex="-1"></a>    con.execute(SCHEMA)</span>
+<span id="cb12-155"><a href="#cb12-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-156"><a href="#cb12-156" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> args.sample:                                     <span class="co"># ข้อมูลย้อนหลังรายชั่วโมง (โหลดก่อน raw)</span></span>
+<span id="cb12-157"><a href="#cb12-157" aria-hidden="true" tabindex="-1"></a>        st <span class="op">=</span> pd.read_csv(SAMPLE_DIR <span class="op">/</span> <span class="st">"stations_sample.csv"</span>, dtype<span class="op">=</span>{<span class="st">"station_id"</span>: <span class="bu">str</span>})</span>
+<span id="cb12-158"><a href="#cb12-158" aria-hidden="true" tabindex="-1"></a>        m <span class="op">=</span> pd.read_csv(SAMPLE_DIR <span class="op">/</span> <span class="st">"pm25_hourly_sample.csv"</span>,</span>
+<span id="cb12-159"><a href="#cb12-159" aria-hidden="true" tabindex="-1"></a>                        dtype<span class="op">=</span>{<span class="st">"station_id"</span>: <span class="bu">str</span>}, parse_dates<span class="op">=</span>[<span class="st">"ts"</span>])</span>
+<span id="cb12-160"><a href="#cb12-160" aria-hidden="true" tabindex="-1"></a>        upsert(con, st, m.assign(fetched_at<span class="op">=</span><span class="st">"00000000T000000"</span>))</span>
+<span id="cb12-161"><a href="#cb12-161" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"sample: </span><span class="sc">{</span><span class="bu">len</span>(st)<span class="sc">}</span><span class="ss"> สถานี, </span><span class="sc">{</span><span class="bu">len</span>(m)<span class="sc">}</span><span class="ss"> แถว"</span>)</span>
+<span id="cb12-162"><a href="#cb12-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-163"><a href="#cb12-163" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">any</span>(RAW_DIR.glob(<span class="st">"air4thai_*.json"</span>)):            <span class="co"># ค่าล่าสุดที่ดึงเอง → aqi_latest</span></span>
+<span id="cb12-164"><a href="#cb12-164" aria-hidden="true" tabindex="-1"></a>        upsert(con, <span class="op">*</span>read_raw(), table<span class="op">=</span><span class="st">"aqi_latest"</span>)</span>
+<span id="cb12-165"><a href="#cb12-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-166"><a href="#cb12-166" aria-hidden="true" tabindex="-1"></a>    <span class="co"># เติมภาคจาก mapping</span></span>
+<span id="cb12-167"><a href="#cb12-167" aria-hidden="true" tabindex="-1"></a>    con.register(<span class="st">"region_map"</span>, pd.read_csv(REGION_CSV))</span>
+<span id="cb12-168"><a href="#cb12-168" aria-hidden="true" tabindex="-1"></a>    con.execute(<span class="st">"""UPDATE stations SET region = r.region FROM region_map r</span></span>
+<span id="cb12-169"><a href="#cb12-169" aria-hidden="true" tabindex="-1"></a><span class="st">                   WHERE stations.province = r.province"""</span>)</span>
+<span id="cb12-170"><a href="#cb12-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-171"><a href="#cb12-171" aria-hidden="true" tabindex="-1"></a>    con.execute(VIEWS)                                  <span class="co"># สร้าง/แทน view ทุกครั้ง (idempotent)</span></span>
+<span id="cb12-172"><a href="#cb12-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-173"><a href="#cb12-173" aria-hidden="true" tabindex="-1"></a>    <span class="co"># สรุปและตรวจสอบ</span></span>
+<span id="cb12-174"><a href="#cb12-174" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(con.sql(<span class="st">"""SELECT COUNT(*) AS n_rows, COUNT(DISTINCT station_id) AS n_stations,</span></span>
+<span id="cb12-175"><a href="#cb12-175" aria-hidden="true" tabindex="-1"></a><span class="st">                            MIN(ts) AS ts_min, MAX(ts) AS ts_max FROM measurements"""</span>).df())</span>
+<span id="cb12-176"><a href="#cb12-176" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(con.sql(<span class="st">"""SELECT COUNT(*) AS n_station_days, ROUND(AVG(n_hours), 2) AS avg_hours,</span></span>
+<span id="cb12-177"><a href="#cb12-177" aria-hidden="true" tabindex="-1"></a><span class="st">                            COUNT(*) FILTER (WHERE n_hours &gt;= 18) AS n_complete</span></span>
+<span id="cb12-178"><a href="#cb12-178" aria-hidden="true" tabindex="-1"></a><span class="st">                     FROM daily_pm25"""</span>).df())</span>
+<span id="cb12-179"><a href="#cb12-179" aria-hidden="true" tabindex="-1"></a>    n_latest <span class="op">=</span> con.sql(<span class="st">"SELECT COUNT(*) FROM aqi_latest"</span>).fetchall()[<span class="dv">0</span>][<span class="dv">0</span>]</span>
+<span id="cb12-180"><a href="#cb12-180" aria-hidden="true" tabindex="-1"></a>    dup <span class="op">=</span> con.sql(<span class="st">"""SELECT COUNT(*) FROM (SELECT 1 FROM measurements</span></span>
+<span id="cb12-181"><a href="#cb12-181" aria-hidden="true" tabindex="-1"></a><span class="st">                     GROUP BY station_id, ts HAVING COUNT(*) &gt; 1)"""</span>).fetchall()[<span class="dv">0</span>][<span class="dv">0</span>]</span>
+<span id="cb12-182"><a href="#cb12-182" aria-hidden="true" tabindex="-1"></a>    no_region <span class="op">=</span> con.sql(<span class="st">"SELECT COUNT(*) FROM stations WHERE region IS NULL"</span>).fetchall()[<span class="dv">0</span>][<span class="dv">0</span>]</span>
+<span id="cb12-183"><a href="#cb12-183" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"aqi_latest: </span><span class="sc">{</span>n_latest<span class="sc">}</span><span class="ss"> แถว | แถวซ้ำ: </span><span class="sc">{</span>dup<span class="sc">}</span><span class="ss"> | สถานีที่ยังไม่มีภาค: </span><span class="sc">{</span>no_region<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-184"><a href="#cb12-184" aria-hidden="true" tabindex="-1"></a>    con.close()</span>
+<span id="cb12-185"><a href="#cb12-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-186"><a href="#cb12-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-187"><a href="#cb12-187" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb12-188"><a href="#cb12-188" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>อธิบายให้ได้ (เพื่อนจะถามใน review)</p>
+<ol type="1">
+<li>ทำไมใช้ <code>table="aqi_latest"</code> แทนการใส่ค่าที่ดึงเองลง <code>measurements</code> เหมือนสัปดาห์ที่ 4</li>
+<li>ทำไม key ของ alias “กาฬสินธุ์” ต้องเขียนเป็น <code>์ุ</code></li>
+<li><code>aqi_latest</code> ใช้ primary key <code>(station_id, ts)</code> ถ้าสถานีหยุดส่งข้อมูลแล้วเราดึงซ้ำทุกชั่วโมง ตารางจะเพิ่มแถวหรือไม่ และ <code>fetched_at</code> จะเป็นค่าของการดึงครั้งใด</li>
+<li>ทำไม view สร้างใหม่ทุกครั้ง (<code>CREATE OR REPLACE</code>) แต่ยัง idempotent</li>
+</ol>
+<p><strong>สร้างฐานข้อมูลใหม่จาก raw</strong> ฐานข้อมูลเดิมมีค่าเฉลี่ย 24 ชม. ปนอยู่ใน <code>measurements</code> และ <code>INSERT OR REPLACE</code> ไม่ลบให้ ปิด notebook ที่เปิดฐานข้อมูลอยู่ (หรือ restart kernel) แล้ว</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> data/pm25.duckdb                  <span class="co"># PowerShell: Remove-Item data\pm25.duckdb</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> src/load_duckdb.py <span class="at">--sample</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> src/load_duckdb.py <span class="at">--sample</span>   <span class="co"># รันซ้ำ ตัวเลขต้องเท่าเดิมทุกตัว</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด เมื่อ <code>data/raw/</code> มีเฉพาะไฟล์จากขั้นที่ 3</p>
+<pre class="text"><code>sample: 178 สถานี, 333216 แถว
+raw: 1 ไฟล์, 178 สถานี, 178 แถวค่าล่าสุด
+   n_rows  n_stations     ts_min              ts_max
+0  333216         178 2026-09-01 2026-11-17 23:00:00
+   n_station_days  avg_hours  n_complete
+0           13884      22.29       12889
+aqi_latest: 178 แถว | แถวซ้ำ: 0 | สถานีที่ยังไม่มีภาค: 0</code></pre>
+<p><code>measurements</code> กลับมาเป็น 333,216 แถว (ค่ารายชั่วโมงอย่างเดียว) และไม่มีสถานีใดเสียภาค ถ้า <code>data/raw/</code> ไม่มีไฟล์เลย จะไม่มีบรรทัด <code>raw:</code> และ <code>aqi_latest: 0 แถว</code> ส่วนตัวเลขอื่นเท่าเดิม ถ้ามีไฟล์ที่ดึงเอง <code>aqi_latest</code> จะมากกว่า 178 แถว แต่ <code>measurements</code> ต้องยังเป็น 333,216</p>
+<p>ถ้ายังมีสถานีที่ไม่มีภาค ให้หาชื่อที่ไม่ตรงด้วย anti-join ใน notebook แล้วเพิ่มใน <code>PROVINCE_ALIASES</code> (ไม่ใช่เพิ่มชื่อที่สะกดผิดลง CSV เพราะ CSV คือรายชื่อจังหวัดที่ถูกต้อง)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"pm25.duckdb"</span>), read_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(c.execute(<span class="st">"""SELECT s.station_type, s.province, COUNT(*) AS n</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="st">                   FROM stations s LEFT JOIN read_csv(?) r USING (province)</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="st">                   WHERE r.region IS NULL GROUP BY ALL ORDER BY n DESC"""</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>                [<span class="bu">str</span>(ROOT <span class="op">/</span> <span class="st">"src"</span> <span class="op">/</span> <span class="st">"province_region.csv"</span>)]).df())     <span class="co"># ต้องได้ตารางว่าง</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>c.close()                                                               <span class="co"># ปิดก่อนรัน script อีกครั้ง</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>กับฐานข้อมูลของสัปดาห์ที่ 4 (ก่อนแก้) query นี้ได้ 27 แถว เช่น <code>BKK | สวนเสรีไทย เขตบึงกุ่ม | 1</code></p>
+<p>ตรวจโครงสร้าง view และตารางใหม่</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">"import duckdb; c=duckdb.connect('data/pm25.duckdb', read_only=True); print(c.sql('DESCRIBE daily_pm25')); print(c.sql('SELECT MIN(fetched_at - ts) AS lag_min, MAX(fetched_at - ts) AS lag_max FROM aqi_latest'))"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ต้องเห็นห้าคอลัมน์ <code>station_id VARCHAR, date DATE, pm25_mean DOUBLE, pm25_max DOUBLE, n_hours BIGINT</code> และความล่าช้าตั้งแต่ <code>00:05:00</code> ถึง <code>46 days 08:05:00</code></p>
+<p>commit ขั้นนี้</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add src/load_duckdb.py</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"แยกค่าที่ดึงเองเป็น aqi_latest แก้ชื่อจังหวัด และเพิ่ม view daily_pm25"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="ขนท-6-เปดฐานขอมลใน-notebook-และดงขอมลชวงสำรวจ" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-6-เปดฐานขอมลใน-notebook-และดงขอมลชวงสำรวจ">ขั้นที่ 6: เปิดฐานข้อมูลใน notebook และดึงข้อมูลช่วงสำรวจ</h2>
+<p>ทำต่อใน <code>notebooks/05_wrangling.ipynb</code> เพิ่ม Markdown cell หัวข้อ “ข้อมูลรายชั่วโมงช่วงสำรวจ” พร้อมข้อตกลงช่วงสำรวจ แล้ว</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>DB <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"pm25.duckdb"</span>                 <span class="co"># ROOT กำหนดไว้แล้วในขั้นที่ 3</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>EXPLORE_END <span class="op">=</span> <span class="st">"2026-11-01"</span>        <span class="co"># ช่วงสำรวจ: ก่อนวันนี้ (ตาม questions.md)</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>MIN_HOURS <span class="op">=</span> <span class="dv">18</span>                    <span class="co"># เกณฑ์ความครบถ้วน (ยืนยันในขั้นที่ 8)</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(DB), read_only<span class="op">=</span><span class="va">True</span>)      <span class="co"># read_only: ไม่ชนกับ script ที่อาจรันอยู่</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ดึงข้อมูลรายชั่วโมงช่วงสำรวจพร้อมภาค</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> con.execute(<span class="st">"""</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT m.station_id, m.ts, m.pm25, m.pm10, s.region</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM measurements m JOIN stations s USING (station_id)</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE m.ts &lt; CAST(? AS TIMESTAMP)</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="st">    ORDER BY m.station_id, m.ts</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, [EXPLORE_END]).df()</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.shape)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h[<span class="st">"ts"</span>].<span class="bu">min</span>(), <span class="st">"→"</span>, h[<span class="st">"ts"</span>].<span class="bu">max</span>())</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>h.dtypes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาดจากไฟล์ตัวอย่าง: <code>(260592, 5)</code> และช่วง <code>2026-09-01 00:00:00 → 2026-10-31 23:00:00</code></p>
+<p>ตอบใน Markdown cell</p>
+<ol type="1">
+<li><code>ts</code> มีชนิดอะไร มี timezone กำกับหรือไม่</li>
+<li>หนึ่งแถวของ <code>h</code> คืออะไร</li>
+<li>ทำไมจึงกรองช่วงเวลาและ JOIN ใน SQL แทนการดึงทั้งตารางมาทำใน pandas</li>
+</ol>
+</section>
+<section id="ขนท-7-เปรยบเทยบคารายวนจาก-sql-กบ-pandas" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-7-เปรยบเทยบคารายวนจาก-sql-กบ-pandas">ขั้นที่ 7: เปรียบเทียบค่ารายวันจาก SQL กับ pandas</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># จาก view (นิยามของ pipeline)</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>d_sql <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM daily_pm25 WHERE date &lt; CAST(? AS DATE)"</span>, [EXPLORE_END]).df()</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>d_sql[<span class="st">"date"</span>] <span class="op">=</span> pd.to_datetime(d_sql[<span class="st">"date"</span>])          <span class="co"># pandas 2 ได้ object, pandas 3 ได้ datetime64</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"># จาก pandas resample</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>d_pd <span class="op">=</span> (</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    h.set_index(<span class="st">"ts"</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>     .groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>]</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>     .resample(<span class="st">"D"</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>     .agg([<span class="st">"mean"</span>, <span class="st">"max"</span>, <span class="st">"count"</span>])</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>     .rename(columns<span class="op">=</span>{<span class="st">"mean"</span>: <span class="st">"pm25_mean"</span>, <span class="st">"max"</span>: <span class="st">"pm25_max"</span>, <span class="st">"count"</span>: <span class="st">"n_hours"</span>})</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>     .reset_index()</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>     .rename(columns<span class="op">=</span>{<span class="st">"ts"</span>: <span class="st">"date"</span>})</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(d_sql), <span class="bu">len</span>(d_pd))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span> <span class="op">=</span> d_sql.merge(d_pd, on<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"date"</span>], suffixes<span class="op">=</span>(<span class="st">"_sql"</span>, <span class="st">"_pd"</span>))</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"แถวที่จับคู่ได้:"</span>, <span class="bu">len</span>(<span class="bu">cmp</span>))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"n_hours ไม่ตรงกัน:"</span>, (<span class="bu">cmp</span>[<span class="st">"n_hours_sql"</span>] <span class="op">!=</span> <span class="bu">cmp</span>[<span class="st">"n_hours_pd"</span>]).<span class="bu">sum</span>(), <span class="st">"แถว"</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"pm25_mean ต่างกันมากที่สุด:"</span>, (<span class="bu">cmp</span>[<span class="st">"pm25_mean_sql"</span>] <span class="op">-</span> <span class="bu">cmp</span>[<span class="st">"pm25_mean_pd"</span>]).<span class="bu">abs</span>().<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด: ทั้งสองวิธีได้ 10,858 แถว ค่า <code>n_hours</code> ตรงกันทุกแถว และ <code>pm25_mean</code> ต่างกันไม่เกินระดับ <code>1e-14</code> (ความคลาดเคลื่อนของการคำนวณทศนิยม)</p>
+<p><strong>ทดลอง: ถ้าแถวหายไปทั้งแถว</strong> ไฟล์ตัวอย่างมีแถวครบทุกชั่วโมง จำนวนแถวจึงเท่ากัน จำลองกรณี API ไม่ส่งแถวมาเลย โดยลบแถวของสถานี <code>02t</code> สามวัน แล้วนับใหม่ด้วยสองวิธี</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> h[<span class="op">~</span>((h[<span class="st">"station_id"</span>] <span class="op">==</span> <span class="st">"02t"</span>) <span class="op">&amp;</span> (h[<span class="st">"ts"</span>] <span class="op">&gt;=</span> <span class="st">"2026-09-10"</span>) <span class="op">&amp;</span> (h[<span class="st">"ts"</span>] <span class="op">&lt;</span> <span class="st">"2026-09-13"</span>))]</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>n_sql <span class="op">=</span> duckdb.sql(<span class="st">"""SELECT COUNT(*) FROM</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="st">                      (SELECT station_id, CAST(ts AS DATE) FROM gap GROUP BY ALL)"""</span>).fetchall()[<span class="dv">0</span>][<span class="dv">0</span>]</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>n_pd <span class="op">=</span> <span class="bu">len</span>(gap.set_index(<span class="st">"ts"</span>).groupby(<span class="st">"station_id"</span>)[<span class="st">"pm25"</span>].resample(<span class="st">"D"</span>).count())</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(n_sql, n_pd)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด: <code>10855 10858</code> อธิบายใน Markdown cell ว่าทำไมต่างกัน 3 แถว และวิธีใดเหมาะกับการนับ “วันที่ไม่มีข้อมูล” (สังเกตว่า <code>duckdb.sql</code> query DataFrame <code>gap</code> ได้โดยตรง)</p>
+</section>
+<section id="ขนท-8-ดการกระจายของ-n_hours-แลวกำหนดเกณฑ" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-8-ดการกระจายของ-n_hours-แลวกำหนดเกณฑ">ขั้นที่ 8: ดูการกระจายของ <code>n_hours</code> แล้วกำหนดเกณฑ์</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>d_sql[<span class="st">"n_hours"</span>].value_counts().sort_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>st <span class="op">=</span> con.sql(<span class="st">"SELECT station_id, station_type, region FROM stations"</span>).df()</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>comp <span class="op">=</span> (d_sql.merge(st, on<span class="op">=</span><span class="st">"station_id"</span>, how<span class="op">=</span><span class="st">"left"</span>, validate<span class="op">=</span><span class="st">"many_to_one"</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>             .assign(complete<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"n_hours"</span>] <span class="op">&gt;=</span> MIN_HOURS))</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>comp.groupby(<span class="st">"region"</span>)[<span class="st">"complete"</span>].mean().<span class="bu">round</span>(<span class="dv">3</span>).sort_values()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>comp.groupby(<span class="st">"station_type"</span>)[<span class="st">"complete"</span>].mean().<span class="bu">round</span>(<span class="dv">3</span>)     <span class="co"># BKK / GROUND / MOBILE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาดจากไฟล์ตัวอย่าง: ภาคตะวันตก 0.578 และภาคเหนือ 0.739 ต่ำกว่าภาคอื่นชัดเจน และสถานี MOBILE ครบตามเกณฑ์น้อยมาก</p>
+<p>ตัดสินใจเกณฑ์ความครบถ้วน (ค่าเริ่มต้นของรายวิชา <code>n_hours &gt;= 18</code>) แล้วเพิ่มหัวข้อนี้ใน <code>questions.md</code> ใต้ Q1 <strong>ก่อน</strong> ทำขั้นที่ 9</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">#### เกณฑ์ความครบถ้วนรายวัน</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`n_hours &gt;= 18`</span> (75% ของ 24 ชั่วโมง) ตัดสินใจเมื่อ &lt;วันที่&gt; ก่อนดูผลจำนวนวันเกินมาตรฐาน</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>วันที่ไม่ครบตามเกณฑ์ไม่นับ และรายงานจำนวนที่ตัดออกแยกตามภาค</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ข้อสังเกต: ภาคเหนือและภาคตะวันตกมีวันที่ไม่ครบมากกว่าภาคอื่น (ดู notebooks/05_wrangling.ipynb)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add questions.md</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"กำหนดเกณฑ์ความครบถ้วนรายวัน n_hours &gt;= 18 ก่อนสรุปผล"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <blockquote class="blockquote">
-<p>กำหนดเกณฑ์ <strong>ก่อน</strong> คำนวณจำนวนวันเกินมาตรฐาน ถ้าเปลี่ยนเกณฑ์ภายหลัง ต้องบันทึกเหตุผลและ commit แยก</p>
+<p>ถ้าเปลี่ยนเกณฑ์ภายหลัง ต้องบันทึกเหตุผลและ commit แยก ห้ามแก้ทับเงียบ ๆ</p>
 </blockquote>
 </section>
-<section id="ขนท-6-สราง-tidy-dataframe-รายวน" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-6-สราง-tidy-dataframe-รายวน">ขั้นที่ 6: สร้าง tidy dataframe รายวัน</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> con.execute(<span class="st">"""</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT d.station_id, s.province, s.region, d.date,</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">           d.pm25_mean, d.pm25_max, d.n_hours,</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18                         AS complete,</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18 AND d.pm25_mean &gt; 37.5  AS exceed_th,</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="st">           d.n_hours &gt;= 18 AND d.pm25_mean &gt; 15    AS exceed_who</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="st">    FROM daily_pm25 d JOIN stations s USING (station_id)</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE d.date &lt; CAST(? AS DATE)</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="st">    ORDER BY d.station_id, d.date</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, [EXPLORE_END]).df()</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"date"</span>] <span class="op">=</span> pd.to_datetime(daily[<span class="st">"date"</span>])</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"year"</span>] <span class="op">=</span> daily[<span class="st">"date"</span>].dt.year</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"month"</span>] <span class="op">=</span> daily[<span class="st">"date"</span>].dt.month</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>daily.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>ตรวจว่า tidy: หนึ่งแถวคือหนึ่งสถานี-หนึ่งวัน และไม่มีแถวซ้ำ</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> daily.duplicated([<span class="st">"station_id"</span>, <span class="st">"date"</span>]).<span class="bu">any</span>()</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>daily.shape, daily[<span class="st">"station_id"</span>].nunique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>สรุปเบื้องต้นสำหรับ Q1 (ช่วงสำรวจ) ด้วย <code>pivot_table</code></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pd.pivot_table(daily[daily[<span class="st">"complete"</span>]], index<span class="op">=</span><span class="st">"region"</span>, columns<span class="op">=</span><span class="st">"year"</span>,</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>               values<span class="op">=</span><span class="st">"exceed_th"</span>, aggfunc<span class="op">=</span><span class="st">"sum"</span>)       <span class="co"># จำนวนสถานี-วันที่เกินมาตรฐานไทย</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>เขียน Markdown cell ตีความด้วยถ้อยคำที่ตรงกับหลักฐาน (“ข้อมูลช่วงสำรวจบ่งชี้ว่า…”) และสังเกตว่าตัวเลขนี้เป็น <em>สถานี-วัน</em> ภาคที่มีสถานีมากย่อมมีค่ามากกว่า ควรหารด้วยอะไร</p>
+<section id="ขนท-9-สราง-tidy-dataframe-รายวน" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-9-สราง-tidy-dataframe-รายวน">ขั้นที่ 9: สร้าง tidy dataframe รายวัน</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> con.execute(<span class="ss">f"""</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="ss">    SELECT d.station_id, s.province, s.region, d.date,</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="ss">           d.pm25_mean, d.pm25_max, d.n_hours,</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="ss">           d.n_hours &gt;= </span><span class="sc">{</span>MIN_HOURS<span class="sc">}</span><span class="ss">                         AS complete,</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="ss">           d.n_hours &gt;= </span><span class="sc">{</span>MIN_HOURS<span class="sc">}</span><span class="ss"> AND d.pm25_mean &gt; 37.5  AS exceed_th,    -- มาตรฐานไทย 24 ชม.</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="ss">           d.n_hours &gt;= </span><span class="sc">{</span>MIN_HOURS<span class="sc">}</span><span class="ss"> AND d.pm25_mean &gt; 15    AS exceed_who    -- ค่าแนะนำ WHO 2021</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="ss">    FROM daily_pm25 d JOIN stations s USING (station_id)</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="ss">    WHERE d.date &lt; CAST(? AS DATE)</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="ss">    ORDER BY d.station_id, d.date</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="ss">"""</span>, [EXPLORE_END]).df()</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"date"</span>] <span class="op">=</span> pd.to_datetime(daily[<span class="st">"date"</span>])</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>daily.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote class="blockquote">
+<p><code>MIN_HOURS</code> เป็นค่าคงที่ที่เรากำหนดเองในขั้นที่ 6 จึงใส่ด้วย f-string ได้ ส่วน <code>EXPLORE_END</code> ใช้ <code>?</code> ตามหลักของสัปดาห์ที่ 4 (ค่าที่อาจมาจากภายนอกห้ามต่อ string)</p>
+</blockquote>
+<p>ตรวจว่า tidy และการ JOIN ไม่ทำให้แถวเพิ่มหรือหาย</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> daily.duplicated([<span class="st">"station_id"</span>, <span class="st">"date"</span>]).<span class="bu">any</span>(), <span class="st">"มี (station_id, date) ซ้ำ"</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(daily) <span class="op">==</span> <span class="bu">len</span>(d_sql), <span class="st">"JOIN กับ stations ทำให้จำนวนแถวเปลี่ยน"</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> daily[<span class="st">"n_hours"</span>].between(<span class="dv">0</span>, <span class="dv">24</span>).<span class="bu">all</span>()</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(daily.shape, daily[<span class="st">"station_id"</span>].nunique(), <span class="st">"สถานี"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เขียน Markdown cell: “<code>daily</code>: 1 แถว = 1 สถานี × 1 วัน (เวลาไทย) ช่วงสำรวจ” พร้อมคำอธิบายคอลัมน์ <code>complete</code>, <code>exceed_th</code>, <code>exceed_who</code></p>
 </section>
-<section id="ขนท-7-แปลงรป-wide-long-และเวลาของวน" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-7-แปลงรป-wide-long-และเวลาของวน">ขั้นที่ 7: แปลงรูป wide ↔︎ long และเวลาของวัน</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># wide → long สำหรับเปรียบเทียบ pm25 กับ pm10</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">long</span> <span class="op">=</span> h.melt(id_vars<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>, <span class="st">"region"</span>], value_vars<span class="op">=</span>[<span class="st">"pm25"</span>, <span class="st">"pm10"</span>],</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>              var_name<span class="op">=</span><span class="st">"pollutant"</span>, value_name<span class="op">=</span><span class="st">"value"</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">long</span>.groupby(<span class="st">"pollutant"</span>)[<span class="st">"value"</span>].describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># โปรไฟล์รายชั่วโมงของวัน (ตอบคำถามแนว "ชั่วโมงใดสูงสุด")</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>h[<span class="st">"hour"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.hour</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>h[<span class="st">"month"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.month</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>prof <span class="op">=</span> (h[h[<span class="st">"month"</span>].isin([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>])]</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        .pivot_table(index<span class="op">=</span><span class="st">"hour"</span>, columns<span class="op">=</span><span class="st">"region"</span>, values<span class="op">=</span><span class="st">"pm25"</span>, aggfunc<span class="op">=</span><span class="st">"mean"</span>)</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">round</span>(<span class="dv">1</span>))</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>prof</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># timezone: ตรวจความเข้าใจ</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> h[<span class="st">"ts"</span>].head(<span class="dv">3</span>).dt.tz_localize(<span class="st">"Asia/Bangkok"</span>)</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"bkk"</span>: x, <span class="st">"utc"</span>: x.dt.tz_convert(<span class="st">"UTC"</span>)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="ขนท-10-สรปเบองตนสำหรบ-q1-ชวงสำรวจ" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-10-สรปเบองตนสำหรบ-q1-ชวงสำรวจ">ขั้นที่ 10: สรุปเบื้องต้นสำหรับ Q1 (ช่วงสำรวจ)</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> daily[daily[<span class="st">"complete"</span>]]</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>q1 <span class="op">=</span> (c.groupby(<span class="st">"region"</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>       .agg(n_stations<span class="op">=</span>(<span class="st">"station_id"</span>, <span class="st">"nunique"</span>),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>            n_days<span class="op">=</span>(<span class="st">"date"</span>, <span class="st">"size"</span>),</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>            days_th<span class="op">=</span>(<span class="st">"exceed_th"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>            days_who<span class="op">=</span>(<span class="st">"exceed_who"</span>, <span class="st">"sum"</span>))</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>       .assign(prop_th<span class="op">=</span><span class="kw">lambda</span> d: (d[<span class="st">"days_th"</span>] <span class="op">/</span> d[<span class="st">"n_days"</span>]).<span class="bu">round</span>(<span class="dv">4</span>),</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>               prop_who<span class="op">=</span><span class="kw">lambda</span> d: (d[<span class="st">"days_who"</span>] <span class="op">/</span> d[<span class="st">"n_days"</span>]).<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>       .sort_values(<span class="st">"prop_who"</span>, ascending<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>q1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># วันที่ถูกตัดออกเพราะไม่ครบ แยกภาค (ต้องรายงานคู่กันเสมอ)</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>daily.groupby(<span class="st">"region"</span>).agg(n_days<span class="op">=</span>(<span class="st">"date"</span>, <span class="st">"size"</span>), n_excluded<span class="op">=</span>(<span class="st">"complete"</span>, <span class="kw">lambda</span> s: (<span class="op">~</span>s).<span class="bu">sum</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># แยกเดือน: สัดส่วนวันที่เกิน WHO 15 µg/m³</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">"month"</span>] <span class="op">=</span> daily[<span class="st">"date"</span>].dt.month</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>pd.pivot_table(c.assign(month<span class="op">=</span>c[<span class="st">"date"</span>].dt.month), index<span class="op">=</span><span class="st">"region"</span>, columns<span class="op">=</span><span class="st">"month"</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>               values<span class="op">=</span><span class="st">"exceed_who"</span>, aggfunc<span class="op">=</span><span class="st">"mean"</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เขียน Markdown cell ตีความ 4–6 ประโยค ให้ครอบคลุม</p>
+<ol type="1">
+<li>หน่วยนับคือสถานี-วัน ทำไมต้องดูสัดส่วนไม่ใช่จำนวน</li>
+<li>ตัวชี้วัดใด (37.5 หรือ 15) แยกภาคได้ในช่วงสำรวจ และเพราะอะไร</li>
+<li>จำนวนสถานีของแต่ละภาค (ภาคตะวันตกมี 4 สถานี) มีผลต่อความน่าเชื่อถืออย่างไร</li>
+<li>ผลนี้สนับสนุน ขัดแย้ง หรือยังตอบข้อสันนิษฐาน Q1 ไม่ได้ เพราะอะไร</li>
+</ol>
+<p>ใช้ถ้อยคำตามหลักของสัปดาห์ที่ 2 (“ข้อมูลช่วงสำรวจบ่งชี้ว่า…”) ไม่ใช่ “พิสูจน์ว่า…”</p>
 </section>
-<section id="ขนท-8-เสรม-ทำคารายวนดวย-polars-แลวเทยบเวลา" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-8-เสรม-ทำคารายวนดวย-polars-แลวเทยบเวลา">ขั้นที่ 8 (เสริม): ทำค่ารายวันด้วย Polars แล้วเทียบเวลา</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>hp <span class="op">=</span> con.sql(<span class="ss">f"SELECT station_id, ts, pm25 FROM measurements "</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>             <span class="ss">f"WHERE ts &lt; TIMESTAMP '</span><span class="sc">{</span>EXPLORE_END<span class="sc">}</span><span class="ss">'"</span>).pl()     <span class="co"># ค่าคงที่ของเราเอง ใช้ f-string ได้</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>d_pl <span class="op">=</span> (hp.group_by(<span class="st">"station_id"</span>, pl.col(<span class="st">"ts"</span>).dt.date().alias(<span class="st">"date"</span>))</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>          .agg(pl.col(<span class="st">"pm25"</span>).mean().alias(<span class="st">"pm25_mean"</span>),</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>               pl.col(<span class="st">"pm25"</span>).<span class="bu">max</span>().alias(<span class="st">"pm25_max"</span>),</span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>               pl.col(<span class="st">"pm25"</span>).count().alias(<span class="st">"n_hours"</span>)))</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"polars"</span>, <span class="bu">round</span>(time.perf_counter() <span class="op">-</span> t0, <span class="dv">3</span>), <span class="st">"s"</span>, d_pl.shape)</span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> h.groupby([<span class="st">"station_id"</span>, h[<span class="st">"ts"</span>].dt.date])[<span class="st">"pm25"</span>].agg([<span class="st">"mean"</span>, <span class="st">"max"</span>, <span class="st">"count"</span>])</span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"pandas"</span>, <span class="bu">round</span>(time.perf_counter() <span class="op">-</span> t0, <span class="dv">3</span>), <span class="st">"s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>บันทึกผลเทียบเวลาและความรู้สึกในการเขียนโค้ดแต่ละแบบ 2–3 บรรทัด</p>
+<section id="ขนท-11-แปลงรป-wide-long-และโปรไฟลรายชวโมง" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-11-แปลงรป-wide-long-และโปรไฟลรายชวโมง">ขั้นที่ 11: แปลงรูป wide ↔︎ long และโปรไฟล์รายชั่วโมง</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># wide → long สำหรับเปรียบเทียบ pm25 กับ pm10</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="bu">long</span> <span class="op">=</span> h.melt(id_vars<span class="op">=</span>[<span class="st">"station_id"</span>, <span class="st">"ts"</span>, <span class="st">"region"</span>], value_vars<span class="op">=</span>[<span class="st">"pm25"</span>, <span class="st">"pm10"</span>],</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>              var_name<span class="op">=</span><span class="st">"pollutant"</span>, value_name<span class="op">=</span><span class="st">"value"</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.shape, <span class="st">"→"</span>, <span class="bu">long</span>.shape)                    <span class="co"># จำนวนแถวเป็นสองเท่า</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="bu">long</span>.groupby(<span class="st">"pollutant"</span>)[<span class="st">"value"</span>].describe().<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># โปรไฟล์รายชั่วโมงของวัน: ชั่วโมงใดสูงที่สุดในแต่ละภาค</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>h[<span class="st">"hour"</span>] <span class="op">=</span> h[<span class="st">"ts"</span>].dt.hour</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>prof <span class="op">=</span> h.pivot_table(index<span class="op">=</span><span class="st">"hour"</span>, columns<span class="op">=</span><span class="st">"region"</span>, values<span class="op">=</span><span class="st">"pm25"</span>, aggfunc<span class="op">=</span><span class="st">"mean"</span>).<span class="bu">round</span>(<span class="dv">1</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>prof</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>prof.idxmax()          <span class="co"># ชั่วโมงที่ค่าเฉลี่ยสูงสุดของแต่ละภาค</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ตารางเดียวกันด้วย DuckDB PIVOT (ค่าเฉลี่ยรายวันของภาค แยกเดือน)</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>con.sql(<span class="st">"""</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="st">    PIVOT (</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="st">        SELECT s.region, month(d.date) AS month, d.pm25_mean</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="st">        FROM daily_pm25 d JOIN stations s USING (station_id)</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="st">        WHERE d.n_hours &gt;= 18 AND d.date &lt; DATE '2026-11-01'</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="st">    )</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a><span class="st">    ON month IN (9, 10)</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="st">    USING ROUND(AVG(pm25_mean), 1)</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="st">    GROUP BY region ORDER BY region</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ตอบใน Markdown cell: ภาคกลางมียอดช่วงเช้า (ประมาณ 08:00) และช่วงค่ำ (ประมาณ 21:00–22:00) หรือไม่ ข้อสังเกตนี้เป็นคำถามใหม่ (data-driven) ได้ไหม ถ้าได้ ให้เพิ่มใน <code>questions.md</code> พร้อมป้าย <code>[data-driven]</code> ตามหลักสัปดาห์ที่ 2</p>
 </section>
-<section id="ขนท-9-บนทกผลสำหรบสปดาหถดไป" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-9-บนทกผลสำหรบสปดาหถดไป">ขั้นที่ 9: บันทึกผลสำหรับสัปดาห์ถัดไป</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>os.makedirs(<span class="st">"../data/processed"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>daily.to_parquet(<span class="st">"../data/processed/daily_explore.parquet"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>con.close()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>สัปดาห์ที่ 6 จะใช้ view <code>daily_pm25</code> และไฟล์นี้ทำ profiling และกฎตรวจคุณภาพข้อมูล</p>
+<section id="ขนท-12-ตรวจความเขาใจเรอง-timezone" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-12-ตรวจความเขาใจเรอง-timezone">ขั้นที่ 12: ตรวจความเข้าใจเรื่อง timezone</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> h[<span class="st">"ts"</span>].head(<span class="dv">3</span>).dt.tz_localize(<span class="st">"Asia/Bangkok"</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"bkk"</span>: x, <span class="st">"utc"</span>: x.dt.tz_convert(<span class="st">"UTC"</span>), <span class="st">"กลับเป็นไม่มี tz"</span>: x.dt.tz_localize(<span class="va">None</span>)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ถ้าตัดวันด้วยเวลา UTC จะเกิดอะไรขึ้น</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>h_utc <span class="op">=</span> h.assign(date_utc<span class="op">=</span>h[<span class="st">"ts"</span>].dt.tz_localize(<span class="st">"Asia/Bangkok"</span>).dt.tz_convert(<span class="st">"UTC"</span>).dt.normalize())</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>wrong <span class="op">=</span> h_utc.groupby([<span class="st">"station_id"</span>, <span class="st">"date_utc"</span>])[<span class="st">"pm25"</span>].mean()</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>right <span class="op">=</span> h.groupby([<span class="st">"station_id"</span>, h[<span class="st">"ts"</span>].dt.normalize()])[<span class="st">"pm25"</span>].mean()</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(wrong), <span class="bu">len</span>(right))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด: <code>11036 10858</code> อธิบายใน Markdown cell ว่าทำไม <code>wrong</code> มีมากกว่า 178 แถว (ขอบของทุกวันเลื่อนไป 7 ชั่วโมง เวลาไทย 00:00–06:59 ของวันแรกกลายเป็นวันที่ 31 ส.ค. ตาม UTC จึงเกินมาสถานีละ 1 วัน) และค่าเฉลี่ยของ “วันที่ 1 ต.ค. แบบ UTC” ครอบคลุมช่วงเวลาไทยใด</p>
 </section>
-<section id="ขนท-10-commit-push-และเปด-pull-request" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-10-commit-push-และเปด-pull-request">ขั้นที่ 10: commit, push และเปิด pull request</h2>
-<p>Restart Kernel and Run All ก่อน commit</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status                       <span class="co"># ต้องไม่เห็นไฟล์ใน data/</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add src/load_duckdb.py notebooks/05_wrangling.ipynb questions.md AI_USAGE.md</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"เพิ่ม view daily_pm25 พร้อม n_hours และ tidy dataframe รายวัน"</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin week05-wrangling</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="ขนท-13-เสรม-คารายวนดวย-polars-แลวเทยบเวลา" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-13-เสรม-คารายวนดวย-polars-แลวเทยบเวลา">ขั้นที่ 13 (เสริม): ค่ารายวันด้วย Polars แล้วเทียบเวลา</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>hp <span class="op">=</span> con.execute(<span class="st">"SELECT station_id, ts, pm25 FROM measurements WHERE ts &lt; CAST(? AS TIMESTAMP)"</span>,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>                 [EXPLORE_END]).pl()</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>d_pl <span class="op">=</span> (hp.group_by(<span class="st">"station_id"</span>, pl.col(<span class="st">"ts"</span>).dt.date().alias(<span class="st">"date"</span>))</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>          .agg(pl.col(<span class="st">"pm25"</span>).mean().alias(<span class="st">"pm25_mean"</span>),</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>               pl.col(<span class="st">"pm25"</span>).<span class="bu">max</span>().alias(<span class="st">"pm25_max"</span>),</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>               pl.col(<span class="st">"pm25"</span>).count().alias(<span class="st">"n_hours"</span>)))</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"polars"</span>, <span class="bu">round</span>(time.perf_counter() <span class="op">-</span> t0, <span class="dv">3</span>), <span class="st">"s"</span>, d_pl.shape)</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> h.groupby([<span class="st">"station_id"</span>, h[<span class="st">"ts"</span>].dt.date])[<span class="st">"pm25"</span>].agg([<span class="st">"mean"</span>, <span class="st">"max"</span>, <span class="st">"count"</span>])</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"pandas"</span>, <span class="bu">round</span>(time.perf_counter() <span class="op">-</span> t0, <span class="dv">3</span>), <span class="st">"s"</span>)</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> con.execute(<span class="st">"SELECT * FROM daily_pm25 WHERE date &lt; CAST(? AS DATE)"</span>, [EXPLORE_END]).df()</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"duckdb"</span>, <span class="bu">round</span>(time.perf_counter() <span class="op">-</span> t0, <span class="dv">3</span>), <span class="st">"s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>บันทึกผลเทียบเวลาและความรู้สึกในการเขียนโค้ดแต่ละแบบ 2–3 บรรทัด (ตัวเลขขึ้นกับเครื่อง ไม่ต้องตรงกับเพื่อน)</p>
 </section>
-<section id="ขนท-11-review-pr-ของเพอน" class="level2">
-<h2 class="anchored" data-anchor-id="ขนท-11-review-pr-ของเพอน">ขั้นที่ 11: review PR ของเพื่อน</h2>
+<section id="ขนท-14-บนทกผลสำหรบสปดาหถดไป" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-14-บนทกผลสำหรบสปดาหถดไป">ขั้นที่ 14: บันทึกผลสำหรับสัปดาห์ถัดไป</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>out <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed"</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>out.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"station_id"</span>, <span class="st">"province"</span>, <span class="st">"region"</span>, <span class="st">"date"</span>, <span class="st">"pm25_mean"</span>, <span class="st">"pm25_max"</span>,</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"n_hours"</span>, <span class="st">"complete"</span>, <span class="st">"exceed_th"</span>, <span class="st">"exceed_who"</span>]</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>daily[cols].to_parquet(out <span class="op">/</span> <span class="st">"daily_explore.parquet"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.read_parquet(out <span class="op">/</span> <span class="st">"daily_explore.parquet"</span>).shape)     <span class="co"># อ่านกลับเพื่อยืนยัน</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>con.close()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ผลที่คาด: <code>(10858, 10)</code> ไฟล์นี้อยู่ใต้ <code>data/</code> จึงไม่ถูก commit สัปดาห์ที่ 6 จะใช้ view <code>daily_pm25</code> และไฟล์นี้</p>
+</section>
+<section id="ขนท-15-commit-push-และเปด-pull-request" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-15-commit-push-และเปด-pull-request">ขั้นที่ 15: commit, push และเปิด pull request</h2>
+<p>ปิด notebook อื่นที่เปิดฐานข้อมูลอยู่ แล้ว <strong>Restart Kernel and Run All</strong> ให้ผ่านทั้ง notebook ก่อน commit</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status                       <span class="co"># ต้องไม่เห็นไฟล์ใน data/</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add notebooks/05_wrangling.ipynb questions.md AI_USAGE.md</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"เพิ่ม notebook จัดรูปข้อมูลรายวัน tidy และสรุป Q1 เบื้องต้นช่วงสำรวจ"</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin week05-wrangling</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ในคำอธิบาย PR แนบ</p>
+<ol type="1">
+<li>ตัวเลขจากขั้นที่ 2 (ฐานข้อมูลของสัปดาห์ที่ 4) เทียบกับผลของ <code>python src/load_duckdb.py --sample</code> สองครั้งหลังแก้ (ยืนยัน idempotent)</li>
+<li>ผลเปรียบเทียบจากขั้นที่ 3.1 (เท่ากับค่ารายชั่วโมงกี่แถว เท่ากับค่าเฉลี่ย 24 ชม. กี่แถว) และเหตุผลที่แยกตาราง <code>aqi_latest</code></li>
+<li>ผลของ <code>DESCRIBE daily_pm25</code></li>
+<li>ตาราง <code>q1</code> จากขั้นที่ 10 และย่อหน้าตีความ</li>
+</ol>
+</section>
+<section id="ขนท-16-review-pr-ของเพอน" class="level2">
+<h2 class="anchored" data-anchor-id="ขนท-16-review-pr-ของเพอน">ขั้นที่ 16: review PR ของเพื่อน</h2>
+<p>checkout branch ของเพื่อนแล้ว <strong>รันจริง</strong> ก่อนให้ความเห็น</p>
 <ul class="task-list">
-<li><label><input type="checkbox">รัน <code>python src/load_duckdb.py</code> แล้ว query <code>SELECT * FROM daily_pm25 LIMIT 5</code> ได้</label></li>
-<li><label><input type="checkbox"><code>daily_pm25</code> มีคอลัมน์ <code>station_id, date, pm25_mean, pm25_max, n_hours</code> ตามที่ตกลง</label></li>
+<li><label><input type="checkbox"><code>python src/load_duckdb.py --sample</code> รันซ้ำได้ และ <code>SELECT * FROM daily_pm25 LIMIT 5</code> ได้ห้าคอลัมน์ตามที่ตกลง</label></li>
+<li><label><input type="checkbox">คัดลอก <code>air4thai_sample.json</code> เป็นไฟล์ raw ตามขั้นที่ 3 แล้วรันใหม่: <code>measurements</code> ยัง 333,216 แถว <code>aqi_latest</code> 178 แถว และสถานีที่ไม่มีภาค 0</label></li>
+<li><label><input type="checkbox">ชื่อจังหวัดแก้ใน <code>to_province()</code> / <code>PROVINCE_ALIASES</code> ไม่ใช่เพิ่มคำสะกดผิดลง <code>province_region.csv</code></label></li>
+<li><label><input type="checkbox">เจ้าของ PR อธิบายได้ว่าทำไมค่าที่ดึงเองไม่อยู่ใน <code>measurements</code></label></li>
+<li><label><input type="checkbox"><code>n_hours</code> ใช้ <code>COUNT(pm25)</code> ไม่ใช่ <code>COUNT(*)</code></label></li>
 <li><label><input type="checkbox">ตัดวันตามเวลาไทย และ notebook อธิบายชนิดและ timezone ของ <code>ts</code> ถูกต้อง</label></li>
-<li><label><input type="checkbox">มีการเปรียบเทียบ SQL กับ pandas และอธิบายได้ว่าทำไมจำนวนแถวต่างกัน</label></li>
-<li><label><input type="checkbox">เกณฑ์ความครบถ้วนเขียนไว้ใน <code>questions.md</code> พร้อมเหตุผล และ commit ก่อนการสรุปผล</label></li>
-<li><label><input type="checkbox">tidy dataframe ไม่มีแถวซ้ำ <code>(station_id, date)</code></label></li>
-<li><label><input type="checkbox">ใช้เฉพาะช่วงสำรวจ ไม่มี query ที่ดูข้อมูลปี 2567–2568</label></li>
+<li><label><input type="checkbox">มีการเปรียบเทียบ SQL กับ pandas และอธิบายการทดลองลบแถวได้ถูกต้อง</label></li>
+<li><label><input type="checkbox">เกณฑ์ความครบถ้วนอยู่ใน <code>questions.md</code> และ commit <strong>ก่อน</strong> commit ที่สรุปผล (ดูด้วย <code>git log --oneline -- questions.md notebooks/</code>)</label></li>
+<li><label><input type="checkbox">tidy dataframe ไม่มีแถวซ้ำ <code>(station_id, date)</code> และมี <code>assert</code> ตรวจไว้ในโค้ด</label></li>
+<li><label><input type="checkbox">สัดส่วนวันเกินเกณฑ์หารด้วยวันที่ครบ และรายงานจำนวนสถานีคู่กัน</label></li>
+<li><label><input type="checkbox">ใช้เฉพาะช่วงสำรวจ ไม่มี query ที่ดูข้อมูลตั้งแต่ 1 พ.ย. 2569</label></li>
 <li><label><input type="checkbox">ถ้อยคำตีความไม่เกินหลักฐาน และไม่มีไฟล์ใน <code>data/</code> ใน PR</label></li>
 </ul>
 <hr>
@@ -702,11 +1229,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="checklist-กอนสงงาน" class="level2">
 <h2 class="anchored" data-anchor-id="checklist-กอนสงงาน">Checklist ก่อนส่งงาน</h2>
 <ul class="task-list">
-<li><label><input type="checkbox">view <code>daily_pm25</code> อยู่ใน <code>data/pm25.duckdb</code> และสร้างจาก <code>src/load_duckdb.py</code></label></li>
-<li><label><input type="checkbox"><code>notebooks/05_wrangling.ipynb</code> มี tidy dataframe <code>daily</code> พร้อม <code>complete</code>, <code>exceed_th</code>, <code>exceed_who</code></label></li>
-<li><label><input type="checkbox">มีตัวอย่าง <code>melt</code> และ <code>pivot_table</code> อย่างละ 1 ครั้ง</label></li>
-<li><label><input type="checkbox"><code>questions.md</code> มีเกณฑ์ความครบถ้วนรายวัน</label></li>
+<li><label><input type="checkbox"><code>questions.md</code> มีข้อตกลงช่วงสำรวจ (<code>EXPLORE_END = 2026-11-01</code>) และหัวข้อ “เกณฑ์ความครบถ้วนรายวัน”</label></li>
+<li><label><input type="checkbox"><code>notebooks/05_wrangling.ipynb</code> มีผลตรวจสองแหล่ง (ขั้นที่ 3) พร้อมคำตอบทั้ง 3 ข้อ</label></li>
+<li><label><input type="checkbox"><code>src/load_duckdb.py</code> มี <code>to_province()</code>, ตาราง <code>aqi_latest</code> และ view <code>daily_pm25</code> และรันซ้ำแล้วจำนวนแถวเท่าเดิม</label></li>
+<li><label><input type="checkbox">สร้าง <code>data/pm25.duckdb</code> ใหม่แล้ว: <code>measurements</code> 333,216 แถว (ไม่มีค่าจาก <code>data/raw/</code>) และสถานีที่ไม่มีภาค 0</label></li>
+<li><label><input type="checkbox"><code>DESCRIBE daily_pm25</code> ได้คอลัมน์ <code>station_id, date, pm25_mean, pm25_max, n_hours</code></label></li>
+<li><label><input type="checkbox"><code>notebooks/05_wrangling.ipynb</code> รันได้ด้วย Restart Kernel and Run All มี tidy dataframe <code>daily</code> พร้อม <code>complete</code>, <code>exceed_th</code>, <code>exceed_who</code></label></li>
+<li><label><input type="checkbox">มีตัวอย่าง <code>melt</code>, <code>pivot_table</code> และ <code>PIVOT</code> ของ DuckDB อย่างละ 1 ครั้ง</label></li>
 <li><label><input type="checkbox"><code>data/processed/daily_explore.parquet</code> อยู่ในเครื่อง (ไม่ commit)</label></li>
+<li><label><input type="checkbox">บันทึกการใช้ AI ใน <code>AI_USAGE.md</code> (ถ้ามี)</label></li>
 <li><label><input type="checkbox">PR ถูก review และ merge แล้ว และได้ review PR ของเพื่อน</label></li>
 </ul>
 </section>
@@ -725,32 +1256,68 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>Catalog Error: Table with name daily_pm25 does not exist</code></td>
-<td>ยังไม่ได้รัน <code>load_duckdb.py</code> เวอร์ชันใหม่ หรือ notebook เปิดไฟล์ก่อนสร้าง view ให้ restart kernel</td>
+<td><code>measurements</code> ยังมีมากกว่า 333,216 แถวหลังแก้ script</td>
+<td>ยังไม่ได้ลบ <code>data/pm25.duckdb</code> ก่อนรัน <code>INSERT OR REPLACE</code> ไม่ลบแถวเก่าที่มาจากไฟล์ raw ลบไฟล์แล้วรันใหม่ (ขั้นที่ 5)</td>
 </tr>
 <tr class="even">
+<td><code>สถานีที่ยังไม่มีภาค</code> ไม่เป็น 0</td>
+<td>ชื่อจังหวัดแบบใหม่ที่ยังไม่อยู่ใน <code>PROVINCE_ALIASES</code> ใช้ anti-join ในขั้นที่ 5 หาชื่อนั้น ถ้าตาเห็นเหมือนกัน ให้ดูรหัสอักขระด้วย <code>[hex(ord(c)) for c in s]</code></td>
+</tr>
+<tr class="odd">
+<td><code>Binder Error: Table "aqi_latest" does not have a column named "fetched_at"</code></td>
+<td><code>aqi_latest</code> ถูกสร้างจาก script รุ่นก่อนหน้าที่ยังไม่มีคอลัมน์นี้ ลบ <code>data/pm25.duckdb</code> แล้วรันใหม่</td>
+</tr>
+<tr class="even">
+<td><code>ValueError: time data ... doesn't match format "%Y%m%dT%H%M%S"</code></td>
+<td>มีไฟล์ใน <code>data/raw/</code> ที่ชื่อไม่ได้มาจาก <code>fetch_air4thai.py</code> เช่น <code>air4thai_sample.json</code> ให้ตั้งชื่อเป็น <code>air4thai_20261118T000500.json</code> ตามขั้นที่ 3</td>
+</tr>
+<tr class="odd">
+<td>ขั้นที่ 3.1 ได้ 0 แถวที่ชนกัน</td>
+<td>ใช้ไฟล์ที่ดึงเองอย่างเดียว ซึ่งดึงหลัง 17 พ.ย. 2569 ตรวจว่า <code>RAW_FILES</code> มี <code>air4thai_sample.json</code> ของรายวิชาด้วย</td>
+</tr>
+<tr class="even">
+<td><code>Catalog Error: Table with name daily_pm25 does not exist</code></td>
+<td>ยังไม่ได้รัน <code>load_duckdb.py</code> เวอร์ชันใหม่ หรือ notebook เปิด connection ไว้ก่อนสร้าง view ให้ restart kernel</td>
+</tr>
+<tr class="odd">
 <td><code>IOException: Could not set lock on file</code></td>
-<td>notebook เปิด connection แบบเขียนค้างไว้ ใช้ <code>read_only=True</code> ใน notebook และ <code>con.close()</code> ก่อนรัน script</td>
+<td>notebook เปิดฐานข้อมูลค้างไว้ขณะรัน script ใช้ <code>read_only=True</code> ใน notebook และ <code>con.close()</code> (หรือ restart kernel) ก่อนรัน <code>load_duckdb.py</code></td>
+</tr>
+<tr class="even">
+<td><code>h.shape</code> ได้ 0 แถว</td>
+<td>ใช้ <code>EXPLORE_END = "2024-01-01"</code> ตามเอกสารเก่า ไฟล์ตัวอย่างไม่มีข้อมูลก่อน 2026 แก้เป็น <code>"2026-11-01"</code></td>
 </tr>
 <tr class="odd">
 <td><code>merge</code> แล้วไม่มีแถวตรงกัน</td>
 <td><code>date</code> ฝั่งหนึ่งเป็น <code>datetime64</code> อีกฝั่งเป็น <code>object</code> (Python <code>date</code>) แปลงด้วย <code>pd.to_datetime</code> ทั้งสองฝั่ง</td>
 </tr>
 <tr class="even">
-<td><code>TypeError: Already tz-aware</code></td>
-<td>เรียก <code>tz_localize</code> กับคอลัมน์ที่มี timezone แล้ว ใช้ <code>tz_convert</code> แทน</td>
+<td><code>MergeError: Merge keys are not unique in right dataset</code></td>
+<td><code>validate="many_to_one"</code> จับได้ว่าตารางขวามี key ซ้ำ ตรวจ <code>stations</code> หรือ DataFrame ที่สร้างเอง</td>
 </tr>
 <tr class="odd">
+<td><code>TypeError: Already tz-aware, use tz_convert to convert</code></td>
+<td>เรียก <code>tz_localize</code> กับคอลัมน์ที่มี timezone แล้ว ใช้ <code>tz_convert</code> แทน</td>
+</tr>
+<tr class="even">
 <td><code>ValueError: Index contains duplicate entries, cannot reshape</code></td>
 <td><code>pivot</code> เจอ key ซ้ำ ใช้ <code>pivot_table(..., aggfunc=...)</code> หรือตรวจแถวซ้ำ</td>
+</tr>
+<tr class="odd">
+<td><code>Pandas4Warning: Series.dt.dayofweek is deprecated</code></td>
+<td>pandas 3 เปลี่ยนชื่อ ใช้ <code>.dt.day_of_week</code></td>
 </tr>
 <tr class="even">
 <td><code>resample</code> ช้าหรือใช้ RAM มาก</td>
 <td>กรองช่วงเวลา/สถานีใน SQL ก่อน หรือใช้ view <code>daily_pm25</code> แทน</td>
 </tr>
 <tr class="odd">
-<td>ค่าเฉลี่ยใน pandas กับ SQL ต่างกันเล็กน้อย</td>
-<td>ตรวจว่ามีค่า <code>-999</code> หรือค่าติดลบหลุดเข้ามา (ควรเป็น <code>NULL</code> ตั้งแต่สัปดาห์ที่ 4)</td>
+<td>ค่าเฉลี่ยใน pandas กับ SQL ต่างกันมากกว่าเศษทศนิยม</td>
+<td>ตรวจว่ามีค่าติดลบหรือ <code>-999</code> หลุดเข้ามา (ควรเป็น <code>NULL</code> ตั้งแต่สัปดาห์ที่ 4) หรือกรองช่วงเวลาไม่เหมือนกัน</td>
+</tr>
+<tr class="even">
+<td><code>UnicodeEncodeError</code> ตอนรัน script (Windows)</td>
+<td>ตั้ง <code>$env:PYTHONUTF8=1</code> ก่อนรัน หรือใช้ terminal ของ VS Code</td>
 </tr>
 </tbody>
 </table>
@@ -758,9 +1325,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="งานศกษาดวยตนเอง-กอนสปดาหท-6" class="level2">
 <h2 class="anchored" data-anchor-id="งานศกษาดวยตนเอง-กอนสปดาหท-6">งานศึกษาด้วยตนเอง (ก่อนสัปดาห์ที่ 6)</h2>
 <ol type="1">
-<li>ให้ pipeline <code>fetch_air4thai.py</code> → <code>load_duckdb.py</code> รันต่อเนื่อง และสังเกตว่ามีวันใดที่ <code>n_hours</code> ต่ำผิดปกติ</li>
-<li>ทบทวน <code>questions.md</code>: ปัญหาคุณภาพข้อมูลแบบใดจะกระทบคำตอบแต่ละข้อมากที่สุด จดไว้ 2–3 ข้อ</li>
-<li>อ่านเอกสาร ydata-profiling หัวข้อ Quickstart และ pandera หัวข้อ DataFrame Schemas</li>
+<li>อ่านหนังสือ<a href="../../book/chapters/09-data-quality.html">บทที่ 9 คุณภาพข้อมูลและการตรวจสอบ</a> หัวข้อ 9.1–9.5</li>
+<li>ให้ pipeline <code>fetch_air4thai.py</code> → <code>load_duckdb.py</code> รันต่อเนื่อง แล้วดู <code>fetched_at - ts</code> ใน <code>aqi_latest</code> ว่าสถานีใดส่งค่าเก่าซ้ำ เทียบกับรายชื่อในเอกสารหัวข้อที่ 2.1</li>
+<li>ทบทวน <code>questions.md</code>: ปัญหาคุณภาพข้อมูลแบบใดจะกระทบคำตอบแต่ละข้อมากที่สุด จดไว้ 2–3 ข้อ (จะใช้ใน <code>reports/profiling_notes.md</code>)</li>
+<li>อ่านเอกสาร pandera หัวข้อ <em>DataFrame Schemas</em> และ ydata-profiling หัวข้อ <em>Quickstart</em></li>
 <li>(เสริม) อ่าน Polars User Guide หัวข้อ <em>Lazy API</em></li>
 </ol>
 
